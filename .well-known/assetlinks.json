@@ -1,0 +1,16 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "ch.chaschjasse.app",
+      "sha256_cert_fingerprints": [
+        "31:05:7B:97:CB:95:FA:75:96:07:68:23:31:53:41:C6:80:D7:14:5F:BD:37:8F:25:B2:C3:F7:CC:E1:52:02:30",
+        "B0:3C:E6:AE:8A:CB:EF:5D:71:2B:CD:0B:26:A4:C1:23:62:CB:73:61:F8:2E:17:9A:70:6E:59:FE:98:50:E2:C0",
+        "4B:BE:F7:C2:65:19:5B:04:43:84:66:8B:78:41:ED:E8:D3:CC:A1:5A:04:4A:BD:FB:3D:CB:90:68:86:EE:47:0D"
+      ]
+    }
+  }
+]

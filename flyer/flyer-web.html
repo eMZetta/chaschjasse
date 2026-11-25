@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><title>Chasch Jasse Flyer</title>
+<style>
+@page { size: A5; margin: 0; }
+* { box-sizing: border-box; margin: 0; }
+html, body { width: 148mm; height: 210mm; }
+body { background: #f6ecd2; color: #3a2616; font-family: Georgia, "Times New Roman", serif;
+  display: flex; flex-direction: column; align-items: center; text-align: center; padding: 11mm 10mm 9mm;
+  -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.head { display: flex; align-items: center; gap: 6mm; }
+.icon { width: 30mm; height: 30mm; border-radius: 6.5mm; box-shadow: 0 1mm 3mm rgba(0,0,0,.25); }
+h1 { font-size: 34pt; color: #c8312b; line-height: 1.05; text-align: left; }
+.sub { font-size: 16pt; margin-top: 5mm; color: #6b4a2e; }
+.qr { margin-top: 6mm; background: #fff; padding: 6mm; border-radius: 4mm; border: .8mm solid #d7bf90; }
+.qr img { width: 104mm; height: 104mm; display: block; }
+.url { font-size: 26pt; font-weight: bold; margin-top: 4mm; letter-spacing: .3mm; }
+.foot { margin-top: auto; font-size: 15pt; color: #6b4a2e; }
+</style></head>
+<body>
+  <div class="head">
+    <img class="icon" src="icon.png" alt="">
+    <h1>Chasch<br>Jasse?</h1>
+  </div>
+  <p class="sub">Schweizer Jass für iPhone, iPad und Android</p>
+  <div class="qr"><img src="qr-web.svg" alt=""></div>
+  <p class="url">chaschjasse.ch</p>
+  <p class="foot">Gratis · ohne Werbung · ohne Konto</p>
+</body></html>
