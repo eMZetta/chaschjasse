@@ -1,0 +1,1 @@
+import{r as e}from"./effects-HOJdXl3d.js";function t(){return e().calm}export{t};

@@ -1,0 +1,1 @@
+import{t as e}from"./fr-Bev1A--u.js";var t=e({default:()=>n}),n=`/spiel/assets/druckerei-rheinfall-B8HqD8wD.webp`;export{t as n,n as t};

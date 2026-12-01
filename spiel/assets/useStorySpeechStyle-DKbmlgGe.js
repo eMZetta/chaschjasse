@@ -1,0 +1,1 @@
+import{l as e}from"./index-DZOT0mdu.js";import{at as t,cr as n}from"./effects-HOJdXl3d.js";import{n as r}from"./ShuffleOverlay-CtFAfByj.js";function i(i,a){let o=t();return t=>!t||!a()||e.value===`fr`?null:r(n(t===`SUED`?o.playingHeroId:i()?.[t]))}export{i as t};

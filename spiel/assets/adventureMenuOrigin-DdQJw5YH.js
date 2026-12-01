@@ -1,0 +1,1 @@
+import{C as e,bt as t,m as n}from"./index-DZOT0mdu.js";var r=t(`map`);function i(e){r.value=e===`reisebuch`?`reisebuch`:`map`}function a(){let t=e(()=>r.value===`reisebuch`);return{backRoute:e(()=>({name:t.value?`adventure-hub`:`map`})),backLabel:e(()=>t.value?n(`Zurück zum Reisebuch`):n(`Zurück zur Karte`))}}export{a as n,i as t};
