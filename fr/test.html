@@ -65,38 +65,40 @@
         <strong>Le plus simple, c’est sur le téléphone :</strong> scanne le code avec l’appareil photo et continue là-bas.
         <img class="qr" src="../test-qr.svg" alt="Code QR vers chaschjasse.ch/test.html" width="220" height="220">
         <a class="kontakt flyer" href="../aushang.pdf" download>Affiche en PDF (A4, en allemand)</a>
-        <a class="kontakt flyer whatsapp" href="https://wa.me/?text=%F0%9F%83%8F%20Tu%20joues%20au%20jass%20%3F%20L%E2%80%99app%20de%20jass%20suisse%20%C2%AB%20Chasch%20Jasse%3F%20%C2%BB%20est%20gratuite%2C%20sans%20publicit%C3%A9%20et%20sans%20compte.%20Pour%20Android%2C%20je%20cherche%20encore%20des%20testeurs%20%E2%80%93%20trois%20taps%20et%20tu%20es%20dedans%20%3A%20https%3A%2F%2Fchaschjasse.ch%2Ffr%2Ftest.html" target="_blank" rel="noopener">Partager par WhatsApp</a>
+        <a class="kontakt flyer whatsapp" href="https://wa.me/?text=%F0%9F%83%8F%20Tu%20joues%20au%20jass%20%3F%20L%E2%80%99app%20de%20jass%20suisse%20%C2%AB%20Chasch%20Jasse%3F%20%C2%BB%20est%20gratuite%2C%20sans%20publicit%C3%A9%20et%20sans%20compte.%20Pour%20Android%2C%20je%20cherche%20encore%20des%20testeurs%20%E2%80%93%20deux%20taps%20et%20tu%20es%20dedans%20%3A%20https%3A%2F%2Fchaschjasse.ch%2Ffr%2Ftest.html" target="_blank" rel="noopener">Partager par WhatsApp</a>
       </div>
     </section>
 
     <!-- Android et iPhone : le script masque la partie de l’autre appareil -->
     <section class="geraet" id="android">
       <h2>Android</h2>
-      <p class="einstieg">Trois taps, et tu en es.</p>
 
-      <ol class="schritte" data-assistent="chaschjasse-test-schritt">
-        <li data-schritt="1">
-          <strong>Rejoindre le groupe de test</strong>
-          <span class="text">
-            Sur la page Google, touche « Rejoindre le groupe » – parfois Google demande une deuxième fois, confirme alors
-            encore une fois. Tu ne reçois pas de mails.
-          </span>
-          <a class="kontakt" href="https://groups.google.com/g/chaschjasse-test" target="_blank" rel="noopener">Rejoindre le groupe</a>
-        </li>
-        <li data-schritt="2">
-          <strong>S’inscrire comme testeur</strong>
-          <span class="text">Sur la page de Google Play, touche « Devenir testeur ».</span>
-          <a class="kontakt" href="https://play.google.com/apps/testing/ch.chaschjasse.app" target="_blank" rel="noopener">Devenir testeur</a>
-        </li>
-        <li data-schritt="3">
-          <strong>Installer l’app</strong>
-          <span class="text">
-            Dans le Play Store, touche « Installer ». Si l’app n’apparaît pas encore, attends quelques minutes et
-            réessaie – la recherche ne la trouve pas encore.
-          </span>
-          <a class="kontakt" href="https://play.google.com/store/apps/details?id=ch.chaschjasse.app" target="_blank" rel="noopener">Installer l’app</a>
-        </li>
-      </ol>
+      <!-- Geschlossener Test: Google verlangt Gruppe + «Tester werden». Nach der Produktionsfreigabe im Skript ZUGANG = 'offen' setzen. -->
+      <div id="android-geschlossen">
+        <p class="einstieg">Deux touches chez Google, et tu en es.</p>
+        <ol class="schritte" data-assistent="chaschjasse-test-schritt">
+          <li data-schritt="1">
+            <strong>Rejoindre le groupe de test</strong>
+            <span class="text">Chez Google, touche « Rejoindre le groupe », puis reviens ici. Tu ne recevras pas de courriels.</span>
+            <a class="kontakt" href="https://groups.google.com/g/chaschjasse-test" target="_blank" rel="noopener">Rejoindre le groupe</a>
+          </li>
+          <li data-schritt="2">
+            <strong>Installer l’app</strong>
+            <span class="text">Touche « Devenir testeur », puis « Télécharger sur Google Play ».</span>
+            <a class="kontakt play" href="https://play.google.com/apps/testing/ch.chaschjasse.app" target="_blank" rel="noopener" aria-label="Disponible sur Google Play"><img src="../bilder/google-play-badge-fr.png" alt="" width="129" height="50"></a>
+          </li>
+        </ol>
+        <button type="button" class="abkuerzung" id="abkuerzung" hidden>Déjà dans le groupe ? Passer à l’étape 2</button>
+        <p class="warum">Pourquoi deux étapes ? Tant que l’app est en accès anticipé, Google n’admet que les membres du groupe de test.</p>
+      </div>
+
+      <div id="android-offen" hidden>
+        <p class="einstieg">Une touche, et tu en es.</p>
+        <p class="store">
+          <a href="https://play.google.com/store/apps/details?id=ch.chaschjasse.app" aria-label="Disponible sur Google Play"><img src="../bilder/google-play-badge-fr.png" alt="Disponible sur Google Play" width="129" height="50"></a>
+        </p>
+      </div>
+      <p class="marke">Google Play et le logo Google Play sont des marques de Google LLC.</p>
     </section>
 
     <section class="geraet" id="ios">
@@ -109,54 +111,29 @@
 
     <div class="fertig" id="fertig" hidden>
       <strong>Merci, tu en es !</strong>
-      Merci de ne pas effacer l’app pendant 14 jours et de jouer une partie de temps en temps.
-      <span class="mehr">Tu connais des collègues avec un téléphone Android ? Plus il y a de testeurs, plus vite l’app sera là pour tout le monde.</span>
-      <a class="kontakt whatsapp" href="https://wa.me/?text=%F0%9F%83%8F%20Tu%20joues%20au%20jass%20%3F%20L%E2%80%99app%20de%20jass%20suisse%20%C2%AB%20Chasch%20Jasse%3F%20%C2%BB%20est%20gratuite%2C%20sans%20publicit%C3%A9%20et%20sans%20compte.%20Pour%20Android%2C%20je%20cherche%20encore%20des%20testeurs%20%E2%80%93%20trois%20taps%20et%20tu%20es%20dedans%20%3A%20https%3A%2F%2Fchaschjasse.ch%2Ffr%2Ftest.html" target="_blank" rel="noopener">Partager par WhatsApp</a>
+      Si l’app n’est pas encore installée, touche « Installer » dans le Play Store. Si elle n’apparaît pas, attends quelques minutes.
+      <a class="kontakt" href="https://play.google.com/store/apps/details?id=ch.chaschjasse.app" target="_blank" rel="noopener">Ouvrir l’app dans le Play Store</a>
+      <span class="mehr">Merci de ne pas effacer l’app pendant 14 jours et de jouer une partie de temps en temps. Les mises à jour arrivent toutes seules.</span>
     </div>
 
     <!-- Mode d’emploi et aide seulement sur le téléphone ; sur l’ordinateur, images et code QR suffisent -->
     <div id="handy-infos">
-      <h2>Et ensuite ?</h2>
-      <ul>
-        <li>Joue une partie de temps en temps – même une courte aide.</li>
-        <li><strong>Reste dans le test</strong> et n’efface pas l’app pendant les 14 jours. Les mises à jour arrivent automatiquement par le Play Store.</li>
-        <li>
-          Un problème ou une idée ? Écris-moi à
-          <a href="mailto:kontakt@chaschjasse.ch?subject=Chasch%20Jasse%3F%20%E2%80%93%20Test">kontakt@chaschjasse.ch</a>
-          ou utilise « Envoyer des commentaires au développeur » dans le Play Store.
-        </li>
-      </ul>
-
       <h2>Quelque chose ne marche pas ?</h2>
       <details>
-        <summary>Android : « Devenir testeur » affiche une erreur ou l’app n’est pas disponible.</summary>
-        <p>
-          Le plus souvent, tu es connecté avec des comptes Google différents aux étapes 1 et 2. Vérifie en haut à droite
-          dans le navigateur ou dans le Play Store quel compte est actif, et refais les étapes avec le même compte.
-        </p>
-      </details>
-      <details>
-        <summary>Pourquoi est-ce si compliqué ?</summary>
-        <p>
-          Pour que l’app puisse paraître sur Google Play, au moins 12 personnes doivent rester inscrites comme testeurs
-          pendant 14 jours. Ces étapes sont imposées par Google.
-        </p>
+        <summary>« Devenir testeur » affiche une erreur ou l’app n’est pas disponible.</summary>
+        <p>Le plus souvent, tu es connecté avec des comptes Google différents pour le groupe et dans le Play Store. Vérifie en haut à droite quel compte est actif, et refais les étapes avec le même compte.</p>
       </details>
       <details>
         <summary>Quelles données vois-je en tant que développeur ?</summary>
-        <p>
-          L’adresse e-mail de ton compte Google (comme membre du groupe de test) ainsi que les commentaires que tu envoies toi-même. Plus de détails dans la
-          <a href="datenschutz/">déclaration de confidentialité</a>.
-        </p>
+        <p>L’adresse e-mail de ton compte Google (comme membre du groupe de test) ainsi que les commentaires que tu envoies toi-même. Plus de détails dans la <a href="datenschutz/">déclaration de confidentialité</a>.</p>
       </details>
+      <p class="werbung">Un problème ou une idée ? Écris-moi à <a href="mailto:kontakt@chaschjasse.ch?subject=Chasch%20Jasse%3F%20%E2%80%93%20Test">kontakt@chaschjasse.ch</a>.</p>
 
       <h2>Faire passer le mot</h2>
-      <p>Tu connais quelqu’un avec un téléphone Android qui aime jasser ? Envoie-lui le lien directement par WhatsApp – le message est déjà écrit :</p>
-      <p><a class="kontakt whatsapp" href="https://wa.me/?text=%F0%9F%83%8F%20Tu%20joues%20au%20jass%20%3F%20L%E2%80%99app%20de%20jass%20suisse%20%C2%AB%20Chasch%20Jasse%3F%20%C2%BB%20est%20gratuite%2C%20sans%20publicit%C3%A9%20et%20sans%20compte.%20Pour%20Android%2C%20je%20cherche%20encore%20des%20testeurs%20%E2%80%93%20trois%20taps%20et%20tu%20es%20dedans%20%3A%20https%3A%2F%2Fchaschjasse.ch%2Ffr%2Ftest.html" target="_blank" rel="noopener">Partager par WhatsApp</a></p>
-      <p>Ou fais scanner ce code – il marche pour Android et iPhone (la page s’ouvre en allemand, le bouton DE/FR change de langue) :</p>
+      <p>Tu connais quelqu’un avec un téléphone Android qui aime jasser ? Envoie-lui le lien par WhatsApp ou fais scanner ce code (la page s’ouvre en allemand, le bouton DE/FR change de langue) :</p>
+      <p><a class="kontakt whatsapp" href="https://wa.me/?text=%F0%9F%83%8F%20Tu%20joues%20au%20jass%20%3F%20L%E2%80%99app%20de%20jass%20suisse%20%C2%AB%20Chasch%20Jasse%3F%20%C2%BB%20est%20gratuite%2C%20sans%20publicit%C3%A9%20et%20sans%20compte.%20Pour%20Android%2C%20je%20cherche%20encore%20des%20testeurs%20%E2%80%93%20deux%20taps%20et%20tu%20es%20dedans%20%3A%20https%3A%2F%2Fchaschjasse.ch%2Ffr%2Ftest.html" target="_blank" rel="noopener">Partager par WhatsApp</a></p>
       <img class="qr" src="../test-qr.svg" alt="Code QR vers chaschjasse.ch/test.html" width="220" height="220">
       <p class="qr-adresse">chaschjasse.ch/fr/test.html</p>
-      <p class="qr-adresse"><a href="../aushang.pdf" download>Affiche à imprimer (PDF, A4, en allemand)</a></p>
     </div>
   </main>
 
@@ -166,76 +143,74 @@
   </footer>
 
   <script>
-    // N’affiche que la partie pour son propre appareil. Chaque liste est un assistant : seule l’étape en cours a un
-    // bouton, qui revient de Google ou du Play Store voit la suivante. Sans script, les deux parties restent visibles.
+    // Zeigt nur den Teil für das eigene Gerät. Android: zwei Schritte, immer nur der aktuelle mit Knopf. Wer aus Google
+    // oder dem Play Store zurückkommt, sieht den nächsten. Ohne Skript bleiben alle Teile mit allen Knöpfen stehen.
     (function () {
+      // 'geschlossen': geschlossener Test (Gruppe + «Tester werden»). 'offen': nach der Produktionsfreigabe ein Tipper.
+      var ZUGANG = 'geschlossen';
+
       var ua = navigator.userAgent;
       var istAndroid = /Android/i.test(ua);
       var istIos = /iPhone|iPad|iPod/i.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
-      if (istAndroid) document.getElementById('ios').hidden = true;
-      else if (istIos) { document.getElementById('android').hidden = true; document.getElementById('handy-infos').hidden = true; }
+      var $ = function (id) { return document.getElementById(id); };
+      if (istAndroid) $('ios').hidden = true;
+      else if (istIos) { $('android').hidden = true; $('handy-infos').hidden = true; }
       else {
-        document.getElementById('computer').hidden = false;
-        ['android', 'ios', 'handy-infos'].forEach(function (id) { document.getElementById(id).hidden = true; });
+        $('computer').hidden = false;
+        ['android', 'ios', 'handy-infos'].forEach(function (id) { $(id).hidden = true; });
       }
 
-      var fertig = document.getElementById('fertig');
+      if (ZUGANG === 'offen') {
+        $('android-geschlossen').hidden = true;
+        $('android-offen').hidden = false;
+        return;
+      }
 
-      document.querySelectorAll('[data-assistent]').forEach(function (liste) {
-        if (liste.closest('[hidden]')) return;
-        var schluessel = liste.dataset.assistent;
-        var schritte = liste.querySelectorAll('li');
-        var letzter = schritte.length;
-        var aktuell = 1;
-        var unterwegs = 0;
+      var liste = document.querySelector('[data-assistent]');
+      if (liste.closest('[hidden]')) return;
+      var fertig = $('fertig');
+      var abkuerzung = $('abkuerzung');
+      var schluessel = liste.dataset.assistent;
+      var schritte = liste.querySelectorAll('li');
+      var letzter = schritte.length;
+      var aktuell = 1;
+      var unterwegs = 0;
+      try { aktuell = Math.min(letzter + 1, Math.max(1, parseInt(localStorage.getItem(schluessel), 10) || 1)); } catch (e) {}
 
-        try { aktuell = Math.min(letzter + 1, Math.max(1, parseInt(localStorage.getItem(schluessel), 10) || 1)); } catch (e) {}
-
-        function zeige() {
-          schritte.forEach(function (li) {
-            var nr = Number(li.dataset.schritt);
-            li.classList.toggle('erledigt', nr < aktuell);
-            li.classList.toggle('aktiv', nr === aktuell);
-            li.classList.toggle('spaeter', nr > aktuell);
-          });
-          if (istAndroid || istIos) fertig.hidden = aktuell <= letzter;
-          try { localStorage.setItem(schluessel, String(aktuell)); } catch (e) {}
-        }
-
-        function gehe(nr) {
-          aktuell = nr;
-          unterwegs = 0;
-          zeige();
-        }
-
+      function zeige() {
         schritte.forEach(function (li) {
           var nr = Number(li.dataset.schritt);
-          li.querySelector('.kontakt').addEventListener('click', function () { unterwegs = nr; });
-
-          var steuerung = document.createElement('div');
-          steuerung.className = 'steuerung';
-          var weiter = document.createElement('button');
-          weiter.type = 'button';
-          weiter.textContent = 'Déjà fait – suivant';
-          weiter.addEventListener('click', function () { gehe(nr + 1); });
-          steuerung.appendChild(weiter);
-          li.appendChild(steuerung);
-
-          var nochmals = document.createElement('button');
-          nochmals.type = 'button';
-          nochmals.className = 'nochmals';
-          nochmals.textContent = 'refaire';
-          nochmals.addEventListener('click', function () { gehe(nr); });
-          li.querySelector('strong').appendChild(nochmals);
+          li.classList.toggle('erledigt', nr < aktuell);
+          li.classList.toggle('aktiv', nr === aktuell);
+          li.classList.toggle('spaeter', nr > aktuell);
         });
+        abkuerzung.hidden = aktuell > letzter;
+        abkuerzung.textContent = aktuell === 1 ? 'Déjà dans le groupe ? Passer à l’étape 2' : 'Retour à l’étape 1';
+        fertig.hidden = aktuell <= letzter;
+        document.querySelector('.warum').hidden = aktuell > letzter;
+        try { localStorage.setItem(schluessel, String(aktuell)); } catch (e) {}
+      }
 
-        document.addEventListener('visibilitychange', function () {
-          if (document.visibilityState === 'visible' && unterwegs === aktuell) gehe(aktuell + 1);
-        });
-
-        liste.classList.add('assistent');
+      function gehe(nr) {
+        aktuell = nr;
+        unterwegs = 0;
         zeige();
+        if (nr > letzter) fertig.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+
+      schritte.forEach(function (li) {
+        var nr = Number(li.dataset.schritt);
+        li.querySelector('.kontakt').addEventListener('click', function () { unterwegs = nr; });
       });
+      abkuerzung.addEventListener('click', function () { gehe(aktuell === 1 ? 2 : 1); });
+
+      // Zurück aus dem anderen Tab oder der App: Schritt gilt als erledigt.
+      document.addEventListener('visibilitychange', function () {
+        if (document.visibilityState === 'visible' && unterwegs === aktuell) gehe(aktuell + 1);
+      });
+
+      liste.classList.add('assistent');
+      zeige();
     })();
   </script>
 </body>
