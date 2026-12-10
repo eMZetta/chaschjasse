@@ -1,1 +1,0 @@
-import{r as e}from"./effects-Cu49AcHS.js";function t(){return e().calm}export{t};
