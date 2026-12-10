@@ -1,0 +1,1 @@
+import{t as e}from"./chunk-DK3Fl9T5.js";var t=e({default:()=>n}),n=`/spiel/assets/druckerei-rheinfall-B8HqD8wD.webp`;export{t as n,n as t};

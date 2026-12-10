@@ -1,0 +1,1 @@
+var e=.52,t=120*e/384,n=e=>`${(e/384*100).toFixed(4)}%`,r={"--sh-y":n(312),"--sh-lx":n(80),"--sh-rx":n(304)};export{n as i,t as n,r,e as t};

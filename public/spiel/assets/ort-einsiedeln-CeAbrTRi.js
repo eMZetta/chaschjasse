@@ -1,0 +1,1 @@
+var e=`/spiel/assets/ort-einsiedeln-DGkCRg0F.webp`;export{e as default};

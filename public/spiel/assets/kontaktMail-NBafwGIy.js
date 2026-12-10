@@ -1,0 +1,1 @@
+import{g as e,o as t}from"./index-DZVR-Ena.js";var n=`kontakt@chaschjasse.ch`,r={ios:`iOS`,android:`Android`,web:`Web`};function i(i=`1.0.9`,a=t.getPlatform()){let o=[i&&e(`Version {version}`,{version:i}),r[a]??a].filter(Boolean).join(`, `);return`mailto:${n}?subject=${encodeURIComponent(e(`Chasch jasse?!`))}&body=${encodeURIComponent(`\n\n\n${o}`)}`}export{i as n,n as t};

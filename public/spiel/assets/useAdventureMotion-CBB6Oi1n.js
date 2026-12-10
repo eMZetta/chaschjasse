@@ -1,0 +1,1 @@
+import{J as e}from"./index-DZVR-Ena.js";import{r as t}from"./effects-Cu49AcHS.js";function n(){let n=t();n.setInAdventure(!0),e(()=>n.setInAdventure(!1))}export{n as t};
