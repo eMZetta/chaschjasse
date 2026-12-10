@@ -1,0 +1,60 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Chasch Jasse? – Flyer A5 (de)</title>
+<style>@page { size: 148mm 210mm; margin: 0; } html, body { width: 148mm; height: 210mm; }
+@font-face { font-family: 'Merriweather'; src: url('merriweather-cond.woff2') format('woff2'); font-weight: 700 900; }
+@font-face { font-family: 'Inter'; src: url('inter-latin.woff2') format('woff2'); font-weight: 400 700; }
+* { box-sizing: border-box; margin: 0; }
+body { position: relative; overflow: hidden; background: #fff; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.zelle { position: absolute; overflow: hidden; }
+.flyer {
+  position: absolute; left: 0; top: 0; width: 148mm; height: 210mm; overflow: hidden; transform-origin: 0 0;
+  background: radial-gradient(120% 90% at 50% 45%, #e0353a 0%, #d01e23 55%, #bb161b 100%);
+}
+/* Schweizerkreuz wie im Icon: weiss, halb durchsichtig, gross hinter allem */
+.kreuz { position: absolute; inset: 0; width: 100%; height: 100%; }
+.wortmarke {
+  /* gleiche Unterkante in allen Sprachen */
+  position: absolute; left: 50%; top: calc(63mm - var(--wm-h)); transform: translateX(-50%);
+  width: var(--wm-b); z-index: 3;
+  filter: drop-shadow(0 1.2mm 1.6mm rgb(60 0 0 / 45%));
+}
+/* Fächer gross unter der Wortmarke; der QR-Code deckt nur die unteren Kartenränder in der Mitte */
+.faecher {
+  position: absolute; left: 50%; transform: translateX(-50%);
+  width: 124mm; top: 57mm; z-index: 1;
+  filter: drop-shadow(0 1.5mm 3mm rgb(60 0 0 / 45%));
+}
+.qr {
+  position: absolute; left: 50%; transform: translateX(-50%);
+  bottom: 27mm; width: 60mm; height: 60mm; z-index: 2;
+  padding: 3.2mm; border-radius: 5mm;
+  background: #f6ecd2;
+  box-shadow: 0 0 0 1.2mm #c9a24a, 0 0 0 2.2mm #5a2a12, 0 2mm 6mm rgb(40 0 0 / 55%);
+}
+.qr svg { display: block; width: 100%; height: 100%; }
+.url {
+  position: absolute; left: 0; right: 0; bottom: 13.5mm; text-align: center; z-index: 2;
+  font: 900 19pt/1 'Merriweather', Georgia, serif; letter-spacing: 0.2mm;
+  color: #fff4d6; text-shadow: 0 0.5mm 1.2mm rgb(60 0 0 / 60%);
+}
+.zeile {
+  position: absolute; left: 0; right: 0; bottom: 7mm; text-align: center; z-index: 2;
+  font: 600 9.5pt/1 'Inter', sans-serif; color: #ffe3dc;
+}
+.marken { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 5; }
+</style></head>
+<body>
+<div class="zelle" style="left: 0mm; top: 0mm; width: 148mm; height: 210mm"><div class="flyer" lang="de" style="--wm-b: 120.4mm; --wm-h: 55.0mm; transform: scale(1)">
+    <svg class="kreuz" viewBox="0 0 148 210" preserveAspectRatio="none" aria-hidden="true">
+      <!-- Mitte ungefähr in der Mitte des Fächers (74 / 94 mm) -->
+      <path fill="#fff" fill-opacity="0.2" d="M53 7h42v66h46v42h-46v66h-42v-66H7V73h46z"/>
+    </svg>
+    <img class="wortmarke" src="wortmarke-hoch.webp" alt="Chasch Jasse?">
+    <img class="faecher" src="faecher.webp" alt="">
+    <div class="qr"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 29 29" shape-rendering="crispEdges"><path fill="#f6ecd2" d="M0 0h29v29H0z"/><path stroke="#2e1f16" d="M0 0.5h7m2 0h1m2 0h3m2 0h1m1 0h2m1 0h7M0 1.5h1m5 0h1m1 0h2m2 0h4m2 0h2m2 0h1m5 0h1M0 2.5h1m1 0h3m1 0h1m2 0h1m4 0h3m2 0h1m2 0h1m1 0h3m1 0h1M0 3.5h1m1 0h3m1 0h1m1 0h2m3 0h2m2 0h1m2 0h1m1 0h1m1 0h3m1 0h1M0 4.5h1m1 0h3m1 0h1m1 0h1m2 0h3m5 0h1m2 0h1m1 0h3m1 0h1M0 5.5h1m5 0h1m2 0h2m5 0h1m5 0h1m5 0h1M0 6.5h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7M8 7.5h3m1 0h2m3 0h4M1 8.5h1m1 0h4m1 0h2m2 0h1m2 0h1m5 0h2m1 0h2m1 0h1M0 9.5h1m1 0h2m1 0h1m1 0h1m1 0h3m1 0h4m1 0h1m5 0h1m1 0h2M3 10.5h1m1 0h2m2 0h1m1 0h1m1 0h4m1 0h8M0 11.5h2m2 0h1m2 0h1m3 0h2m2 0h1m1 0h1m1 0h2m2 0h1m1 0h1m2 0h1M0 12.5h1m1 0h3m1 0h1m5 0h1m2 0h1m4 0h3m2 0h1m1 0h1M3 13.5h1m1 0h1m5 0h2m2 0h2m1 0h1m3 0h1m1 0h1m1 0h3M0 14.5h1m3 0h3m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h3m2 0h1m1 0h1m2 0h1M0 15.5h2m2 0h2m1 0h1m1 0h1m1 0h2m1 0h2m3 0h3m2 0h4M0 16.5h2m2 0h5m2 0h1m5 0h2m2 0h1m1 0h1m1 0h1m1 0h1M0 17.5h1m2 0h1m1 0h1m4 0h1m2 0h2m2 0h1m4 0h1m1 0h2M0 18.5h2m1 0h4m1 0h1m2 0h1m1 0h1m2 0h1m1 0h2m6 0h1m1 0h1M0 19.5h2m1 0h2m2 0h1m1 0h1m1 0h1m3 0h2m2 0h4m1 0h5M0 20.5h3m3 0h2m1 0h2m1 0h1m3 0h2m1 0h8m1 0h1M8 21.5h1m2 0h5m1 0h2m1 0h1m3 0h4M0 22.5h7m2 0h1m2 0h2m1 0h1m3 0h2m1 0h1m1 0h1m1 0h1M0 23.5h1m5 0h1m1 0h2m2 0h1m2 0h2m1 0h3m3 0h2m1 0h2M0 24.5h1m1 0h3m1 0h1m1 0h6m3 0h1m1 0h6m2 0h2M0 25.5h1m1 0h3m1 0h1m1 0h1m3 0h1m1 0h1m2 0h2m4 0h1m3 0h1M0 26.5h1m1 0h3m1 0h1m2 0h2m1 0h2m1 0h1m2 0h1m1 0h2m1 0h6M0 27.5h1m5 0h1m1 0h1m5 0h1m1 0h1m1 0h1m1 0h2m2 0h3m1 0h1M0 28.5h7m2 0h1m1 0h1m3 0h1m3 0h1m1 0h4"/></svg>
+</div>
+    <p class="url">chaschjasse.ch</p>
+    <p class="zeile">Gratis jassen · im Browser, auf iPhone und Android</p>
+  </div></div>
+
+</body></html>
