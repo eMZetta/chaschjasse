@@ -1,0 +1,48 @@
+# Render Blueprint der Website chaschjasse.ch (statische Website, gebaut mit Astro).
+# Wichtig: «name» muss dem bestehenden Dienst im Render-Dashboard entsprechen, sonst legt Render beim Verbinden des
+# Blueprints einen NEUEN Dienst an. Alternativ dieselben Werte von Hand im Dashboard eintragen (Settings → Build & Deploy,
+# Redirects/Rewrites, Headers).
+services:
+  - type: web
+    name: chaschjasse
+    runtime: static
+    buildCommand: npm ci && npm run build
+    staticPublishPath: dist
+    pullRequestPreviewsEnabled: false
+    routes:
+      # Web-Spiel ist eine Single-Page-App (vue-router mit Verlauf): unbekannte Pfade unter /spiel/ liefern dessen index.html.
+      # Render wendet Rewrites nur an, wenn keine Datei unter dem Pfad liegt.
+      - type: rewrite
+        source: /spiel/*
+        destination: /spiel/index.html
+    headers:
+      # Gebaute Dateien tragen einen Hash im Namen: dürfen ewig im Cache bleiben
+      - path: /_astro/*
+        name: Cache-Control
+        value: public, max-age=31536000, immutable
+      - path: /spiel/assets/*
+        name: Cache-Control
+        value: public, max-age=31536000, immutable
+      # Service Worker und Einstieg des Spiels immer frisch prüfen (sonst bleiben Updates hängen)
+      - path: /spiel/sw.js
+        name: Cache-Control
+        value: no-cache
+      - path: /spiel/index.html
+        name: Cache-Control
+        value: no-cache
+      - path: /*
+        name: X-Content-Type-Options
+        value: nosniff
+      - path: /*
+        name: Referrer-Policy
+        value: strict-origin-when-cross-origin
+      - path: /*
+        name: Permissions-Policy
+        value: camera=(), microphone=(), geolocation=(), payment=(), interest-cohort=()
+      # Nur die eigene Website darf Seiten (z. B. das Spiel auf der Startseite) in einen Rahmen setzen
+      - path: /*
+        name: Content-Security-Policy
+        value: frame-ancestors 'self'
+      - path: /*
+        name: Strict-Transport-Security
+        value: max-age=31536000

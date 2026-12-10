@@ -1,0 +1,148 @@
+---
+// Einladung zum Online-Jass (Link aus der App: /einladung/?code=ABCDE). Mit gültigem Code: Code gross, «Im Browser
+// mitspielen» öffnet den Raum direkt im Web-Spiel (/spiel/online?code=…), darunter der Weg über die App je Gerät.
+// Die Apps fangen den Link selbst ab (Universal Link / App Link), dann erscheint diese Seite gar nicht.
+import Basis from '../layouts/Basis.astro'
+import StoreAbzeichen from '../components/StoreAbzeichen.astro'
+import { texte, pfad, type Sprache } from '../i18n'
+
+interface Props {
+  lang: Sprache
+}
+const { lang } = Astro.props
+const t = texte(lang)
+const e = t.einladung
+---
+<Basis lang={lang} seite="einladung/" titel={e.metaTitel} beschreibung={e.metaBeschreibung} noindex>
+  <div class="einladung innen">
+    <h1>{e.einstieg}</h1>
+
+    <div class="raumcode schild" hidden>
+      <span class="ueber">{e.codeTitel}</span>
+      <strong class="code">-----</strong>
+      <button type="button" class="knopf leise kopieren" data-kopiert={e.kopiert}>{e.kopieren}</button>
+    </div>
+
+    <section class="sofort pergament">
+      <h2>{e.browserTitel}</h2>
+      <p>{e.browserText}</p>
+      <a class="knopf rot gross mitspielen" href={`/spiel/?lang=${lang}`} data-lang={lang} data-messen="Im Browser mitspielen" data-messen-ort="einladung">{e.browserKnopf}</a>
+    </section>
+
+    <section class="app">
+      <h2>{e.appTitel}</h2>
+      <ol class="schritte">
+        <li>
+          <strong>{e.schritt1Titel}</strong>
+          <span>{e.schritt1Text}</span>
+          <StoreAbzeichen lang={lang} ort="einladung" zeige="geraet" />
+          <a class="android-link" data-nur="android desktop" href={pfad(lang, 'test.html')}>{e.androidLink} →</a>
+        </li>
+        <li>
+          <strong>{e.schritt2Titel}</strong>
+          <span>{e.schritt2Text}</span>
+        </li>
+        <li>
+          <strong>{e.schritt3Titel}</strong>
+          <span>{e.schritt3Text}</span>
+        </li>
+      </ol>
+      <p class="zusatz">{e.zusatz} <a href={pfad(lang, 'datenschutz/')}>{e.zusatzLink}</a>.</p>
+    </section>
+  </div>
+</Basis>
+
+<script>
+  const code = (new URLSearchParams(location.search).get('code') || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 5)
+  if (code.length === 5) {
+    const box = document.querySelector<HTMLElement>('.raumcode')!
+    box.querySelector('.code')!.textContent = code
+    box.hidden = false
+    const knopf = box.querySelector<HTMLButtonElement>('.kopieren')!
+    const text = knopf.textContent
+    knopf.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(code)
+        knopf.textContent = knopf.dataset.kopiert!
+        setTimeout(() => (knopf.textContent = text), 2000)
+      } catch {
+        // ohne Zwischenablage: Code steht gross da
+      }
+    })
+    // Web-Spiel öffnet den Raum direkt
+    const mitspielen = document.querySelector<HTMLAnchorElement>('.mitspielen')!
+    mitspielen.href = `/spiel/online?code=${code}&lang=${mitspielen.dataset.lang}`
+  }
+</script>
+
+<style>
+  .einladung {
+    max-width: 760px;
+    padding-block: clamp(28px, 5vw, 56px);
+    display: grid;
+    gap: 24px;
+  }
+  h1 {
+    font-size: clamp(1.8rem, 1.3rem + 2vw, 2.6rem);
+    text-align: center;
+  }
+  .raumcode {
+    display: grid;
+    justify-items: center;
+    gap: 10px;
+    padding: 24px;
+    text-align: center;
+  }
+  .raumcode[hidden] {
+    display: none;
+  }
+  .code {
+    font: 900 clamp(2.4rem, 2rem + 3vw, 3.4rem) / 1 var(--schrift-schild);
+    letter-spacing: 0.18em;
+    color: var(--gold);
+  }
+  .sofort {
+    display: grid;
+    justify-items: center;
+    gap: 6px;
+    padding: 26px 22px 28px;
+    text-align: center;
+  }
+  .sofort h2 {
+    margin: 0;
+    font-size: 1.6rem;
+  }
+  .sofort .knopf {
+    margin-top: 8px;
+  }
+  .app h2 {
+    font-size: 1.4rem;
+  }
+  .schritte {
+    display: grid;
+    gap: 14px;
+    padding-left: 1.4em;
+    margin: 0 0 1em;
+  }
+  .schritte li::marker {
+    color: var(--gold);
+    font-weight: 800;
+  }
+  .schritte strong {
+    display: block;
+    font-size: 1.08rem;
+  }
+  .schritte span {
+    display: block;
+    color: var(--kreide-leise);
+    margin-bottom: 8px;
+  }
+  .android-link {
+    display: inline-block;
+    margin-top: 8px;
+  }
+  .zusatz {
+    font-size: 0.92rem;
+    color: var(--kreide-leise);
+  }
+</style>

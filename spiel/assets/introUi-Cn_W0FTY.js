@@ -1,1 +1,0 @@
-var e=`/spiel/assets/dice-N_cCmeFg.webp`,t=`/spiel/assets/edelweiss-4ysJZRrl.webp`,n=`/spiel/assets/info-DyyEgyHO.webp`,r=`/spiel/assets/title-cards-D9vkyaOa.webp`,i={classic:{portrait:{w:553,h:1024},landscape:{w:976,h:806}}},a={portrait:480,landscape:820},o={portrait:0,landscape:0},s={dice:e,info:n,edelweiss:t,cards:r};export{n as a,o as i,a as n,t as o,i as r,e as s,s as t};

@@ -1,0 +1,176 @@
+---
+// Testseite (/test.html, gedruckte QR-Codes zeigen hierher): Weg zur App je Gerät.
+//   Android:      Assistent in zwei Schritten (Testgruppe → «Tester werden»), Hilfe, Weitersagen
+//   iPhone/iPad:  App Store
+//   Computer:     Bilder, QR-Code fürs Handy, Flyer, WhatsApp
+// Ohne JavaScript erscheint alles.
+import Basis from '../layouts/Basis.astro'
+import AndroidAssistent from '../components/AndroidAssistent.astro'
+import StoreAbzeichen from '../components/StoreAbzeichen.astro'
+import QrCode from '../components/QrCode.astro'
+import Bildstreifen from '../components/Bildstreifen.astro'
+import { texte, pfad, type Sprache } from '../i18n'
+import { KONTAKT } from '../config'
+
+interface Props {
+  lang: Sprache
+}
+const { lang } = Astro.props
+const t = texte(lang)
+const tt = t.test
+const testUrl = new URL(pfad(lang, 'test.html'), Astro.site!).href
+const whatsapp = `https://wa.me/?text=${encodeURIComponent(tt.whatsappText)}`
+---
+<Basis lang={lang} seite="test.html" titel={tt.metaTitel} beschreibung={tt.metaBeschreibung} aktiv="test">
+  <div class="test innen">
+    <header class="test-kopf">
+      <span class="ueber">{t.nav.test}</span>
+      <h1>{tt.titel}</h1>
+      <p>{tt.werbung}</p>
+    </header>
+
+    <section class="geraet schild" data-nur="android" aria-labelledby="android-titel">
+      <h2 id="android-titel">
+        <img src="/icon.webp" alt="" width="44" height="44" />
+        {tt.androidTitel}
+      </h2>
+      <AndroidAssistent lang={lang} ort="test" />
+      <p class="marke">{t.store.playMarke}</p>
+    </section>
+
+    <section class="geraet schild" data-nur="ios" aria-labelledby="ios-titel">
+      <h2 id="ios-titel">
+        <img src="/icon.webp" alt="" width="44" height="44" />
+        {tt.iosTitel}
+      </h2>
+      <p>{tt.iosEinstieg}</p>
+      <StoreAbzeichen lang={lang} ort="test" zeige="ios" />
+    </section>
+
+    <section class="computer" data-nur="desktop">
+      <div class="computer-handy schild">
+        <QrCode url={testUrl} alt={tt.qrAlt} groesse={200} />
+        <div>
+          <p><strong>{tt.computerHinweis}</strong> {tt.computerText}</p>
+          <StoreAbzeichen lang={lang} ort="test-computer" zeige="ios" />
+          <div class="knoepfe">
+            <a class="knopf" href="/aushang.pdf" download>{tt.flyer}</a>
+            <a class="knopf gruen" href={whatsapp} target="_blank" rel="noopener">{tt.whatsapp}</a>
+          </div>
+        </div>
+      </div>
+      <Bildstreifen lang={lang} />
+    </section>
+
+    <section class="hilfe-teil" data-nur="android" aria-labelledby="hilfe-titel">
+      <h2 id="hilfe-titel">{tt.hilfeTitel}</h2>
+      {tt.hilfe.map((h, i) => (
+        <details>
+          <summary>{h.frage}</summary>
+          <p>
+            {h.antwort}
+            {i === 1 && <> <a href={pfad(lang, 'datenschutz/#google-play-und-geschlossener-test-android')}>→ {t.fuss.datenschutz}</a></>}
+          </p>
+        </details>
+      ))}
+      <p class="leise">{tt.fehler} <a href={`mailto:${KONTAKT}?subject=Chasch%20Jasse%3F%20%E2%80%93%20Test`}>{KONTAKT}</a>.</p>
+
+      <h2>{tt.weitersagenTitel}</h2>
+      <p>{tt.weitersagenText}</p>
+      <p><a class="knopf gruen" href={whatsapp} target="_blank" rel="noopener">{tt.whatsapp}</a></p>
+      <QrCode url={testUrl} alt={tt.qrAlt} groesse={200} />
+      <p class="qr-adresse">{testUrl.replace('https://', '')}</p>
+    </section>
+  </div>
+</Basis>
+
+<style>
+  .test {
+    max-width: 860px;
+    padding-block: clamp(28px, 5vw, 56px);
+    display: grid;
+    gap: 28px;
+  }
+  .test-kopf h1 {
+    font-size: clamp(2rem, 1.5rem + 2vw, 2.8rem);
+    margin-bottom: 0.3em;
+  }
+  .test-kopf p {
+    color: var(--kreide-leise);
+    font-size: 1.1rem;
+    margin: 0;
+  }
+  .geraet {
+    padding: clamp(20px, 4vw, 32px);
+  }
+  .geraet h2 {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 1.6rem;
+  }
+  .geraet h2 img {
+    border-radius: 11px;
+    box-shadow: 0 0 0 1.5px var(--messing);
+  }
+  .marke {
+    margin: 16px 0 0;
+    font-size: 0.8rem;
+    opacity: 0.6;
+  }
+  .computer {
+    display: grid;
+    gap: 40px;
+  }
+  .computer-handy {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 28px;
+    align-items: center;
+    padding: 28px;
+  }
+  .computer-handy p {
+    font-size: 1.1rem;
+  }
+  .knoepfe {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    margin-top: 18px;
+  }
+  @media (max-width: 640px) {
+    .computer-handy {
+      grid-template-columns: 1fr;
+      justify-items: center;
+      text-align: center;
+    }
+  }
+  .hilfe-teil details {
+    margin-bottom: 10px;
+    border-radius: 12px;
+    background: rgb(255 255 255 / 5%);
+    border: 1px solid rgb(201 162 74 / 30%);
+  }
+  .hilfe-teil summary {
+    padding: 14px 18px;
+    cursor: pointer;
+    font-weight: 650;
+  }
+  .hilfe-teil details p {
+    padding: 0 18px 14px;
+    margin: 0;
+    color: var(--kreide-leise);
+  }
+  .hilfe-teil h2 {
+    font-size: 1.5rem;
+    margin-top: 1.2em;
+  }
+  .leise {
+    color: var(--kreide-leise);
+  }
+  .qr-adresse {
+    margin-top: 8px;
+    font-size: 0.9rem;
+    color: var(--kreide-leise);
+  }
+</style>

@@ -1,0 +1,62 @@
+---
+// Bilder der App im Handy-Rahmen. Französische Seiten zeigen die französische App, die übrigen die deutsche.
+import { texte, type Sprache } from '../i18n'
+
+interface Props {
+  lang: Sprache
+}
+const { lang } = Astro.props
+const ordner = lang === 'fr' ? '/bilder/fr/' : '/bilder/'
+const dateien = ['hauptmenue.webp', 'schieber.webp', 'abenteuer.webp', 'spielarten.webp']
+const alt = texte(lang).start.bilder
+---
+<ul class="bildstreifen">
+  {dateien.map((d, i) => (
+    <li>
+      <img src={ordner + d} alt={alt[i]} width="360" height="640" loading="lazy" decoding="async" />
+    </li>
+  ))}
+</ul>
+<style>
+  .bildstreifen {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: clamp(12px, 2.5vw, 28px);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  li {
+    padding: 8px;
+    border-radius: 26px;
+    background: linear-gradient(160deg, #2a1b12, #120b07);
+    box-shadow: 0 0 0 2px rgb(201 162 74 / 55%), var(--schatten);
+  }
+  li:nth-child(even) {
+    transform: translateY(24px);
+  }
+  img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: 18px;
+  }
+  @media (max-width: 760px) {
+    .bildstreifen {
+      grid-template-columns: none;
+      grid-auto-flow: column;
+      grid-auto-columns: 62%;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      padding: 4px 4px 28px;
+      margin-inline: calc(-1 * var(--rand));
+      padding-inline: var(--rand);
+    }
+    li {
+      scroll-snap-align: center;
+    }
+    li:nth-child(even) {
+      transform: none;
+    }
+  }
+</style>

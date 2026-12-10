@@ -1,1 +1,0 @@
-import{Tt as e,W as t,lt as n}from"./index-DZOT0mdu.js";import{i as r}from"./adventureAudio-Bk9klATr.js";function i(i=!0){let a=null,o=(e=1.2)=>{a?.stop(e),a=null};n(()=>!!e(i),e=>{e&&!a?a=r(`alp-ambience`,{gain:.15,loop:!0,fadeIn:2}):e||o()},{immediate:!0}),t(()=>o(.6))}export{i as t};

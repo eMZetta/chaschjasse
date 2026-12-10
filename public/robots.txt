@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /spiel/
+Disallow: /statistik/
+Sitemap: https://chaschjasse.ch/sitemap.xml

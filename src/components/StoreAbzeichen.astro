@@ -1,0 +1,36 @@
+---
+// Offizielle Store-Abzeichen in der Sprache der Seite.
+//   ios:     App Store (Abzeichen von Apple: public/bilder/abzeichen/app-store-<lang>.svg, sonst das deutsche)
+//   android: im geschlossenen Test zur Testseite (zwei Schritte), im offenen Test direkt zum Play-Store-Eintrag
+// Gerätewahl: zeige="geraet" blendet per data-nur nur das passende Abzeichen ein (Computer: beide).
+import { existsSync } from 'node:fs'
+import { fileURLToPath } from 'node:url'
+import { appStoreLink, PLAY_EINTRAG, PLAY_ZUGANG } from '../config'
+import { texte, pfad, type Sprache } from '../i18n'
+
+interface Props {
+  lang: Sprache
+  ort: string
+  zeige?: 'beide' | 'geraet' | 'ios' | 'android'
+  class?: string
+}
+const { lang, ort, zeige = 'beide', class: klasse } = Astro.props
+const t = texte(lang)
+const eigenes = new URL(`../../public/bilder/abzeichen/app-store-${lang}.svg`, import.meta.url)
+const appStoreBild = `/bilder/abzeichen/app-store-${existsSync(fileURLToPath(eigenes)) ? lang : 'de'}.svg`
+const androidZiel = PLAY_ZUGANG === 'offen' ? PLAY_EINTRAG : pfad(lang, 'test.html')
+const iosNur = zeige === 'geraet' ? 'ios desktop' : undefined
+const androidNur = zeige === 'geraet' ? 'android desktop' : undefined
+---
+<p class:list={['abzeichen', klasse]}>
+  {zeige !== 'android' && (
+    <a href={appStoreLink(lang)} data-nur={iosNur} data-messen="App Store" data-messen-ort={ort} aria-label={t.store.appStore}>
+      <img src={appStoreBild} alt={t.store.appStore} width="156" height="52" loading="lazy" />
+    </a>
+  )}
+  {zeige !== 'ios' && (
+    <a href={androidZiel} data-nur={androidNur} data-messen={PLAY_ZUGANG === 'offen' ? 'Play Store' : 'Android-Test'} data-messen-ort={ort} aria-label={t.store.googlePlay}>
+      <img class="play" src={`/bilder/abzeichen/google-play-${lang}.png`} alt={t.store.googlePlay} width="175" height="52" loading="lazy" />
+    </a>
+  )}
+</p>

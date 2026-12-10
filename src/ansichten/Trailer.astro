@@ -1,0 +1,65 @@
+---
+import Basis from '../layouts/Basis.astro'
+import StoreAbzeichen from '../components/StoreAbzeichen.astro'
+import Medien from '../components/Medien.astro'
+import { texte, type Sprache } from '../i18n'
+
+interface Props {
+  lang: Sprache
+}
+const { lang } = Astro.props
+const t = texte(lang)
+const s = t.start
+---
+<Basis lang={lang} seite="trailer/" titel={t.seiten.trailer.metaTitel} beschreibung={t.seiten.trailer.beschreibung} ogBild="/trailer/poster.webp" aktiv="trailer">
+  <div class="innen trailer-seite">
+    <h1>{t.seiten.trailer.titel}</h1>
+    <div class="medien-liste">
+      <Medien lang={lang} />
+    </div>
+    <h2>{s.trailerTitel}</h2>
+    <p>{s.trailerText}</p>
+    <video class="trailer" aria-label={s.trailerAlt} controls playsinline preload="metadata" poster="/trailer/poster.webp" width="360" height="640">
+      <source src="/trailer/trailer.mp4" type="video/mp4" />
+      <a href="/trailer/trailer.mp4">trailer.mp4</a>
+    </video>
+    <a class="knopf rot gross" href={`/spiel/?lang=${lang}`} data-spielen data-messen="Spielen" data-messen-ort="trailer">{s.spielen}</a>
+    <StoreAbzeichen lang={lang} ort="trailer-seite" zeige="geraet" />
+  </div>
+</Basis>
+
+<style>
+  .trailer-seite {
+    display: grid;
+    justify-items: center;
+    gap: 18px;
+    padding-block: clamp(28px, 5vw, 56px);
+    text-align: center;
+  }
+  h1 {
+    font-size: clamp(2rem, 1.5rem + 2vw, 2.8rem);
+    margin: 0;
+  }
+  h2 {
+    font-size: 1.5rem;
+    margin: 1em 0 0;
+  }
+  .medien-liste {
+    width: min(100%, 640px);
+    text-align: left;
+  }
+  .trailer-seite > p {
+    color: var(--kreide-leise);
+    font-size: 1.1rem;
+    margin: 0;
+  }
+  .trailer {
+    width: min(100%, 380px);
+    height: auto;
+    aspect-ratio: 9 / 16;
+    border-radius: 22px;
+    background: #000;
+    box-shadow: 0 0 0 2px rgb(201 162 74 / 55%), 0 0 0 8px #120b07, var(--schatten);
+    margin: 10px 0;
+  }
+</style>

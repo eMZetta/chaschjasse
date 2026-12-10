@@ -1,0 +1,84 @@
+---
+// Liste der Berichte über die App (src/medien.ts): Quelle, Titel, Datum; öffnet im neuen Tab.
+import { MEDIEN } from '../medien'
+import { texte, LOCALE, type Sprache } from '../i18n'
+
+interface Props {
+  lang: Sprache
+  /** Überschrift zeigen (auf der Startseite ja, auf der Medienseite steht sie schon) */
+  titel?: boolean
+}
+const { lang, titel = true } = Astro.props
+const m = texte(lang).medien
+const sprachname = (s: Sprache) => new Intl.DisplayNames([LOCALE[lang]], { type: 'language' }).of(s) ?? s
+const datum = (iso: string) => new Intl.DateTimeFormat(LOCALE[lang], { day: 'numeric', month: 'long', year: 'numeric' }).format(new Date(iso))
+---
+{MEDIEN.length > 0 && (
+  <section class="medien" aria-labelledby={titel ? 'medien-titel' : undefined} aria-label={titel ? undefined : m.titel}>
+    {titel && <h3 id="medien-titel">{m.titel}</h3>}
+    <ul>
+      {MEDIEN.map((b) => (
+        <li>
+          <a href={b.url} target="_blank" rel="noopener" data-messen="Medienbericht" data-messen-ort={b.quelle}>
+            <span class="quelle">{b.quelle}</span>
+            <span class="titel" lang={LOCALE[b.sprache]}>{b.titel}</span>
+            <span class="meta">
+              <time datetime={b.datum}>{datum(b.datum)}</time>
+              {b.sprache !== lang && <> · {m.sprache.replace('{sprache}', sprachname(b.sprache))}</>}
+              <span aria-hidden="true"> ↗</span>
+            </span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </section>
+)}
+<style>
+  .medien {
+    margin-top: 28px;
+  }
+  h3 {
+    font: 900 1.15rem/1.2 var(--schrift-schild);
+    font-variant-caps: small-caps;
+    letter-spacing: 0.04em;
+    color: var(--messing);
+    margin-bottom: 12px;
+  }
+  ul {
+    display: grid;
+    gap: 10px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  a {
+    display: grid;
+    gap: 2px;
+    padding: 14px 18px;
+    border-radius: 12px;
+    background: rgb(255 255 255 / 5%);
+    border: 1px solid rgb(201 162 74 / 35%);
+    color: var(--kreide);
+    text-decoration: none;
+    transition: background 0.15s, border-color 0.15s;
+  }
+  a:hover {
+    color: var(--kreide);
+    background: rgb(201 162 74 / 12%);
+    border-color: var(--gold);
+  }
+  .quelle {
+    font-size: 0.85rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--gold);
+  }
+  .titel {
+    font: 700 1.1rem/1.3 var(--schrift-titel);
+  }
+  .meta {
+    font-size: 0.88rem;
+    color: var(--kreide-leise);
+  }
+</style>

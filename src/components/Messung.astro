@@ -1,0 +1,43 @@
+---
+// Reichweitenmessung: eigene, anonyme Zählung auf dem Spielserver (src/config.ts MESSUNG, Server: JDS backend web/WebZaehlerService).
+// Gemeldet werden ein Seitenaufruf je Seite und Klicks auf Elemente mit data-messen="Ereignis" (data-messen-ort="…" als Ort),
+// jeweils mit Gerätetyp (data-os) und Sprache der Seite. Per navigator.sendBeacon als text/plain: ohne CORS-Vorabanfrage, kommt
+// auch an, wenn der Klick die Seite verlässt. Nichts wird gemeldet: ausserhalb von MESSUNG.host, bei «Do Not Track» oder «Global
+// Privacy Control», von Bots und automatisierten Browsern.
+// Ereignisse (der Server nimmt nur diese an, WebZaehlerService.EREIGNISSE):
+//   Seitenaufruf      – Seite geöffnet (ort: start, test, support, datenschutz, datenschutz-web, impressum, trailer, einladung)
+//   Spielen           – «Jetzt spielen»/«Spielen» angeklickt (ort: buehne, kopf, schluss, vollbild, fuss, trailer)
+//   Spiel geladen     – Spiel im Rahmen der Startseite fertig geladen (nur Computer)
+//   App Store         – Klick auf ein App-Store-Abzeichen
+//   Android-Test      – Google-Play-Abzeichen angeklickt (führt im geschlossenen Test zur Testseite)
+//   Testgruppe        – Schritt 1 des Android-Tests («Gruppe beitreten»)
+//   Tester werden     – Schritt 2 («Tester werden» bei Google Play)
+//   Play Store        – Store-Eintrag geöffnet (nach dem Test bzw. im offenen Test)
+//   Medienbericht     – Artikel unter «In den Medien» geöffnet (ort: Quelle)
+//   Im Browser mitspielen – Einladung direkt im Browser angenommen
+import { MESSUNG } from '../config'
+const einstellungen = JSON.stringify({ url: MESSUNG.zaehler, host: MESSUNG.host })
+---
+<script is:inline define:vars={{ einstellungen }}>
+  (function () {
+    var cfg = JSON.parse(einstellungen);
+    var n = navigator, d = document.documentElement;
+    var aus = !cfg.url || location.hostname !== cfg.host || n.webdriver || n.globalPrivacyControl === true ||
+      n.doNotTrack === '1' || window.doNotTrack === '1' || /bot|crawl|spider|slurp|headless|lighthouse|preview/i.test(n.userAgent || '');
+    window.cjMessen = function (ereignis, ort) {
+      if (aus || !n.sendBeacon) return;
+      var meldung = JSON.stringify({
+        e: ereignis,
+        g: d.getAttribute('data-os') || 'desktop',
+        s: (d.lang || 'de').slice(0, 2),
+        o: (ort || '').slice(0, 40)
+      });
+      try { n.sendBeacon(cfg.url, new Blob([meldung], { type: 'text/plain' })); } catch (e) {}
+    };
+    document.addEventListener('click', function (e) {
+      var el = e.target && e.target.closest ? e.target.closest('[data-messen]') : null;
+      if (el) window.cjMessen(el.getAttribute('data-messen'), el.getAttribute('data-messen-ort'));
+    }, true);
+    window.cjMessen('Seitenaufruf', d.getAttribute('data-seite') || '');
+  })();
+</script>

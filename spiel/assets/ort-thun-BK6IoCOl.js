@@ -1,1 +1,0 @@
-var e=`/spiel/assets/ort-thun-HCehCzQ-.webp`;export{e as default};

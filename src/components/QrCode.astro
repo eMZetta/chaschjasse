@@ -1,0 +1,25 @@
+---
+// QR-Code als SVG, beim Bauen erzeugt (Paket qrcode). Dunkle Module in Tinte auf Papier, mit Ruhezone.
+import QRCode from 'qrcode'
+
+interface Props {
+  url: string
+  alt: string
+  groesse?: number
+  class?: string
+}
+const { url, alt, groesse = 180, class: klasse } = Astro.props
+const svg = await QRCode.toString(url, { type: 'svg', margin: 2, errorCorrectionLevel: 'M', color: { dark: '#2e1f16', light: '#f6ecd2' } })
+const inhalt = svg.replace('<svg ', `<svg role="img" aria-label="${alt.replace(/"/g, '&quot;')}" width="${groesse}" height="${groesse}" `)
+---
+<span class:list={['qr', klasse]} set:html={inhalt} />
+<style>
+  .qr {
+    display: inline-block;
+    line-height: 0;
+    padding: 6px;
+    border-radius: 12px;
+    background: var(--papier);
+    box-shadow: 0 0 0 2px var(--messing), var(--schatten);
+  }
+</style>

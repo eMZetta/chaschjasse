@@ -1,0 +1,231 @@
+---
+// Android-Test in zwei Schritten (geschlossener Test bei Google Play): 1. Testgruppe beitreten, 2. «Tester werden».
+// Immer nur der aktuelle Schritt hat einen Knopf. Wer aus Google zurückkommt (visibilitychange), sieht den nächsten.
+// Der Fortschritt steht in localStorage (gleicher Schlüssel wie die frühere Testseite) und gilt für Start- und Testseite.
+// Im offenen Test (PLAY_ZUGANG 'offen') nur ein Abzeichen zum Store-Eintrag.
+// Ohne JavaScript: beide Schritte mit Knopf.
+import { PLAY_EINTRAG, PLAY_OPTIN, PLAY_TESTGRUPPE, PLAY_ZUGANG } from '../config'
+import { texte, type Sprache } from '../i18n'
+
+interface Props {
+  lang: Sprache
+  ort: string
+  /** kompakt: ohne Einstiegssatz (z. B. im Banner der Startseite) */
+  kompakt?: boolean
+}
+const { lang, ort, kompakt = false } = Astro.props
+const a = texte(lang).assistent
+const t = texte(lang)
+const badge = `/bilder/abzeichen/google-play-${lang}.png`
+---
+{PLAY_ZUGANG === 'offen' ? (
+  <div class="assistent-offen">
+    {!kompakt && <p class="einstieg">{a.offenEinstieg}</p>}
+    <a class="play-link" href={PLAY_EINTRAG} data-messen="Play Store" data-messen-ort={ort} aria-label={t.store.googlePlay}>
+      <img src={badge} alt={t.store.googlePlay} width="175" height="52" />
+    </a>
+  </div>
+) : (
+  <div class="assistent" data-assistent data-weiter={a.weiter} data-zurueck={a.zurueck}>
+    {!kompakt && <p class="einstieg">{a.einstieg}</p>}
+    <ol class="schritte">
+      <li data-schritt="1">
+        <span class="nr" aria-hidden="true">1</span>
+        <div>
+          <strong>{a.schritt1Titel}</strong>
+          <span class="text">{a.schritt1Text}</span>
+          <a class="knopf blau" href={PLAY_TESTGRUPPE} target="_blank" rel="noopener" data-messen="Testgruppe" data-messen-ort={ort}>{a.schritt1Knopf}</a>
+        </div>
+      </li>
+      <li data-schritt="2">
+        <span class="nr" aria-hidden="true">2</span>
+        <div>
+          <strong>{a.schritt2Titel}</strong>
+          <span class="text">{a.schritt2Text}</span>
+          <a class="play-link" href={PLAY_OPTIN} target="_blank" rel="noopener" data-messen="Tester werden" data-messen-ort={ort} aria-label={t.store.googlePlay}>
+            <img src={badge} alt="" width="175" height="52" />
+          </a>
+        </div>
+      </li>
+    </ol>
+    <button type="button" class="abkuerzung" hidden>{a.weiter}</button>
+    <p class="warum">{a.warum}</p>
+    <div class="fertig" hidden>
+      <strong>{a.fertigTitel}</strong>
+      <span>{a.fertigText}</span>
+      <a class="knopf gruen" href={PLAY_EINTRAG} target="_blank" rel="noopener" data-messen="Play Store" data-messen-ort={ort}>{a.fertigKnopf}</a>
+      <span class="mehr">{a.fertigMehr}</span>
+    </div>
+  </div>
+)}
+
+<script>
+  const SCHLUESSEL = 'chaschjasse-test-schritt'
+
+  function lesen(letzter: number): number {
+    try {
+      return Math.min(letzter + 1, Math.max(1, parseInt(localStorage.getItem(SCHLUESSEL) || '1', 10) || 1))
+    } catch {
+      return 1
+    }
+  }
+
+  document.querySelectorAll<HTMLElement>('[data-assistent]').forEach((box) => {
+    const schritte = Array.from(box.querySelectorAll<HTMLLIElement>('li[data-schritt]'))
+    const abkuerzung = box.querySelector<HTMLButtonElement>('.abkuerzung')!
+    const warum = box.querySelector<HTMLElement>('.warum')!
+    const fertig = box.querySelector<HTMLElement>('.fertig')!
+    const letzter = schritte.length
+    let aktuell = lesen(letzter)
+    let unterwegs = 0
+
+    function zeige() {
+      schritte.forEach((li) => {
+        const nr = Number(li.dataset.schritt)
+        li.classList.toggle('erledigt', nr < aktuell)
+        li.classList.toggle('aktiv', nr === aktuell)
+        li.classList.toggle('spaeter', nr > aktuell)
+      })
+      abkuerzung.hidden = aktuell > letzter
+      abkuerzung.textContent = aktuell === 1 ? box.dataset.weiter! : box.dataset.zurueck!
+      fertig.hidden = aktuell <= letzter
+      warum.hidden = aktuell > letzter
+      try {
+        localStorage.setItem(SCHLUESSEL, String(aktuell))
+      } catch {
+        // ohne Speicher gilt der Schritt bis zum Neuladen
+      }
+    }
+
+    function gehe(nr: number) {
+      aktuell = nr
+      unterwegs = 0
+      zeige()
+      if (nr > letzter) fertig.scrollIntoView({ behavior: 'smooth', block: 'center' })
+    }
+
+    schritte.forEach((li) => {
+      const nr = Number(li.dataset.schritt)
+      li.querySelector('a')?.addEventListener('click', () => (unterwegs = nr))
+    })
+    abkuerzung.addEventListener('click', () => gehe(aktuell === 1 ? 2 : 1))
+    // Zurück aus dem anderen Tab oder aus der Play-Store-App: der Schritt gilt als erledigt
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible' && unterwegs === aktuell) gehe(aktuell + 1)
+    })
+    box.classList.add('aktiv-js')
+    zeige()
+  })
+</script>
+
+<style>
+  .einstieg {
+    font-weight: 600;
+  }
+  .schritte {
+    list-style: none;
+    padding: 0;
+    margin: 0 0 0.6em;
+    display: grid;
+    gap: 12px;
+  }
+  .schritte li {
+    display: grid;
+    grid-template-columns: 40px 1fr;
+    gap: 12px;
+    align-items: start;
+    padding: 14px;
+    border-radius: 12px;
+    background: rgb(255 255 255 / 6%);
+    border: 1px solid rgb(201 162 74 / 35%);
+    transition: opacity 0.2s;
+  }
+  .schritte .nr {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    border: 2px solid var(--messing);
+    background: radial-gradient(circle at 40% 30%, #6a4524, #3b2210);
+    color: var(--gold);
+    font: 900 1.15rem/1 var(--schrift-schild);
+  }
+  .schritte strong {
+    display: block;
+    font-size: 1.08rem;
+  }
+  .schritte .text {
+    display: block;
+    margin: 2px 0 10px;
+    opacity: 0.85;
+    font-size: 0.98rem;
+  }
+  .play-link {
+    display: inline-block;
+    line-height: 0;
+  }
+  .play-link img {
+    height: 52px;
+    width: auto;
+  }
+  /* Mit JavaScript: nur der aktuelle Schritt ist bedienbar */
+  .aktiv-js li.spaeter {
+    opacity: 0.5;
+  }
+  .aktiv-js li.spaeter a,
+  .aktiv-js li.erledigt a {
+    display: none;
+  }
+  .aktiv-js li.erledigt .nr {
+    background: var(--filz);
+    color: transparent;
+    position: relative;
+  }
+  .aktiv-js li.erledigt .nr::after {
+    content: '✓';
+    position: absolute;
+    color: #fff;
+    font-size: 1.2rem;
+  }
+  .aktiv-js li.aktiv {
+    border-color: var(--gold);
+    background: rgb(227 178 60 / 10%);
+  }
+  .abkuerzung {
+    border: 0;
+    background: none;
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    font: inherit;
+    font-size: 0.95rem;
+    cursor: pointer;
+    padding: 6px 0;
+    opacity: 0.85;
+  }
+  .warum {
+    font-size: 0.9rem;
+    opacity: 0.75;
+    margin: 0.4em 0 0;
+  }
+  .fertig {
+    display: grid;
+    gap: 8px;
+    justify-items: start;
+    padding: 16px;
+    border-radius: 12px;
+    background: rgb(47 93 74 / 35%);
+    border: 1px solid var(--filz-hell);
+  }
+  .fertig[hidden] {
+    display: none;
+  }
+  .fertig strong {
+    font-size: 1.15rem;
+  }
+  .fertig .mehr {
+    font-size: 0.9rem;
+    opacity: 0.8;
+  }
+</style>

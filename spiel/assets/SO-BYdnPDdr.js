@@ -1,1 +1,0 @@
-var e=`/spiel/assets/SO-DAQrjjun.webp`;export{e as default};

@@ -1,0 +1,85 @@
+---
+// Grundgerüst jeder Seite: Kopfdaten (SEO, hreflang, Open Graph), Geräteerkennung, Messung, Kopf- und Fusszeile.
+import '../styles/global.css'
+import { SPRACHEN, LOCALE, OG_LOCALE, pfad, texte, type Sprache } from '../i18n'
+import { APP_STORE_ID } from '../config'
+import GeraetSkript from '../components/GeraetSkript.astro'
+import Messung from '../components/Messung.astro'
+import Kopf from '../components/Kopf.astro'
+import Fuss from '../components/Fuss.astro'
+import Sprachvorschlag from '../components/Sprachvorschlag.astro'
+
+interface Props {
+  lang: Sprache
+  /** Seite relativ zur Sprachwurzel: '' (Start), 'support/', 'test.html' … */
+  seite: string
+  titel: string
+  beschreibung: string
+  ogBild?: string
+  aktiv?: 'start' | 'test' | 'trailer' | 'support'
+  noindex?: boolean
+  schema?: object
+  /** Seite gibt es nur auf Deutsch (z. B. /statistik/): keine hreflang-Verweise, Sprachwahl führt auf die Startseiten */
+  nurDeutsch?: boolean
+}
+const { lang, seite, titel, beschreibung, ogBild, aktiv, noindex = false, schema, nurDeutsch = false } = Astro.props
+const sprachSeite = nurDeutsch ? '' : seite
+const t = texte(lang)
+const site = Astro.site!
+const url = new URL(pfad(lang, seite), site).href
+const bild = ogBild ?? `/bilder/og-${lang}.jpg`
+// Seitenname für die Zählung (Seitenaufruf): '' → start, 'test.html' → test, 'support/' → support
+const seitenName = seite.replace(/\.html$|\/$/g, '') || 'start'
+---
+<!doctype html>
+<html lang={LOCALE[lang]} data-seite={seitenName}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <GeraetSkript />
+    <title>{titel}</title>
+    <meta name="description" content={beschreibung} />
+    {noindex && <meta name="robots" content="noindex" />}
+    <link rel="canonical" href={url} />
+    {!nurDeutsch && SPRACHEN.map((s) => <link rel="alternate" hreflang={LOCALE[s]} href={new URL(pfad(s, seite), site).href} />)}
+    {!nurDeutsch && <link rel="alternate" hreflang="x-default" href={new URL(pfad('de', seite), site).href} />}
+    <meta name="theme-color" content="#1c130d" />
+    <link rel="icon" href="/icon.png" type="image/png" />
+    <link rel="apple-touch-icon" href="/icon.png" />
+    <link rel="preload" href="/fonts/merriweather-cond.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <!-- Smart App Banner von Safari (iPhone/iPad): «Laden» bzw. «Öffnen», wenn die App installiert ist -->
+    <meta name="apple-itunes-app" content={`app-id=${APP_STORE_ID}`} />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={t.marke} />
+    <meta property="og:url" content={url} />
+    <meta property="og:title" content={titel} />
+    <meta property="og:description" content={beschreibung} />
+    <meta property="og:image" content={new URL(bild, site).href} />
+    <meta property="og:locale" content={OG_LOCALE[lang]} />
+    {SPRACHEN.filter((s) => s !== lang).map((s) => <meta property="og:locale:alternate" content={OG_LOCALE[s]} />)}
+    <meta name="twitter:card" content="summary_large_image" />
+    {schema && <script type="application/ld+json" set:html={JSON.stringify(schema)} />}
+    <Messung />
+    <slot name="kopf" />
+  </head>
+  <body>
+    <a class="springen" href="#inhalt">{lang === 'de' ? 'Zum Inhalt' : lang === 'fr' ? 'Aller au contenu' : lang === 'it' ? 'Vai al contenuto' : 'Skip to content'}</a>
+    {!nurDeutsch && <Sprachvorschlag lang={lang} seite={seite} />}
+    <Kopf lang={lang} seite={sprachSeite} aktiv={aktiv} />
+    <main id="inhalt">
+      <slot />
+    </main>
+    <Fuss lang={lang} seite={sprachSeite} />
+  </body>
+</html>
+
+<style>
+  body {
+    display: flex;
+    flex-direction: column;
+  }
+  main {
+    flex: 1;
+  }
+</style>

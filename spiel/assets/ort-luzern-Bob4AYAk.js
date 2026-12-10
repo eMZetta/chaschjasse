@@ -1,1 +1,0 @@
-var e=`/spiel/assets/ort-luzern-BEhVadJ-.webp`;export{e as default};

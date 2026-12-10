@@ -1,0 +1,252 @@
+---
+// Auswertung der Reichweitenmessung (nur für den Betreiber, nicht verlinkt, noindex). Liest die Tagessummen vom Server
+// (GET MESSUNG.auswertung) mit dem Admin-Token des Servers (JASSDESUISSE_ADMIN_TOKEN). Das Token bleibt nur in diesem Tab
+// (sessionStorage) und geht nur an den eigenen Server.
+import Basis from '../../layouts/Basis.astro'
+import { MESSUNG } from '../../config'
+---
+<Basis lang="de" seite="statistik/" titel="Statistik – Chasch Jasse?" beschreibung="Auswertung der anonymen Reichweitenmessung." noindex nurDeutsch>
+  <div class="innen statistik" data-url={MESSUNG.auswertung}>
+    <h1>Statistik der Website</h1>
+    <p class="leise">Anonyme Tagessummen (Seitenaufrufe und Klicks) von chaschjasse.ch. Das Spiel und die Apps werden nicht gezählt.</p>
+
+    <form class="filter schild">
+      <label>Admin-Token <input type="password" name="token" autocomplete="off" required /></label>
+      <label>Von <input type="date" name="von" required /></label>
+      <label>Bis <input type="date" name="bis" required /></label>
+      <div class="schnell">
+        <button type="button" data-tage="7">7 Tage</button>
+        <button type="button" data-tage="30">30 Tage</button>
+        <button type="button" data-tage="90">90 Tage</button>
+        <button type="button" data-tage="365">1 Jahr</button>
+      </div>
+      <button class="knopf rot" type="submit">Anzeigen</button>
+    </form>
+
+    <p class="meldung" role="status"></p>
+    <div class="ergebnis" hidden></div>
+  </div>
+</Basis>
+
+<script>
+  type Zeile = { tag: string; ereignis: string; geraet: string; sprache: string; ort: string; anzahl: number }
+
+  const box = document.querySelector<HTMLElement>('.statistik')!
+  const form = box.querySelector<HTMLFormElement>('form')!
+  const meldung = box.querySelector<HTMLElement>('.meldung')!
+  const ergebnis = box.querySelector<HTMLElement>('.ergebnis')!
+  const GERAETE = ['ios', 'android', 'desktop'] as const
+  const GERAET_NAME: Record<string, string> = { ios: 'iPhone/iPad', android: 'Android', desktop: 'Computer' }
+  const REIHENFOLGE = ['Seitenaufruf', 'Spielen', 'Spiel geladen', 'App Store', 'Android-Test', 'Testgruppe', 'Tester werden', 'Play Store', 'Medienbericht', 'Im Browser mitspielen']
+
+  const iso = (d: Date) => d.toISOString().slice(0, 10)
+  function zeitraum(tage: number) {
+    const bis = new Date()
+    const von = new Date(Date.now() - (tage - 1) * 86400000)
+    form.von.value = iso(von)
+    form.bis.value = iso(bis)
+  }
+  zeitraum(30)
+  form.token.value = sessionStorage.getItem('cj.admin') || ''
+  form.querySelectorAll<HTMLButtonElement>('[data-tage]').forEach((b) => b.addEventListener('click', () => zeitraum(Number(b.dataset.tage))))
+
+  const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!)
+  const zahl = (n: number) => n.toLocaleString('de-CH')
+  const summe = (zeilen: Zeile[], f: (z: Zeile) => boolean) => zeilen.filter(f).reduce((a, z) => a + z.anzahl, 0)
+  const prozent = (a: number, b: number) => (b > 0 ? `${Math.round((a / b) * 100)} %` : '–')
+
+  function tabelle(titel: string, kopf: string[], zeilen: (string | number)[][]) {
+    if (!zeilen.length) return `<section><h2>${titel}</h2><p class="leise">Keine Daten.</p></section>`
+    const th = kopf.map((k, i) => `<th${i ? ' class="z"' : ''}>${esc(k)}</th>`).join('')
+    const tr = zeilen.map((r) => `<tr>${r.map((c, i) => (i ? `<td class="z">${typeof c === 'number' ? zahl(c) : esc(c)}</td>` : `<td>${esc(String(c))}</td>`)).join('')}</tr>`).join('')
+    return `<section><h2>${titel}</h2><div class="rollen"><table><thead><tr>${th}</tr></thead><tbody>${tr}</tbody></table></div></section>`
+  }
+
+  function anzeigen(z: Zeile[]) {
+    const aufrufe = summe(z, (x) => x.ereignis === 'Seitenaufruf')
+    const spielen = summe(z, (x) => x.ereignis === 'Spielen' || x.ereignis === 'Spiel geladen')
+    const android = summe(z, (x) => x.ereignis === 'Seitenaufruf' && x.geraet === 'android')
+    const gruppe = summe(z, (x) => x.ereignis === 'Testgruppe')
+    const tester = summe(z, (x) => x.ereignis === 'Tester werden')
+    const appstore = summe(z, (x) => x.ereignis === 'App Store')
+
+    const kacheln = [
+      ['Seitenaufrufe', zahl(aufrufe)],
+      ['Spiel gestartet', zahl(spielen)],
+      ['App Store', zahl(appstore)],
+      ['Testgruppe beigetreten', zahl(gruppe)],
+      ['Tester geworden', zahl(tester)]
+    ].map(([t, w]) => `<div class="kachel schild"><span>${t}</span><strong>${w}</strong></div>`).join('')
+
+    const ereignisse = [...new Set(z.map((x) => x.ereignis))].sort((a, b) => REIHENFOLGE.indexOf(a) - REIHENFOLGE.indexOf(b))
+    const nachGeraet = ereignisse.map((e) => [e, ...GERAETE.map((g) => summe(z, (x) => x.ereignis === e && x.geraet === g)), summe(z, (x) => x.ereignis === e)])
+
+    const trichter = [
+      ['Seitenaufrufe auf Android', android, ''],
+      ['Testgruppe beigetreten (Schritt 1)', gruppe, prozent(gruppe, android)],
+      ['Tester geworden (Schritt 2)', tester, prozent(tester, gruppe)],
+      ['Play Store geöffnet', summe(z, (x) => x.ereignis === 'Play Store'), '']
+    ]
+
+    const sprachen = ['de', 'fr', 'it', 'en'].map((s) => [s.toUpperCase(), summe(z, (x) => x.sprache === s && x.ereignis === 'Seitenaufruf'), summe(z, (x) => x.sprache === s && x.ereignis === 'Spielen')])
+    const seiten = [...new Set(z.filter((x) => x.ereignis === 'Seitenaufruf').map((x) => x.ort))].map((o) => [o || '(ohne)', summe(z, (x) => x.ereignis === 'Seitenaufruf' && x.ort === o)]).sort((a, b) => (b[1] as number) - (a[1] as number))
+    const orte = [...new Set(z.filter((x) => x.ereignis !== 'Seitenaufruf').map((x) => `${x.ereignis}|${x.ort}`))]
+      .map((k) => { const [e, o] = k.split('|'); return [`${e} · ${o || '(ohne)'}`, summe(z, (x) => x.ereignis === e && x.ort === o)] })
+      .sort((a, b) => (b[1] as number) - (a[1] as number))
+
+    const tage = [...new Set(z.map((x) => x.tag))].sort()
+    const proTag = tage.map((t) => ({ t, n: summe(z, (x) => x.tag === t && x.ereignis === 'Seitenaufruf') }))
+    const max = Math.max(1, ...proTag.map((p) => p.n))
+    const balken = proTag.map((p) => `<div class="balken" style="--h:${(p.n / max) * 100}%" title="${p.t}: ${zahl(p.n)} Aufrufe"><span></span></div>`).join('')
+
+    ergebnis.innerHTML = `
+      <div class="kacheln">${kacheln}</div>
+      <section><h2>Seitenaufrufe pro Tag</h2><div class="verlauf">${balken || '<p class="leise">Keine Daten.</p>'}</div>
+        <p class="leise">${tage[0] ?? ''} – ${tage[tage.length - 1] ?? ''}</p></section>
+      ${tabelle('Android-Test: Weg zur Testgruppe', ['Schritt', 'Anzahl', 'Anteil'], trichter)}
+      ${tabelle('Ereignisse nach Gerät', ['Ereignis', ...GERAETE.map((g) => GERAET_NAME[g]), 'Total'], nachGeraet)}
+      ${tabelle('Nach Sprache', ['Sprache', 'Seitenaufrufe', 'Spielen'], sprachen)}
+      ${tabelle('Seiten', ['Seite', 'Aufrufe'], seiten)}
+      ${tabelle('Klicks nach Ort', ['Ereignis · Ort', 'Anzahl'], orte)}`
+    ergebnis.hidden = false
+  }
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault()
+    const token = String(form.token.value).trim()
+    sessionStorage.setItem('cj.admin', token)
+    meldung.textContent = 'Lade …'
+    ergebnis.hidden = true
+    try {
+      const url = `${box.dataset.url}?von=${form.von.value}&bis=${form.bis.value}`
+      const antwort = await fetch(url, { headers: { Authorization: `Bearer ${token}` } })
+      if (antwort.status === 403) throw new Error('Token falsch.')
+      if (antwort.status === 404) throw new Error('Auswertung nicht verfügbar (auf dem Server ist kein Admin-Token gesetzt).')
+      if (!antwort.ok) throw new Error(`Fehler ${antwort.status}`)
+      const zeilen: Zeile[] = await antwort.json()
+      meldung.textContent = `${zahl(zeilen.length)} Tageszeilen geladen.`
+      anzeigen(zeilen)
+    } catch (fehler) {
+      meldung.textContent = fehler instanceof Error ? fehler.message : 'Fehler'
+    }
+  })
+</script>
+
+<style>
+  .statistik {
+    padding-block: clamp(28px, 5vw, 56px);
+    display: grid;
+    gap: 20px;
+  }
+  h1 {
+    margin: 0;
+  }
+  .leise {
+    color: var(--kreide-leise);
+    margin: 0;
+  }
+  .filter {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    gap: 14px;
+    padding: 18px;
+  }
+  label {
+    display: grid;
+    gap: 4px;
+    font-size: 0.9rem;
+    font-weight: 600;
+  }
+  input {
+    min-height: 40px;
+    padding: 0 10px;
+    border-radius: 8px;
+    border: 1px solid var(--messing);
+    background: var(--stube-schwarz);
+    color: var(--kreide);
+    font: inherit;
+  }
+  .schnell {
+    display: flex;
+    gap: 6px;
+  }
+  .schnell button {
+    min-height: 40px;
+    padding: 0 10px;
+    border-radius: 8px;
+    border: 1px solid rgb(201 162 74 / 50%);
+    background: none;
+    color: var(--kreide);
+    cursor: pointer;
+  }
+  .meldung {
+    margin: 0;
+    color: var(--gold);
+  }
+  .ergebnis :global(.kacheln) {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    gap: 12px;
+    margin-bottom: 24px;
+  }
+  .ergebnis :global(.kachel) {
+    display: grid;
+    gap: 4px;
+    padding: 16px;
+  }
+  .ergebnis :global(.kachel span) {
+    font-size: 0.9rem;
+    color: var(--kreide-leise);
+  }
+  .ergebnis :global(.kachel strong) {
+    font: 800 2rem/1 var(--schrift-titel);
+    color: var(--gold);
+  }
+  .ergebnis :global(section) {
+    margin-bottom: 28px;
+  }
+  .ergebnis :global(h2) {
+    font-size: 1.3rem;
+  }
+  .ergebnis :global(.rollen) {
+    overflow-x: auto;
+  }
+  .ergebnis :global(table) {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.95rem;
+  }
+  .ergebnis :global(th),
+  .ergebnis :global(td) {
+    padding: 8px 10px;
+    border-bottom: 1px solid rgb(201 162 74 / 25%);
+    text-align: left;
+  }
+  .ergebnis :global(.z) {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+  .ergebnis :global(.verlauf) {
+    display: flex;
+    align-items: flex-end;
+    gap: 2px;
+    height: 140px;
+    padding: 8px;
+    border-radius: 10px;
+    background: rgb(255 255 255 / 4%);
+  }
+  .ergebnis :global(.balken) {
+    flex: 1;
+    height: 100%;
+    display: flex;
+    align-items: flex-end;
+  }
+  .ergebnis :global(.balken span) {
+    width: 100%;
+    height: var(--h);
+    min-height: 1px;
+    border-radius: 3px 3px 0 0;
+    background: var(--gold);
+  }
+</style>

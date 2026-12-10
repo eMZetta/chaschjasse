@@ -1,1 +1,0 @@
-var e=[`SUED`,`OST`,`NORD`,`WEST`];function t(t,n=e){let r=t||n[0],i=n.indexOf(r),a=[];for(let e=0;e<n.length;e++)a.push(n[(i+e)%n.length]);return a}export{t};

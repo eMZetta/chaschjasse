@@ -1,1 +1,0 @@
-var e=`/spiel/assets/ort-montreux-BtlQ2xo9.webp`;export{e as default};

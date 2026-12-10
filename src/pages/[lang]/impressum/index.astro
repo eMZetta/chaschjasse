@@ -1,0 +1,7 @@
+---
+import Inhaltsseite from '../../../ansichten/Inhaltsseite.astro'
+import { sprachPfade, type Sprache } from '../../../i18n'
+export const getStaticPaths = sprachPfade
+const lang = Astro.params.lang as Sprache
+---
+<Inhaltsseite lang={lang} schluessel="impressum" />

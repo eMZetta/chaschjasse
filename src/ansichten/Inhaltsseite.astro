@@ -1,0 +1,36 @@
+---
+// Text-Seiten (Support, Datenschutz, Impressum): Pergament-Blatt mit Titel und dem Inhalt aus src/inhalte/<ordner>/<lang>.astro.
+// Rechtstexte in FR/IT/EN tragen oben den Hinweis, dass die deutsche Fassung massgebend ist.
+import Basis from '../layouts/Basis.astro'
+import { texte, pfad, type Sprache } from '../i18n'
+
+type Schluessel = 'support' | 'datenschutz' | 'datenschutzWeb' | 'impressum'
+interface Props {
+  lang: Sprache
+  schluessel: Schluessel
+}
+const ORDNER: Record<Schluessel, string> = {
+  support: 'support',
+  datenschutz: 'datenschutz',
+  datenschutzWeb: 'datenschutz-web',
+  impressum: 'impressum'
+}
+const { lang, schluessel } = Astro.props
+const t = texte(lang)
+const seiteInfo = t.seiten[schluessel]
+const ordner = ORDNER[schluessel]
+const inhalte = import.meta.glob<{ default: any }>('../inhalte/*/*.astro', { eager: true })
+const Inhalt = (inhalte[`../inhalte/${ordner}/${lang}.astro`] ?? inhalte[`../inhalte/${ordner}/de.astro`]).default
+const recht = schluessel !== 'support' && lang !== 'de'
+---
+<Basis lang={lang} seite={`${ordner}/`} titel={seiteInfo.metaTitel} beschreibung={seiteInfo.beschreibung} aktiv={schluessel === 'support' ? 'support' : undefined}>
+  <article class="blatt pergament">
+    <h1>{seiteInfo.titel}</h1>
+    {recht && (
+      <p class="hinweis-recht">
+        {t.rechtHinweis} <a href={pfad('de', `${ordner}/`)} hreflang="de-CH" lang="de-CH">Deutsche Fassung</a>
+      </p>
+    )}
+    <Inhalt />
+  </article>
+</Basis>

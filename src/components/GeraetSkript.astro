@@ -1,0 +1,30 @@
+---
+// Läuft als erstes im <head>, vor dem ersten Zeichnen (kein Flackern): setzt auf <html>
+//   data-os       = ios | android | desktop  (für [data-nur] in global.css und für die Skripte der Seiten)
+//   data-eingabe  = maus | touch             (feiner Zeiger mit Hover = Maus)
+//   class «js»                                (JavaScript läuft)
+// Erkennung: zuerst User-Agent Client Hints (Chrome, Edge, Samsung), sonst User-Agent. iPadOS meldet sich als Mac:
+// Mac mit Touch = iPad. Android im Modus «Desktop-Website» meldet Linux ohne «Android»: Linux mit Touch und ohne
+// feinen Zeiger gilt als Android. Ohne JavaScript bleibt alles sichtbar.
+// Zum Testen: ?geraet=ios|android|desktop erzwingt das Gerät (mit touch bzw. maus).
+---
+<script is:inline>
+  (function () {
+    var d = document.documentElement, n = navigator, ua = n.userAgent || '', hints = n.userAgentData;
+    var touch = (n.maxTouchPoints || 0) > 1;
+    var mm = function (q) { return !!(window.matchMedia && matchMedia(q).matches); };
+    var maus = mm('(hover: hover) and (pointer: fine)');
+    var ios = /iPhone|iPad|iPod/i.test(ua) || (/Macintosh/i.test(ua) && touch);
+    var android = !ios && (
+      (hints && /android/i.test(hints.platform || '')) ||
+      /Android/i.test(ua) ||
+      (/Linux/i.test(ua) && !/CrOS/i.test(ua) && touch && !maus)
+    );
+    var os = ios ? 'ios' : android ? 'android' : 'desktop';
+    var test = /[?&]geraet=(ios|android|desktop)\b/.exec(location.search);
+    if (test) { os = test[1]; maus = os === 'desktop'; }
+    d.setAttribute('data-os', os);
+    d.setAttribute('data-eingabe', maus ? 'maus' : 'touch');
+    d.classList.add('js');
+  })();
+</script>

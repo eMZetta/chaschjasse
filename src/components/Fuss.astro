@@ -1,0 +1,139 @@
+---
+// Fusszeile: Marke mit Store-Abzeichen, Seiten, Rechtliches, Sprachen, Markenhinweise.
+import { texte, pfad, SPRACHEN, SPRACHNAME, LOCALE, type Sprache } from '../i18n'
+import { KONTAKT } from '../config'
+import StoreAbzeichen from './StoreAbzeichen.astro'
+
+interface Props {
+  lang: Sprache
+  seite: string
+}
+const { lang, seite } = Astro.props
+const t = texte(lang)
+const jahr = new Date().getFullYear()
+---
+<footer class="fuss">
+  <div class="innen fuss-raster">
+    <div class="fuss-marke">
+      <a class="marke" href={pfad(lang)}>
+        <img src="/icon.webp" alt="" width="48" height="48" loading="lazy" />
+        <span>{t.marke}</span>
+      </a>
+      <p>{t.start.kicker} – {t.start.spielenZusatz}</p>
+      <StoreAbzeichen lang={lang} ort="fuss" />
+    </div>
+    <nav aria-label={t.fuss.seiten}>
+      <h2>{t.fuss.seiten}</h2>
+      <ul>
+        <li><a href={`/spiel/?lang=${lang}`} data-messen="Spielen" data-messen-ort="fuss">{t.nav.spielen}</a></li>
+        <li><a href={pfad(lang, 'test.html')}>{t.nav.test}</a></li>
+        <li><a href={pfad(lang, 'trailer/')}>{t.nav.trailer}</a></li>
+        <li><a href={pfad(lang, 'support/')}>{t.nav.support}</a></li>
+        <li><a href={`mailto:${KONTAKT}`}>{t.fuss.kontakt}</a></li>
+      </ul>
+    </nav>
+    <nav aria-label={t.fuss.rechtliches}>
+      <h2>{t.fuss.rechtliches}</h2>
+      <ul>
+        <li><a href={pfad(lang, 'datenschutz/')}>{t.fuss.datenschutzApp}</a></li>
+        <li><a href={pfad(lang, 'datenschutz-web/')}>{t.fuss.datenschutzWeb}</a></li>
+        <li><a href={pfad(lang, 'impressum/')}>{t.fuss.impressum}</a></li>
+      </ul>
+    </nav>
+    <nav aria-label={t.nav.sprache}>
+      <h2>{t.nav.sprache}</h2>
+      <ul>
+        {SPRACHEN.map((s) => (
+          <li><a href={pfad(s, seite)} hreflang={LOCALE[s]} lang={LOCALE[s]} aria-current={s === lang ? 'true' : undefined}>{SPRACHNAME[s]}</a></li>
+        ))}
+      </ul>
+    </nav>
+  </div>
+  <div class="innen fuss-unten">
+    <p>© {jahr} Michael Zihlmann · 6020 Emmenbrücke · Schweiz</p>
+    <p class="marken">{t.fuss.marken}</p>
+  </div>
+</footer>
+
+<style>
+  .fuss {
+    margin-top: auto;
+    padding: 48px 0 calc(28px + env(safe-area-inset-bottom, 0px));
+    background: linear-gradient(180deg, rgb(0 0 0 / 0%), rgb(0 0 0 / 35%)), var(--stube-schwarz);
+    border-top: 1px solid rgb(201 162 74 / 30%);
+    font-size: 0.95rem;
+  }
+  .fuss-raster {
+    display: grid;
+    grid-template-columns: 1.6fr repeat(3, 1fr);
+    gap: 32px;
+  }
+  @media (max-width: 900px) {
+    .fuss-raster {
+      grid-template-columns: 1fr 1fr;
+    }
+    .fuss-marke {
+      grid-column: 1 / -1;
+    }
+  }
+  @media (max-width: 480px) {
+    .fuss-raster {
+      grid-template-columns: 1fr;
+    }
+  }
+  .marke {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    color: var(--kreide);
+    text-decoration: none;
+    font: 900 1.15rem/1.2 var(--schrift-schild);
+    font-variant-caps: small-caps;
+  }
+  .marke img {
+    border-radius: 12px;
+    box-shadow: 0 0 0 1.5px var(--messing);
+  }
+  .fuss-marke p {
+    color: var(--kreide-leise);
+    margin: 12px 0 16px;
+  }
+  h2 {
+    font: 900 0.95rem/1.2 var(--schrift-schild);
+    font-variant-caps: small-caps;
+    letter-spacing: 0.08em;
+    color: var(--messing);
+    margin: 0 0 12px;
+  }
+  ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 8px;
+  }
+  ul a {
+    color: var(--kreide);
+    text-decoration: none;
+  }
+  ul a:hover {
+    color: var(--gold);
+    text-decoration: underline;
+  }
+  ul a[aria-current] {
+    color: var(--gold);
+  }
+  .fuss-unten {
+    margin-top: 36px;
+    padding-top: 20px;
+    border-top: 1px solid rgb(244 239 230 / 10%);
+    color: var(--kreide-leise);
+    font-size: 0.85rem;
+  }
+  .fuss-unten p {
+    margin: 0 0 6px;
+  }
+  .marken {
+    opacity: 0.75;
+  }
+</style>

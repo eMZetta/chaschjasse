@@ -1,0 +1,59 @@
+---
+// Logo wie in der App (JDS StubeLogo.vue): Kartenfächer, darüber die Wortmarke, davor das rote Band «Hesch Gäud?!».
+// Je Sprache eigene Wortmarke und eigenes Band (Bilder und Lage aus der App, src/assets/logo/).
+// form: 'quer' (einzeilig) oder 'hoch' (zweizeilig). Ein SVG mit festem viewBox, skaliert wie ein Bild.
+import type { Sprache } from '../i18n/sprachen'
+import { texte } from '../i18n'
+import faecher from '../assets/logo/faecher.webp'
+import layoutDe from '../assets/logo/layout.json'
+import layoutFr from '../assets/logo/layout-fr.json'
+import layoutIt from '../assets/logo/layout-it.json'
+import layoutEn from '../assets/logo/layout-en.json'
+import querDe from '../assets/logo/wortmarke-quer.webp'
+import hochDe from '../assets/logo/wortmarke-hoch.webp'
+import bandDe from '../assets/logo/band.webp'
+import querFr from '../assets/logo/wortmarke-quer-fr.webp'
+import hochFr from '../assets/logo/wortmarke-hoch-fr.webp'
+import bandFr from '../assets/logo/band-fr.webp'
+import querIt from '../assets/logo/wortmarke-quer-it.webp'
+import hochIt from '../assets/logo/wortmarke-hoch-it.webp'
+import bandIt from '../assets/logo/band-it.webp'
+import querEn from '../assets/logo/wortmarke-quer-en.webp'
+import hochEn from '../assets/logo/wortmarke-hoch-en.webp'
+import bandEn from '../assets/logo/band-en.webp'
+
+interface Props {
+  lang: Sprache
+  form?: 'quer' | 'hoch'
+  class?: string
+}
+const { lang, form = 'quer', class: klasse } = Astro.props
+const TEILE = {
+  de: { layout: layoutDe, quer: querDe, hoch: hochDe, band: bandDe },
+  fr: { layout: layoutFr, quer: querFr, hoch: hochFr, band: bandFr },
+  it: { layout: layoutIt, quer: querIt, hoch: hochIt, band: bandIt },
+  en: { layout: layoutEn, quer: querEn, hoch: hochEn, band: bandEn }
+}
+const teil = TEILE[lang]
+const l = teil.layout[form]
+const wort = form === 'quer' ? teil.quer : teil.hoch
+---
+<svg class:list={['logo', `logo-${form}`, klasse]} viewBox={`0 0 ${l.w} ${l.h}`} width={l.w} height={l.h} role="img" aria-label={texte(lang).logoName}>
+  <image href={faecher.src} x={l.faecher[0]} y={l.faecher[1]} width={l.faecher[2]} height={l.faecher[3]} />
+  <image href={wort.src} x={l.wort[0]} y={l.wort[1]} width={l.wort[2]} height={l.wort[3]} />
+  <image href={teil.band.src} x={l.band[0]} y={l.band[1]} width={l.band[2]} height={l.band[3]} filter="url(#logo-band-matt)" />
+  <defs>
+    <filter id="logo-band-matt" color-interpolation-filters="sRGB">
+      <feColorMatrix type="matrix" values="0.86 0.04 0 0 -0.02  0.02 0.72 0 0 -0.01  0 0.02 0.72 0 -0.01  0 0 0 1 0" />
+    </filter>
+  </defs>
+</svg>
+<style>
+  .logo {
+    display: block;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+    filter: drop-shadow(0 8px 18px rgb(0 0 0 / 45%));
+  }
+</style>

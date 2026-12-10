@@ -1,0 +1,93 @@
+---
+// Dezenter Hinweis, wenn die Browsersprache eine andere unserer Sprachen ist (keine automatische Umleitung: Suchmaschinen
+// und Links sollen immer die gewählte Seite zeigen). Erscheint nicht mehr, sobald eine Sprache gewählt oder der Hinweis
+// geschlossen wurde (localStorage cj.sprache).
+import { SPRACHEN, LOCALE, pfad, texte, type Sprache } from '../i18n'
+
+interface Props {
+  lang: Sprache
+  seite: string
+}
+const { lang, seite } = Astro.props
+const angebote = SPRACHEN.filter((s) => s !== lang).map((s) => ({ s, href: pfad(s, seite), ...texte(s).sprachvorschlag }))
+---
+<div class="sprachvorschlag" hidden data-lang={lang}>
+  {angebote.map((a) => (
+    <template data-fuer={a.s}>
+      <p lang={LOCALE[a.s]}>
+        <span>{a.text}</span>
+        <a href={a.href} hreflang={LOCALE[a.s]} data-sprache={a.s}>{a.wechseln}</a>
+        <button type="button" aria-label={a.schliessen}>✕</button>
+      </p>
+    </template>
+  ))}
+</div>
+
+<script>
+  const box = document.querySelector<HTMLElement>('.sprachvorschlag')
+  if (box) {
+    let gemerkt: string | null = null
+    try {
+      gemerkt = localStorage.getItem('cj.sprache')
+    } catch {
+      gemerkt = 'x'
+    }
+    const seite = box.dataset.lang!
+    const wunsch = (navigator.languages || [navigator.language])
+      .map((l) => (l || '').slice(0, 2).toLowerCase())
+      .map((l) => (l === 'gs' || l === 'rm' ? 'de' : l))
+      .find((l) => ['de', 'fr', 'it', 'en'].includes(l))
+    const vorlage = wunsch && wunsch !== seite ? box.querySelector<HTMLTemplateElement>(`template[data-fuer="${wunsch}"]`) : null
+    if (!gemerkt && vorlage) {
+      box.appendChild(vorlage.content.cloneNode(true))
+      box.hidden = false
+      const merken = (s: string) => {
+        try {
+          localStorage.setItem('cj.sprache', s)
+        } catch {
+          // egal
+        }
+      }
+      box.querySelector('a')?.addEventListener('click', () => merken(wunsch!))
+      box.querySelector('button')?.addEventListener('click', () => {
+        merken(seite)
+        box.hidden = true
+      })
+    }
+  }
+</script>
+
+<style>
+  .sprachvorschlag {
+    background: var(--filz-tief);
+    border-bottom: 1px solid var(--filz-hell);
+  }
+  .sprachvorschlag :global(p) {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 6px 14px;
+    margin: 0;
+    padding: 8px 48px 8px 16px;
+    position: relative;
+    font-size: 0.95rem;
+  }
+  .sprachvorschlag :global(a) {
+    font-weight: 700;
+  }
+  .sprachvorschlag :global(button) {
+    position: absolute;
+    right: 8px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 36px;
+    height: 36px;
+    border: 0;
+    border-radius: 50%;
+    background: none;
+    color: var(--kreide);
+    cursor: pointer;
+    font-size: 1rem;
+  }
+</style>

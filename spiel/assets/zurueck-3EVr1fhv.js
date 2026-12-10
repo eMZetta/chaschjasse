@@ -1,1 +1,0 @@
-function e(e,t,n=[]){let r=t.name===`adventure-hub`?{name:`map`,query:{...t.query,buch:`1`}}:t,i=typeof window<`u`?window.history.state?.back:null;if(typeof i==`string`){let t=new URL(i,`http://verlauf`),a=e.resolve(r);if(t.pathname===a.path&&t.searchParams.has(`buch`)===!!a.query?.buch||n.includes(t.pathname))return e.back()}return e.replace(r)}export{e as t};
