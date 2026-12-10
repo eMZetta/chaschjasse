@@ -191,6 +191,22 @@ const schema = {
   const frame = buehne?.querySelector<HTMLIFrameElement>('iframe')
   const passt = () => html.dataset.os === 'desktop' && html.dataset.eingabe === 'maus' && window.innerWidth >= 900
 
+  // Unter dieser Breite (CSS-Pixel) kürzt das Spiel Beschriftungen. Ist der Rahmen schmaler, läuft das Spiel in
+  // SPIEL_MIN_BREITE × ¾ davon und wird per transform auf die Rahmengrösse verkleinert (Klicks rechnet der Browser um).
+  const SPIEL_MIN_BREITE = 800
+  function skalieren() {
+    const rahmen = frame?.parentElement
+    if (!rahmen || !frame) return
+    const b = rahmen.clientWidth
+    const h = rahmen.clientHeight
+    if (!b || !h) return
+    const skala = Math.min(1, b / SPIEL_MIN_BREITE)
+    frame.style.setProperty('--spiel-b', `${b / skala}px`)
+    frame.style.setProperty('--spiel-h', `${h / skala}px`)
+    frame.style.setProperty('--spiel-skala', String(skala))
+  }
+  if (frame?.parentElement && 'ResizeObserver' in window) new ResizeObserver(skalieren).observe(frame.parentElement)
+
   function einbetten() {
     if (!buehne || !frame || frame.src || !passt()) return
     buehne.hidden = false
@@ -339,11 +355,18 @@ const schema = {
   .buehne-spiel[hidden] {
     display: none;
   }
+  /* Grösse aus verfügbarer Breite (Spalte) und Höhe (Fenster minus Kopf, Bühnenabstände und Leiste darunter), immer 4:3.
+     Kein min-width: Der Rahmen darf nie über Spalte oder Fensterrand hinausragen. Ist er schmaler als SPIEL_MIN_BREITE,
+     bekommt das Spiel trotzdem so viele CSS-Pixel und wird verkleinert (Skript unten), statt Texte abzuschneiden. */
+  .buehne-spiel {
+    min-width: 0;
+  }
   .rahmen {
+    --reserve: 128px;
     position: relative;
     aspect-ratio: 4 / 3;
-    width: min(100%, calc((100vh - var(--kopf-hoehe) - 120px) * 4 / 3));
-    min-width: 520px;
+    width: min(100%, max(400px, (100vh - var(--kopf-hoehe) - var(--reserve)) * 4 / 3));
+    width: min(100%, max(400px, (100svh - var(--kopf-hoehe) - var(--reserve)) * 4 / 3));
     margin-inline: auto;
     border-radius: 18px;
     overflow: hidden;
@@ -355,9 +378,12 @@ const schema = {
   }
   .rahmen iframe {
     position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
+    top: 0;
+    left: 0;
+    width: var(--spiel-b, 100%);
+    height: var(--spiel-h, 100%);
+    transform: scale(var(--spiel-skala, 1));
+    transform-origin: 0 0;
     border: 0;
     opacity: 0;
     transition: opacity 0.4s;
@@ -415,8 +441,14 @@ const schema = {
     display: none;
   }
   @media (min-width: 900px) {
+    :global(html.spiel-eingebettet) .buehne {
+      padding-block: 24px 28px;
+    }
+    /* Bühne breiter als der übrige Inhalt: Das Spiel soll auf grossen Bildschirmen den Platz nutzen. */
     :global(html.spiel-eingebettet) .buehne-raster {
-      grid-template-columns: minmax(300px, 380px) 1fr;
+      width: min(100% - 2 * var(--rand), 1720px);
+      grid-template-columns: clamp(260px, 26vw, 380px) minmax(0, 1fr);
+      align-items: start;
     }
     :global(html.spiel-eingebettet) .buehne-text {
       justify-items: start;
