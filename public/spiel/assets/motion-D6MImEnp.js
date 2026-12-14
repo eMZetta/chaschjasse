@@ -1,1 +1,0 @@
-import{r as e}from"./effects-B0OnlkVl.js";function t(){return e().calm}export{t};
