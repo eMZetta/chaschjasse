@@ -1,14 +1,15 @@
 ---
-// Auswertung der Reichweitenmessung (nur für den Betreiber, nicht verlinkt, noindex). Liest die Tagessummen vom Server
-// (GET MESSUNG.auswertung) mit dem Admin-Token des Servers (JASSDESUISSE_ADMIN_TOKEN). Das Token bleibt nur in diesem Tab
-// (sessionStorage) und geht nur an den eigenen Server.
+// Auswertung der Reichweitenmessung und der Online-Partien im Spiel (nur für den Betreiber, nicht verlinkt, noindex). Liest die
+// Tagessummen vom Server (GET MESSUNG.auswertung und MESSUNG.online, Backend JDS: WebZaehlerController, OnlineStatsController) mit
+// dem Admin-Token des Servers (JASSDESUISSE_ADMIN_TOKEN). Das Token bleibt nur in diesem Tab (sessionStorage) und geht nur an den
+// eigenen Server.
 import Basis from '../../layouts/Basis.astro'
 import { MESSUNG } from '../../config'
 ---
 <Basis lang="de" seite="statistik/" titel="Statistik – Chasch Jasse?" beschreibung="Auswertung der anonymen Reichweitenmessung." noindex nurDeutsch>
-  <div class="innen statistik" data-url={MESSUNG.auswertung}>
-    <h1>Statistik der Website</h1>
-    <p class="leise">Anonyme Tagessummen (Seitenaufrufe und Klicks) von chaschjasse.ch. Das Spiel und die Apps werden nicht gezählt.</p>
+  <div class="innen statistik" data-url={MESSUNG.auswertung} data-online={MESSUNG.online} data-regionen={MESSUNG.regionen}>
+    <h1>Statistik</h1>
+    <p class="leise">Anonyme Tagessummen: Seitenaufrufe und Klicks auf chaschjasse.ch sowie die Online-Partien im Spiel (alle Apps und das Web-Spiel).</p>
 
     <form class="filter schild">
       <label>Admin-Token <input type="password" name="token" autocomplete="off" required /></label>
@@ -23,18 +24,32 @@ import { MESSUNG } from '../../config'
       <button class="knopf rot" type="submit">Anzeigen</button>
     </form>
 
+    <h2 class="teil">Website</h2>
     <p class="meldung" role="status"></p>
     <div class="ergebnis" hidden></div>
+
+    <h2 class="teil">Online-Partien im Spiel</h2>
+    <p class="leise">Je Partie: Spielart, Raum, Besetzung, Wartezeit, Dauer und wie sie endete. Ohne Namen, Geräte oder Raumcodes. Lobbys ohne Start zählen nicht.</p>
+    <p class="meldung online-meldung" role="status"></p>
+    <div class="ergebnis online-ergebnis" hidden></div>
   </div>
 </Basis>
 
 <script>
   type Zeile = { tag: string; ereignis: string; geraet: string; sprache: string; ort: string; anzahl: number }
+  type OnlineZeile = {
+    tag: string; regionId: string; kind: 'PRIVATE' | 'PUBLIC' | 'OPEN_TABLE'; result: 'FINISHED' | 'ABANDONED' | 'EXPIRED'; partien: number
+    revanchen: number; menschen: number; kiSitze: number; dauerSekunden: number; warteSekunden: number; warteAnzahl: number
+    verlassen: number; uebernommen: number
+  }
+  type Online = { tage: OnlineZeile[]; stunden: number[]; wochentage: number[]; jetzt: number }
 
   const box = document.querySelector<HTMLElement>('.statistik')!
   const form = box.querySelector<HTMLFormElement>('form')!
   const meldung = box.querySelector<HTMLElement>('.meldung')!
   const ergebnis = box.querySelector<HTMLElement>('.ergebnis')!
+  const onlineMeldung = box.querySelector<HTMLElement>('.online-meldung')!
+  const onlineErgebnis = box.querySelector<HTMLElement>('.online-ergebnis')!
   const GERAETE = ['ios', 'android', 'desktop'] as const
   const GERAET_NAME: Record<string, string> = { ios: 'iPhone/iPad', android: 'Android', desktop: 'Computer' }
   const REIHENFOLGE = ['Seitenaufruf', 'Spielen', 'Spiel geladen', 'App Store', 'Android-Test', 'Testgruppe', 'Tester werden', 'Play Store', 'Medienbericht', 'Im Browser mitspielen']
@@ -60,6 +75,108 @@ import { MESSUNG } from '../../config'
     const th = kopf.map((k, i) => `<th${i ? ' class="z"' : ''}>${esc(k)}</th>`).join('')
     const tr = zeilen.map((r) => `<tr>${r.map((c, i) => (i ? `<td class="z">${typeof c === 'number' ? zahl(c) : esc(c)}</td>` : `<td>${esc(String(c))}</td>`)).join('')}</tr>`).join('')
     return `<section><h2>${titel}</h2><div class="rollen"><table><thead><tr>${th}</tr></thead><tbody>${tr}</tbody></table></div></section>`
+  }
+
+  function verlauf(werte: { t: string; n: number }[], einheit: string) {
+    const max = Math.max(1, ...werte.map((p) => p.n))
+    const balken = werte.map((p) => `<div class="balken" style="--h:${(p.n / max) * 100}%" title="${esc(p.t)}: ${zahl(p.n)} ${einheit}"><span></span></div>`).join('')
+    return `<div class="verlauf">${balken || '<p class="leise">Keine Daten.</p>'}</div>`
+  }
+
+  // ---------------------------------------------------------------- Online-Partien
+  const RAUM: Record<string, string> = { PUBLIC: 'Öffentlich (Suche)', OPEN_TABLE: 'Offener Tisch', PRIVATE: 'Privat (Code)' }
+  const WOCHENTAG = ['Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag', 'Sonntag']
+  let spielarten: Record<string, string> | null = null
+  async function ladeSpielarten() {
+    if (spielarten) return spielarten
+    try {
+      const liste: { id: string; variantLabel: string }[] = await (await fetch(box.dataset.regionen!)).json()
+      spielarten = Object.fromEntries(liste.map((r) => [r.id, r.variantLabel]))
+    } catch {
+      spielarten = {} // ohne Namen: die Kennung
+    }
+    return spielarten
+  }
+  const minuten = (sekunden: number, anzahl: number) => (anzahl > 0 ? `${Math.round(sekunden / anzahl / 60)} min` : '–')
+  const sekundenText = (sekunden: number, anzahl: number) => (anzahl > 0 ? `${Math.round(sekunden / anzahl)} s` : '–')
+  const schnitt = (a: number, b: number) => (b > 0 ? (a / b).toLocaleString('de-CH', { maximumFractionDigits: 1 }) : '–')
+  const teil = (z: OnlineZeile[], f: (x: OnlineZeile) => boolean, feld: keyof OnlineZeile = 'partien') =>
+    z.filter(f).reduce((a, x) => a + (x[feld] as number), 0)
+
+  function anzeigenOnline(o: Online, namen: Record<string, string>) {
+    const z = o.tage
+    const alle = teil(z, () => true)
+    const fertig = (x: OnlineZeile) => x.result === 'FINISHED'
+    const nFertig = teil(z, fertig)
+    const kacheln = [
+      ['Partien gestartet', zahl(alle)],
+      [`Fertig gespielt (${zahl(nFertig)})`, prozent(nFertig, alle)],
+      ['Ø Dauer fertiger Partien', minuten(teil(z, fertig, 'dauerSekunden'), nFertig)],
+      ['Ø Wartezeit bis Start', sekundenText(teil(z, () => true, 'warteSekunden'), teil(z, () => true, 'warteAnzahl'))],
+      ['Jetzt öffentlich online', zahl(o.jetzt)]
+    ].map(([t, w]) => `<div class="kachel schild"><span>${t}</span><strong>${w}</strong></div>`).join('')
+
+    const tage = [...new Set(z.map((x) => x.tag))].sort()
+    const proTag = tage.map((t) => ({ t, n: teil(z, (x) => x.tag === t) }))
+
+    const name = (id: string) => namen[id] || id
+    const arten = [...new Set(z.map((x) => x.regionId))]
+      .map((id) => {
+        const von = (x: OnlineZeile) => x.regionId === id
+        const f = teil(z, (x) => von(x) && fertig(x))
+        return [name(id), teil(z, von), f, teil(z, (x) => von(x) && x.result === 'ABANDONED'), teil(z, (x) => von(x) && x.result === 'EXPIRED'),
+          minuten(teil(z, (x) => von(x) && fertig(x), 'dauerSekunden'), f)]
+      })
+      .sort((a, b) => (b[1] as number) - (a[1] as number))
+
+    const raeume = (['PUBLIC', 'OPEN_TABLE', 'PRIVATE'] as const)
+      .map((k) => {
+        const von = (x: OnlineZeile) => x.kind === k
+        const n = teil(z, von)
+        return [RAUM[k], n, prozent(teil(z, (x) => von(x) && fertig(x)), n), schnitt(teil(z, von, 'menschen'), n), schnitt(teil(z, von, 'kiSitze'), n),
+          sekundenText(teil(z, von, 'warteSekunden'), teil(z, von, 'warteAnzahl')), teil(z, von, 'revanchen')]
+      })
+      .filter((r) => (r[1] as number) > 0)
+
+    const abbrueche = [
+      ['Von allen verlassen (abgebrochen)', teil(z, (x) => x.result === 'ABANDONED'), prozent(teil(z, (x) => x.result === 'ABANDONED'), alle)],
+      ['Verwaist (niemand meldete sich mehr)', teil(z, (x) => x.result === 'EXPIRED'), prozent(teil(z, (x) => x.result === 'EXPIRED'), alle)],
+      ['Menschen, die vor dem Ende gingen', teil(z, () => true, 'verlassen'), ''],
+      ['KI übernahm einen Sitz', teil(z, () => true, 'uebernommen'), '']
+    ]
+
+    const stunden = o.stunden.map((n, h) => ({ t: `${String(h).padStart(2, '0')} Uhr`, n }))
+    const wochentage = o.wochentage.map((n, i) => [WOCHENTAG[i], n, prozent(n, alle)])
+
+    onlineErgebnis.innerHTML = `
+      <div class="kacheln">${kacheln}</div>
+      <section><h2>Partien pro Tag</h2>${verlauf(proTag, 'Partien')}
+        <p class="leise">${tage[0] ?? ''} – ${tage[tage.length - 1] ?? ''}</p></section>
+      ${tabelle('Nach Spielart', ['Spielart', 'Partien', 'Fertig', 'Abgebrochen', 'Verwaist', 'Ø Dauer'], arten)}
+      ${tabelle('Nach Raum', ['Raum', 'Partien', 'Fertig', 'Ø Menschen', 'Ø KI-Sitze', 'Ø Wartezeit', 'Revanchen'], raeume)}
+      ${tabelle('Abbrüche und Übernahmen', ['', 'Anzahl', 'Anteil'], abbrueche)}
+      <section><h2>Start nach Uhrzeit (Schweizer Zeit)</h2>${verlauf(stunden, 'Partien')}
+        <p class="leise uhr"><span>0 Uhr</span><span>12 Uhr</span><span>23 Uhr</span></p></section>
+      ${tabelle('Nach Wochentag', ['Wochentag', 'Partien', 'Anteil'], wochentage)}`
+    onlineErgebnis.hidden = false
+  }
+
+  async function ladeOnline(token: string) {
+    onlineMeldung.textContent = 'Lade …'
+    onlineErgebnis.hidden = true
+    try {
+      const url = `${box.dataset.online}?von=${form.von.value}&bis=${form.bis.value}`
+      const [antwort, namen] = await Promise.all([fetch(url, { headers: { Authorization: `Bearer ${token}` } }), ladeSpielarten()])
+      if (antwort.status === 403) throw new Error('Token falsch.')
+      if (antwort.status === 404) throw new Error('Auswertung nicht verfügbar (Server zu alt oder kein Admin-Token gesetzt).')
+      if (!antwort.ok) throw new Error(`Fehler ${antwort.status}`)
+      const o: Online = await antwort.json()
+      const n = o.tage.reduce((a, x) => a + x.partien, 0)
+      onlineMeldung.textContent = n ? `${zahl(n)} Partien geladen.` : 'Keine Online-Partien in diesem Zeitraum.'
+      anzeigenOnline(o, namen)
+    } catch (fehler) {
+      onlineMeldung.textContent = fehler instanceof Error ? fehler.message : 'Fehler'
+    }
   }
 
   function anzeigen(z: Zeile[]) {
@@ -96,12 +213,10 @@ import { MESSUNG } from '../../config'
 
     const tage = [...new Set(z.map((x) => x.tag))].sort()
     const proTag = tage.map((t) => ({ t, n: summe(z, (x) => x.tag === t && x.ereignis === 'Seitenaufruf') }))
-    const max = Math.max(1, ...proTag.map((p) => p.n))
-    const balken = proTag.map((p) => `<div class="balken" style="--h:${(p.n / max) * 100}%" title="${p.t}: ${zahl(p.n)} Aufrufe"><span></span></div>`).join('')
 
     ergebnis.innerHTML = `
       <div class="kacheln">${kacheln}</div>
-      <section><h2>Seitenaufrufe pro Tag</h2><div class="verlauf">${balken || '<p class="leise">Keine Daten.</p>'}</div>
+      <section><h2>Seitenaufrufe pro Tag</h2>${verlauf(proTag, 'Aufrufe')}
         <p class="leise">${tage[0] ?? ''} – ${tage[tage.length - 1] ?? ''}</p></section>
       ${tabelle('Android-Test: Weg zur Testgruppe', ['Schritt', 'Anzahl', 'Anteil'], trichter)}
       ${tabelle('Ereignisse nach Gerät', ['Ereignis', ...GERAETE.map((g) => GERAET_NAME[g]), 'Total'], nachGeraet)}
@@ -115,6 +230,7 @@ import { MESSUNG } from '../../config'
     e.preventDefault()
     const token = String(form.token.value).trim()
     sessionStorage.setItem('cj.admin', token)
+    ladeOnline(token)
     meldung.textContent = 'Lade …'
     ergebnis.hidden = true
     try {
@@ -137,6 +253,10 @@ import { MESSUNG } from '../../config'
     padding-block: clamp(28px, 5vw, 56px);
     display: grid;
     gap: 20px;
+  }
+  /* Rasterkinder dürfen schmaler als ihr Inhalt werden: breite Tabellen rollen in .rollen, statt die Seite zu verbreitern */
+  .statistik > * {
+    min-width: 0;
   }
   h1 {
     margin: 0;
@@ -169,6 +289,7 @@ import { MESSUNG } from '../../config'
   }
   .schnell {
     display: flex;
+    flex-wrap: wrap;
     gap: 6px;
   }
   .schnell button {
@@ -183,6 +304,15 @@ import { MESSUNG } from '../../config'
   .meldung {
     margin: 0;
     color: var(--gold);
+  }
+  .teil {
+    margin: 12px 0 0;
+    padding-top: 16px;
+    border-top: 1px solid rgb(201 162 74 / 35%);
+  }
+  .ergebnis :global(.uhr) {
+    display: flex;
+    justify-content: space-between;
   }
   .ergebnis :global(.kacheln) {
     display: grid;

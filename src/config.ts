@@ -24,5 +24,8 @@ export const KONTAKT = 'kontakt@chaschjasse.ch'
 export const MESSUNG = {
   zaehler: 'https://api.chaschjasse.ch/api/web/zaehler',
   auswertung: 'https://api.chaschjasse.ch/api/admin/zaehler',
+  // Online-Partien im Spiel (Admin, gleiches Token) und die Namen der Spielarten dazu
+  online: 'https://api.chaschjasse.ch/api/admin/online',
+  regionen: 'https://api.chaschjasse.ch/api/regions',
   host: 'chaschjasse.ch'
 }
