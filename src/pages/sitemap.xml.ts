@@ -2,7 +2,7 @@
 import type { APIRoute } from 'astro'
 import { SPRACHEN, LOCALE, pfad } from '../i18n/sprachen'
 
-const SEITEN = ['', 'test.html', 'trailer/', 'support/', 'datenschutz/', 'datenschutz-web/', 'impressum/']
+const SEITEN = ['', 'test.html', 'medien/', 'support/', 'datenschutz/', 'datenschutz-web/', 'impressum/']
 
 export const GET: APIRoute = ({ site }) => {
   const url = (lang: (typeof SPRACHEN)[number], seite: string) => new URL(pfad(lang, seite), site).href

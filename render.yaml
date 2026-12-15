@@ -10,6 +10,26 @@ services:
     staticPublishPath: dist
     pullRequestPreviewsEnabled: false
     routes:
+      # Die Medien-Seite hiess früher /trailer/: alte Links weiterleiten. Die Videodateien liegen weiterhin unter
+      # /trailer/ (poster.webp, trailer.mp4) und werden nicht umgeleitet, weil Render Dateien vor Regeln ausliefert.
+      - type: redirect
+        source: /trailer
+        destination: /medien/
+      - type: redirect
+        source: /trailer/
+        destination: /medien/
+      - type: redirect
+        source: /trailer/index.html
+        destination: /medien/
+      - type: redirect
+        source: /:lang/trailer
+        destination: /:lang/medien/
+      - type: redirect
+        source: /:lang/trailer/
+        destination: /:lang/medien/
+      - type: redirect
+        source: /:lang/trailer/index.html
+        destination: /:lang/medien/
       # Web-Spiel ist eine Single-Page-App (vue-router mit Verlauf): unbekannte Pfade unter /spiel/ liefern dessen index.html.
       # Render wendet Rewrites nur an, wenn keine Datei unter dem Pfad liegt.
       - type: rewrite

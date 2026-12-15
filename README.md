@@ -17,7 +17,7 @@ Gerät erzwingen zum Testen: `?geraet=ios`, `?geraet=android` oder `?geraet=desk
 ## Aufbau
 
 - `src/pages/` – Routen. Deutsch direkt, die übrigen Sprachen unter `src/pages/[lang]/`. Jede Datei ruft nur eine Ansicht auf.
-- `src/ansichten/` – die Seiten: Start, Test (`/test.html`, gedruckte QR-Codes zeigen dorthin), Einladung, Trailer und
+- `src/ansichten/` – die Seiten: Start, Test (`/test.html`, gedruckte QR-Codes zeigen dorthin), Einladung, Medien (`/medien/`) und
   `Inhaltsseite` für Support, Datenschutz, Datenschutz Web und Impressum.
 - `src/inhalte/<seite>/<lang>.astro` – Texte von Support, Datenschutz und Impressum. Deutsch ist massgebend; FR/IT/EN zeigen
   bei Rechtstexten automatisch einen Hinweis darauf.

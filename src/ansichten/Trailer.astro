@@ -11,7 +11,7 @@ const { lang } = Astro.props
 const t = texte(lang)
 const s = t.start
 ---
-<Basis lang={lang} seite="trailer/" titel={t.seiten.trailer.metaTitel} beschreibung={t.seiten.trailer.beschreibung} ogBild="/trailer/poster.webp" aktiv="trailer">
+<Basis lang={lang} seite="medien/" titel={t.seiten.trailer.metaTitel} beschreibung={t.seiten.trailer.beschreibung} ogBild="/trailer/poster.webp" aktiv="trailer">
   <div class="innen trailer-seite">
     <h1>{t.seiten.trailer.titel}</h1>
     <div class="medien-liste">
