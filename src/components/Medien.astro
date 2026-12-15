@@ -11,7 +11,7 @@ interface Props {
 const { lang, titel = true } = Astro.props
 const m = texte(lang).medien
 const sprachname = (s: Sprache) => new Intl.DisplayNames([LOCALE[lang]], { type: 'language' }).of(s) ?? s
-const datum = (iso: string) => new Intl.DateTimeFormat(LOCALE[lang], { day: 'numeric', month: 'long', year: 'numeric' }).format(new Date(iso))
+const datum = (iso: string) => new Intl.DateTimeFormat(LOCALE[lang], { day: iso.length > 7 ? 'numeric' : undefined, month: 'long', year: 'numeric' }).format(new Date(iso))
 ---
 {MEDIEN.length > 0 && (
   <section class="medien" aria-labelledby={titel ? 'medien-titel' : undefined} aria-label={titel ? undefined : m.titel}>
