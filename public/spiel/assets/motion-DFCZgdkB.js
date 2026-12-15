@@ -1,1 +1,0 @@
-import{r as e}from"./effects-Q4E1UXX_.js";function t(){return e().calm}export{t};

@@ -1,0 +1,1 @@
+var e=`/spiel/assets/home-weihnacht-CP-_qD3_.webp`;export{e as default};

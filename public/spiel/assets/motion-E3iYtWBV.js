@@ -1,0 +1,1 @@
+import{r as e}from"./effects-DTa_14V9.js";function t(){return e().calm}export{t};

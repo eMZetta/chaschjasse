@@ -1,0 +1,1 @@
+import{q as e}from"./index-BejrZ2ar.js";import{r as t}from"./effects-DTa_14V9.js";function n(){let n=t();n.setInAdventure(!0),e(()=>n.setInAdventure(!1))}export{n as t};

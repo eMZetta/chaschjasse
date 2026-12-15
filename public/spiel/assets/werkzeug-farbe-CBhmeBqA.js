@@ -1,0 +1,1 @@
+var e=`/spiel/assets/werkzeug-farbe-B5zWDqRd.webp`;export{e as t};
