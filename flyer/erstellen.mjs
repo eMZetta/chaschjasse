@@ -5,6 +5,7 @@
 //   bogen-4-<lang>.pdf       4 Flyer (≈ A6) auf A4 hoch, 2 × 2
 //   bogen-8-<lang>.pdf       8 Flyer (≈ A7) auf A4 quer, 4 × 2
 //   bogen-4-alle.pdf / bogen-8-alle.pdf   dasselbe mit allen vier Sprachen gemischt
+//   bogen-8-je-sprache.pdf   4 Seiten A4 quer, je Sprache ein Bogen mit 8 Flyern (alle bogen-8-<lang> in einem PDF)
 // Auf den Bogen stossen die Flyer ohne Lücke aneinander (ein Schnitt trennt zwei Flyer); aussen bleibt ein weisser Rand für
 // Drucker ohne Randlosdruck, mit Schnittmarken. Vorschauen: vorschau-<lang>.png, vorschau-bogen-4-alle.png, vorschau-bogen-8-alle.png.
 // Aufruf: node flyer/erstellen.mjs   (Ausgabe in public/flyer/). Braucht Google Chrome (Pfad unten oder Umgebungsvariable CHROME).
@@ -21,9 +22,9 @@ const chrome = process.env.CHROME || 'C:/Program Files/Google/Chrome/Application
 
 const SPRACHEN = {
   de: { url: 'https://chaschjasse.ch/', anzeige: 'chaschjasse.ch', wortmarke: 'wortmarke-hoch.webp', zeile: 'Gratis jassen · im Browser, auf iPhone und Android' },
-  fr: { url: 'https://chaschjasse.ch/fr/', anzeige: 'chaschjasse.ch/fr', wortmarke: 'wortmarke-hoch-fr.webp', zeile: 'Jasser gratuitement · navigateur, iPhone et Android' },
-  it: { url: 'https://chaschjasse.ch/it/', anzeige: 'chaschjasse.ch/it', wortmarke: 'wortmarke-hoch-it.webp', zeile: 'Giocare a Jass gratis · browser, iPhone e Android' },
-  en: { url: 'https://chaschjasse.ch/en/', anzeige: 'chaschjasse.ch/en', wortmarke: 'wortmarke-hoch-en.webp', zeile: 'Play Jass for free · browser, iPhone and Android' }
+  fr: { url: 'https://chaschjasse.ch/fr/', anzeige: 'chaschjasse.ch', wortmarke: 'wortmarke-hoch-fr.webp', zeile: 'Jasser gratuitement · navigateur, iPhone et Android' },
+  it: { url: 'https://chaschjasse.ch/it/', anzeige: 'chaschjasse.ch', wortmarke: 'wortmarke-hoch-it.webp', zeile: 'Giocare a Jass gratis · browser, iPhone e Android' },
+  en: { url: 'https://chaschjasse.ch/en/', anzeige: 'chaschjasse.ch', wortmarke: 'wortmarke-hoch-en.webp', zeile: 'Play Jass for free · browser, iPhone and Android' }
 }
 const LANGS = Object.keys(SPRACHEN)
 
@@ -51,7 +52,9 @@ const STIL = `
 @font-face { font-family: 'Merriweather'; src: url('merriweather-cond.woff2') format('woff2'); font-weight: 700 900; }
 @font-face { font-family: 'Inter'; src: url('inter-latin.woff2') format('woff2'); font-weight: 400 700; }
 * { box-sizing: border-box; margin: 0; }
-body { position: relative; overflow: hidden; background: #fff; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+body { background: #fff; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.blatt { position: relative; overflow: hidden; contain: strict; break-inside: avoid; break-after: page; }
+.blatt:last-child { break-after: auto; }
 .zelle { position: absolute; overflow: hidden; }
 .flyer {
   position: absolute; left: 0; top: 0; width: ${FB}mm; height: ${FH}mm; overflow: hidden; transform-origin: 0 0;
@@ -111,6 +114,25 @@ function flyer(lang, skala) {
  * langs: Sprache je Feld (zeilenweise). Mit rand 0 und einem Feld: der A5-Flyer selbst, ohne Marken.
  */
 function seite(titel, pb, ph, spalten, zeilen, langs, rand) {
+  // Mehrere Blätter in einem PDF: langs als Liste von Listen, eine je Blatt
+  const blaetter = Array.isArray(langs[0]) ? langs : [langs]
+  let inhalt = '', masse = ''
+  for (const blattLangs of blaetter) {
+    const blatt = blattInhalt(pb, ph, spalten, zeilen, blattLangs, rand)
+    inhalt += `<div class="blatt">\n${blatt.html}</div>\n`
+    masse = blatt.masse
+  }
+  return {
+    html: `<!doctype html>
+<html><head><meta charset="utf-8"><title>${titel}</title>
+<style>@page { size: ${pb}mm ${ph}mm; margin: 0; } html, body { width: ${pb}mm; } .blatt { width: ${pb}mm; height: ${ph}mm; }${STIL}</style></head>
+<body>
+${inhalt}</body></html>`,
+    masse
+  }
+}
+
+function blattInhalt(pb, ph, spalten, zeilen, langs, rand) {
   const b = Math.min((pb - 2 * rand) / spalten, ((ph - 2 * rand) / zeilen) * (FB / FH))
   const h = b * (FH / FB)
   const x0 = (pb - spalten * b) / 2
@@ -137,12 +159,7 @@ function seite(titel, pb, ph, spalten, zeilen, langs, rand) {
     marken = `<svg class="marken" viewBox="0 0 ${pb} ${ph}" aria-hidden="true"><g stroke="#000" stroke-width="0.2">${marken}</g></svg>`
   }
   return {
-    html: `<!doctype html>
-<html><head><meta charset="utf-8"><title>${titel}</title>
-<style>@page { size: ${pb}mm ${ph}mm; margin: 0; } html, body { width: ${pb}mm; height: ${ph}mm; }${STIL}</style></head>
-<body>
-${zellen}${marken}
-</body></html>`,
+    html: `${zellen}${marken}\n`,
     masse: `${b.toFixed(1)} × ${h.toFixed(1)} mm`
   }
 }
@@ -168,3 +185,5 @@ for (const lang of LANGS) {
 }
 ausgeben('bogen-4-alle', seite('Chasch Jasse? – 4 Flyer (alle Sprachen)', 210, 297, 2, 2, LANGS, 5), 210, 297, 'vorschau-bogen-4-alle.png')
 ausgeben('bogen-8-alle', seite('Chasch Jasse? – 8 Flyer (alle Sprachen)', 297, 210, 4, 2, [...LANGS, ...LANGS], 5), 297, 210, 'vorschau-bogen-8-alle.png')
+// 4 Blätter in einem PDF: je Sprache ein voller Bogen mit 8 Flyern
+ausgeben('bogen-8-je-sprache', seite('Chasch Jasse? – 4 × 8 Flyer (je Sprache ein Bogen)', 297, 210, 4, 2, LANGS.map((l) => Array(8).fill(l)), 5), 297, 210)

@@ -1,10 +1,12 @@
 <!doctype html>
 <html><head><meta charset="utf-8"><title>Chasch Jasse? – 4 Flyer (de)</title>
-<style>@page { size: 210mm 297mm; margin: 0; } html, body { width: 210mm; height: 297mm; }
+<style>@page { size: 210mm 297mm; margin: 0; } html, body { width: 210mm; } .blatt { width: 210mm; height: 297mm; }
 @font-face { font-family: 'Merriweather'; src: url('merriweather-cond.woff2') format('woff2'); font-weight: 700 900; }
 @font-face { font-family: 'Inter'; src: url('inter-latin.woff2') format('woff2'); font-weight: 400 700; }
 * { box-sizing: border-box; margin: 0; }
-body { position: relative; overflow: hidden; background: #fff; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+body { background: #fff; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.blatt { position: relative; overflow: hidden; contain: strict; break-inside: avoid; break-after: page; }
+.blatt:last-child { break-after: auto; }
 .zelle { position: absolute; overflow: hidden; }
 .flyer {
   position: absolute; left: 0; top: 0; width: 148mm; height: 210mm; overflow: hidden; transform-origin: 0 0;
@@ -44,6 +46,7 @@ body { position: relative; overflow: hidden; background: #fff; -webkit-print-col
 .marken { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 5; }
 </style></head>
 <body>
+<div class="blatt">
 <div class="zelle" style="left: 5mm; top: 6.6081081081081265mm; width: 100mm; height: 141.89189189189187mm"><div class="flyer" lang="de" style="--wm-b: 120.4mm; --wm-h: 55.0mm; transform: scale(0.6756756756756757)">
     <svg class="kreuz" viewBox="0 0 148 210" preserveAspectRatio="none" aria-hidden="true">
       <!-- Mitte ungefähr in der Mitte des Fächers (74 / 94 mm) -->
@@ -93,4 +96,5 @@ body { position: relative; overflow: hidden; background: #fff; -webkit-print-col
     <p class="zeile">Gratis jassen · im Browser, auf iPhone und Android</p>
   </div></div>
 <svg class="marken" viewBox="0 0 210 297" aria-hidden="true"><g stroke="#000" stroke-width="0.2"><line x1="5" y1="0.6081081081081265" x2="5" y2="5.1081081081081265"/><line x1="5" y1="291.8918918918919" x2="5" y2="296.3918918918919"/><line x1="105" y1="0.6081081081081265" x2="105" y2="5.1081081081081265"/><line x1="105" y1="291.8918918918919" x2="105" y2="296.3918918918919"/><line x1="205" y1="0.6081081081081265" x2="205" y2="5.1081081081081265"/><line x1="205" y1="291.8918918918919" x2="205" y2="296.3918918918919"/><line x1="0" y1="6.6081081081081265" x2="3.5" y2="6.6081081081081265"/><line x1="206.5" y1="6.6081081081081265" x2="210" y2="6.6081081081081265"/><line x1="0" y1="148.5" x2="3.5" y2="148.5"/><line x1="206.5" y1="148.5" x2="210" y2="148.5"/><line x1="0" y1="290.3918918918919" x2="3.5" y2="290.3918918918919"/><line x1="206.5" y1="290.3918918918919" x2="210" y2="290.3918918918919"/></g></svg>
+</div>
 </body></html>

@@ -1,10 +1,12 @@
 <!doctype html>
 <html><head><meta charset="utf-8"><title>Chasch Jasse? – 8 Flyer (de)</title>
-<style>@page { size: 297mm 210mm; margin: 0; } html, body { width: 297mm; height: 210mm; }
+<style>@page { size: 297mm 210mm; margin: 0; } html, body { width: 297mm; } .blatt { width: 297mm; height: 210mm; }
 @font-face { font-family: 'Merriweather'; src: url('merriweather-cond.woff2') format('woff2'); font-weight: 700 900; }
 @font-face { font-family: 'Inter'; src: url('inter-latin.woff2') format('woff2'); font-weight: 400 700; }
 * { box-sizing: border-box; margin: 0; }
-body { position: relative; overflow: hidden; background: #fff; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+body { background: #fff; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.blatt { position: relative; overflow: hidden; contain: strict; break-inside: avoid; break-after: page; }
+.blatt:last-child { break-after: auto; }
 .zelle { position: absolute; overflow: hidden; }
 .flyer {
   position: absolute; left: 0; top: 0; width: 148mm; height: 210mm; overflow: hidden; transform-origin: 0 0;
@@ -44,6 +46,7 @@ body { position: relative; overflow: hidden; background: #fff; -webkit-print-col
 .marken { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 5; }
 </style></head>
 <body>
+<div class="blatt">
 <div class="zelle" style="left: 7.547619047619037mm; top: 5mm; width: 70.47619047619048mm; height: 100mm"><div class="flyer" lang="de" style="--wm-b: 120.4mm; --wm-h: 55.0mm; transform: scale(0.4761904761904762)">
     <svg class="kreuz" viewBox="0 0 148 210" preserveAspectRatio="none" aria-hidden="true">
       <!-- Mitte ungefähr in der Mitte des Fächers (74 / 94 mm) -->
@@ -141,4 +144,5 @@ body { position: relative; overflow: hidden; background: #fff; -webkit-print-col
     <p class="zeile">Gratis jassen · im Browser, auf iPhone und Android</p>
   </div></div>
 <svg class="marken" viewBox="0 0 297 210" aria-hidden="true"><g stroke="#000" stroke-width="0.2"><line x1="7.547619047619037" y1="0" x2="7.547619047619037" y2="3.5"/><line x1="7.547619047619037" y1="206.5" x2="7.547619047619037" y2="210"/><line x1="78.02380952380952" y1="0" x2="78.02380952380952" y2="3.5"/><line x1="78.02380952380952" y1="206.5" x2="78.02380952380952" y2="210"/><line x1="148.5" y1="0" x2="148.5" y2="3.5"/><line x1="148.5" y1="206.5" x2="148.5" y2="210"/><line x1="218.97619047619048" y1="0" x2="218.97619047619048" y2="3.5"/><line x1="218.97619047619048" y1="206.5" x2="218.97619047619048" y2="210"/><line x1="289.45238095238096" y1="0" x2="289.45238095238096" y2="3.5"/><line x1="289.45238095238096" y1="206.5" x2="289.45238095238096" y2="210"/><line x1="1.5476190476190368" y1="5" x2="6.047619047619037" y2="5"/><line x1="290.95238095238096" y1="5" x2="295.45238095238096" y2="5"/><line x1="1.5476190476190368" y1="105" x2="6.047619047619037" y2="105"/><line x1="290.95238095238096" y1="105" x2="295.45238095238096" y2="105"/><line x1="1.5476190476190368" y1="205" x2="6.047619047619037" y2="205"/><line x1="290.95238095238096" y1="205" x2="295.45238095238096" y2="205"/></g></svg>
+</div>
 </body></html>
