@@ -1,0 +1,1 @@
+import{Dt as e,O as t,v as n}from"./index-CxX4VDlC.js";var r=e(`map`);function i(e){r.value=e===`reisebuch`?`reisebuch`:`map`}function a(){let e=t(()=>r.value===`reisebuch`);return{backRoute:t(()=>({name:e.value?`adventure-hub`:`map`})),backLabel:t(()=>e.value?n(`Zurück zum Reisebuch`):n(`Zurück zur Karte`))}}export{a as n,i as t};

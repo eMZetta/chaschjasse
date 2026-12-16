@@ -1,1 +1,0 @@
-import{T as e,h as t,wt as n}from"./index-BejrZ2ar.js";var r=n(`map`);function i(e){r.value=e===`reisebuch`?`reisebuch`:`map`}function a(){let n=e(()=>r.value===`reisebuch`);return{backRoute:e(()=>({name:n.value?`adventure-hub`:`map`})),backLabel:e(()=>n.value?t(`Zurück zum Reisebuch`):t(`Zurück zur Karte`))}}export{a as n,i as t};

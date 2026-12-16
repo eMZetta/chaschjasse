@@ -1,0 +1,1 @@
+import{o as e,r as t,t as n}from"./roster-CU2_F1Ao.js";import{t as r}from"./seats-Da0jc5z4.js";import{t as i}from"./regions-D3-RVKaw.js";function a(){return{async listRegions(){return i.map(e=>({...e}))},async listPersonalities(){return e.map(t)},async rollPersonalities(){return{seats:n.roll(r).toDto()}}}}var o=a();export{o as default};

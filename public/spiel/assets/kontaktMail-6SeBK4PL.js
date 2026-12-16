@@ -1,0 +1,1 @@
+import{o as e,v as t}from"./index-CxX4VDlC.js";var n=`kontakt@chaschjasse.ch`,r={ios:`iOS`,android:`Android`,web:`Web`};function i(i=`1.0.11`,a=e.getPlatform()){let o=[i&&t(`Version {version}`,{version:i}),r[a]??a].filter(Boolean).join(`, `);return`mailto:${n}?subject=${encodeURIComponent(t(`Chasch jasse?!`))}&body=${encodeURIComponent(`\n\n\n${o}`)}`}export{i as n,n as t};

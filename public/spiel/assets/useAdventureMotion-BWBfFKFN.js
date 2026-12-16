@@ -1,0 +1,1 @@
+import{X as e}from"./index-CxX4VDlC.js";import{r as t}from"./effects-11KzYNqc.js";function n(){let n=t();n.setInAdventure(!0),e(()=>n.setInAdventure(!1))}export{n as t};
