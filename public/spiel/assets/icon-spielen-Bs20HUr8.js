@@ -1,0 +1,1 @@
+var e=`/spiel/assets/icon-spielen-BOvTJr-O.webp`;export{e as t};

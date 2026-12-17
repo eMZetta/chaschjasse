@@ -1,1 +1,0 @@
-var e=`/spiel/assets/dame-Cyz56azU.webp`,t=`/spiel/assets/ass-JKiEfw0j.webp`,n=`/spiel/assets/koenig-DoL-Ah16.webp`,r=`/spiel/assets/koenig-B0k-rcgi.webp`,i=`/spiel/assets/under-Bba0hXAv.webp`,a=`/spiel/assets/ass-BP-p1tgu.webp`;export{t as a,n as i,i as n,e as o,r,a as t};

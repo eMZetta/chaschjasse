@@ -1,0 +1,1 @@
+var e=`/spiel/assets/icon-school-lyjQo1oT.webp`;export{e as t};
