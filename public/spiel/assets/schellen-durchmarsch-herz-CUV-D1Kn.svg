@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <!-- Erfolg "Durchmarsch" (Schellenjass) -->
+  <defs>
+    <radialGradient id="rim" cx="40%" cy="35%" r="75%"><stop offset="0" stop-color="#fff1b0"/><stop offset="0.45" stop-color="#e6b23a"/><stop offset="1" stop-color="#8a5a12"/></radialGradient>
+    <radialGradient id="felt" cx="45%" cy="40%" r="70%"><stop offset="0" stop-color="#2f7a46"/><stop offset="1" stop-color="#123b22"/></radialGradient>
+    <radialGradient id="bell" cx="38%" cy="32%" r="75%"><stop offset="0" stop-color="#fff6c8"/><stop offset="0.5" stop-color="#e8b830"/><stop offset="1" stop-color="#9a6510"/></radialGradient>
+    <radialGradient id="heart" cx="38%" cy="30%" r="80%"><stop offset="0" stop-color="#ff9a8c"/><stop offset="0.5" stop-color="#e0352b"/><stop offset="1" stop-color="#8e1712"/></radialGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe08a"/><stop offset="0.55" stop-color="#d79a22"/><stop offset="1" stop-color="#9a6510"/></linearGradient>
+  </defs>
+  <circle cx="128" cy="128" r="122" fill="#5a3a0c"/>
+  <circle cx="128" cy="128" r="117" fill="url(#rim)"/>
+  <circle cx="128" cy="128" r="98" fill="#6b4512"/>
+  <circle cx="128" cy="128" r="95" fill="url(#felt)"/>
+  <g transform="translate(78 88) scale(0.46)" stroke="#3a2410" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M0 30 C-40 4 -38 -30 -17 -32 C-7 -33 0 -25 0 -18 C0 -25 7 -33 17 -32 C38 -30 40 4 0 30Z" fill="url(#heart)"/><path d="M-24 -14 Q-22 -24 -12 -25" stroke="#ffe3dd" stroke-width="3" fill="none"/></g>
+  <g transform="translate(128 88) scale(0.46)" stroke="#3a2410" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M0 30 C-40 4 -38 -30 -17 -32 C-7 -33 0 -25 0 -18 C0 -25 7 -33 17 -32 C38 -30 40 4 0 30Z" fill="url(#heart)"/><path d="M-24 -14 Q-22 -24 -12 -25" stroke="#ffe3dd" stroke-width="3" fill="none"/></g>
+  <g transform="translate(178 88) scale(0.46)" stroke="#3a2410" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M0 30 C-40 4 -38 -30 -17 -32 C-7 -33 0 -25 0 -18 C0 -25 7 -33 17 -32 C38 -30 40 4 0 30Z" fill="url(#heart)"/><path d="M-24 -14 Q-22 -24 -12 -25" stroke="#ffe3dd" stroke-width="3" fill="none"/></g>
+  <g transform="translate(78 134) scale(0.46)" stroke="#3a2410" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M0 30 C-40 4 -38 -30 -17 -32 C-7 -33 0 -25 0 -18 C0 -25 7 -33 17 -32 C38 -30 40 4 0 30Z" fill="url(#heart)"/><path d="M-24 -14 Q-22 -24 -12 -25" stroke="#ffe3dd" stroke-width="3" fill="none"/></g>
+  <g transform="translate(128 134) scale(0.46)" stroke="#3a2410" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M0 30 C-40 4 -38 -30 -17 -32 C-7 -33 0 -25 0 -18 C0 -25 7 -33 17 -32 C38 -30 40 4 0 30Z" fill="url(#heart)"/><path d="M-24 -14 Q-22 -24 -12 -25" stroke="#ffe3dd" stroke-width="3" fill="none"/></g>
+  <g transform="translate(178 134) scale(0.46)" stroke="#3a2410" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M0 30 C-40 4 -38 -30 -17 -32 C-7 -33 0 -25 0 -18 C0 -25 7 -33 17 -32 C38 -30 40 4 0 30Z" fill="url(#heart)"/><path d="M-24 -14 Q-22 -24 -12 -25" stroke="#ffe3dd" stroke-width="3" fill="none"/></g>
+  <g transform="translate(78 180) scale(0.46)" stroke="#3a2410" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M0 30 C-40 4 -38 -30 -17 -32 C-7 -33 0 -25 0 -18 C0 -25 7 -33 17 -32 C38 -30 40 4 0 30Z" fill="url(#heart)"/><path d="M-24 -14 Q-22 -24 -12 -25" stroke="#ffe3dd" stroke-width="3" fill="none"/></g>
+  <g transform="translate(128 180) scale(0.46)" stroke="#3a2410" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M0 30 C-40 4 -38 -30 -17 -32 C-7 -33 0 -25 0 -18 C0 -25 7 -33 17 -32 C38 -30 40 4 0 30Z" fill="url(#heart)"/><path d="M-24 -14 Q-22 -24 -12 -25" stroke="#ffe3dd" stroke-width="3" fill="none"/></g>
+  <g transform="translate(178 180) scale(0.46)" stroke="#3a2410" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M0 30 C-40 4 -38 -30 -17 -32 C-7 -33 0 -25 0 -18 C0 -25 7 -33 17 -32 C38 -30 40 4 0 30Z" fill="url(#heart)"/><path d="M-24 -14 Q-22 -24 -12 -25" stroke="#ffe3dd" stroke-width="3" fill="none"/></g>
+</svg>
