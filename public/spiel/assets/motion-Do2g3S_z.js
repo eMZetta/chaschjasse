@@ -1,1 +1,0 @@
-import{r as e}from"./effects-CTnHX6PJ.js";function t(){return e().calm}export{t};
