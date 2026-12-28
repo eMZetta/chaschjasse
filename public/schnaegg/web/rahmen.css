@@ -1,0 +1,18 @@
+/* Hülle der Web-Version am Computer (web/start.js): Tarnmuster und Emailschild-Farben wie im Spiel */
+html.rahmen body{height:100vh;background:#5d6b3a}
+.rahmen .tarn{position:fixed;inset:0;width:100%;height:100%}
+.rahmen .geraet{--luft:clamp(14px,3vmin,40px);--v:4/3;position:fixed;inset:0;margin:auto;padding:0;aspect-ratio:var(--v);
+width:min(100vw - 2*var(--luft) - 128px,(100vh - 2*var(--luft))*var(--v));height:fit-content;overflow:hidden;border-radius:22px;background:#2d6a34;
+box-shadow:0 0 0 4px var(--ink),0 0 0 11px var(--white),0 0 0 15px var(--ink),0 9px 0 15px rgba(43,26,18,.45)}
+.rahmen.hoch .geraet{--v:3/4}
+.rahmen iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.rahmen .drehen{--lip:5px;position:fixed;right:14px;bottom:16px;width:50px;height:50px;display:grid;place-items:center;border:3px solid var(--ink);border-radius:15px;background:var(--blue);color:#fff;padding-bottom:4px;
+box-shadow:inset 0 calc(var(--lip)*-1) 0 var(--blued),inset 0 3px 0 rgba(255,255,255,.28),0 3px 0 rgba(43,26,18,.35)}
+.rahmen .drehen:active{--lip:1px;transform:translateY(3px)}
+.rahmen .drehen svg{width:28px;height:28px}
+.rahmen.hoch .drehen svg{transform:scaleX(-1)}
+/* Spiel im hochkant gedrehten Tablet: Startbildschirm wie im schmalen Fenster, zwei Reihen Knöpfe und Logo unter dem Dienstgrad */
+@media(orientation:portrait) and (min-width:621px){
+  .lead{width:100%;margin-top:50px}.lead [data-art=logo]{max-width:560px}.dock{grid-template-columns:repeat(3,1fr)}
+  .hero{bottom:calc(2*clamp(72px,19.5vh,132px) + 40px);height:18vh;right:50%;transform:translateX(50%)}
+}

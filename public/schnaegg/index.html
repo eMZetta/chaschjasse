@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="de" class="boot">
+<head>
+<meta charset="utf-8">
+<script>if(!/\/$|\.html$/.test(location.pathname))location.replace(location.pathname+'/'+location.search+location.hash)</script>
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Grüezi Schnägg</title>
+<meta name="claude:search" content="Playable prototype of a lane-defense mobile game in which a garden is defended against invading snails. Players place garden gnomes, nettles, hedgehogs and salt, swipe columns up or down to slide defenders into other rows, and merge three identical defenders into a stronger one. Cartoon garden look in greens and earth tones, a tower-defense game in the style of Plants vs. Zombies.">
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="web/rahmen.css">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#2d6a34">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+</head>
+<body>
+<main>
+<header>
+  <h1>Grüezi Schnägg</h1>
+  <div class="hud">
+    <span class="pill water" data-ico="drop"><b id="dr">120</b></span>
+    <span class="pill" id="wv">Welle 1</span>
+    <span class="pill" id="wx">Trocken</span>
+    <span class="pill" id="chg" title="Schiebe-Ladungen"></span>
+    <span class="pill" id="hearts"></span>
+    <button class="iconbtn alarm" id="alarm" aria-label="Alarm auslösen, einmal pro Runde" data-ico="alarm" hidden></button>
+    <button class="iconbtn spd" id="spd" aria-label="Tempo umschalten">1×</button>
+    <button class="iconbtn" id="snd" aria-label="Ton aus"></button>
+    <button class="iconbtn" id="pz" aria-label="Pause" data-ico="pause"></button>
+  </div>
+</header>
+
+<div id="wrap">
+  <canvas id="cv"></canvas>
+  <div id="cover"></div>
+  <div id="bg" data-art="backdrop"></div>
+
+  <div class="ov screen home" id="ovMenu">
+    <div class="hero"><div data-art="gnome"></div><div data-art="snail"></div></div>
+    <div class="corner"><button class="coin" id="rankBtn"></button><span class="coin" data-veg></span><button class="icb" data-settings aria-label="Einstellungen" data-ico="cog"></button></div>
+    <div class="lead">
+      <div data-art="logo"></div>
+      <button class="big play" id="play" data-ico="play"><span><b>Spielen</b><small id="playSub"></small></span></button>
+    </div>
+    <nav class="dock">
+      <button id="dailyBtn"></button>
+      <button id="endless"></button>
+      <button id="gardenBtn" data-ico="garden"><span>Garten</span></button>
+      <button id="almBtn" data-ico="book"><span>Almanach</span></button>
+      <button id="achBtn" data-ico="cup"><span>Erfolge</span></button>
+      <button id="edBtn" data-ico="edit"><span>Level-Editor</span></button>
+    </nav>
+  </div>
+
+  <div class="ov screen map" id="ovLevels" hidden>
+    <div class="mapview" id="lvgrid"></div>
+    <div class="bar"><button class="icb" data-back aria-label="Zurück" data-ico="back"></button><h2>Dienstplan</h2><button class="big sm insp" id="weekBtn" data-ico="list"><span>Inspektion</span></button><span class="coin" data-stars></span></div>
+  </div>
+
+  <div class="ov screen" id="ovAlm" hidden>
+    <div class="bar"><button class="icb" id="almBack" aria-label="Zurück" data-ico="back"></button><h2>Almanach</h2><div class="seg" id="almTabs"><button data-alt="plants" aria-pressed="true">Helfer</button><button data-alt="recipes" aria-pressed="false">Rezepte</button><button data-alt="snails" aria-pressed="false">Schnecken</button><button data-alt="films" aria-pressed="false">Filme</button></div></div>
+    <div class="body alms" id="alms"></div>
+  </div>
+
+  <div class="ov screen" id="ovEd" hidden>
+    <div class="bar"><button class="icb" id="edBack" aria-label="Zurück" data-ico="back"></button><h2>Level-Editor</h2><button class="big sm" id="edPlay" data-ico="play">Testen</button></div>
+    <div class="body ed" id="edForm"></div>
+  </div>
+
+  <div class="ov screen" id="ovSet" hidden>
+    <div class="bar"><button class="icb" id="setBack" aria-label="Zurück" data-ico="back"></button><h2>Einstellungen</h2></div>
+    <div class="body cols">
+      <section class="board">
+        <h3>Ton und Steuerung</h3>
+        <button class="sw" data-opt="music"><span>Musik</span><i></i></button>
+        <button class="sw" data-opt="sfx"><span>Geräusche</span><i></i></button>
+        <button class="sw" data-opt="vib"><span>Vibration</span><i></i></button>
+        <button class="sw" data-opt="auto"><span>Tropfen automatisch einsammeln</span><i></i></button>
+        <button class="textbtn" id="reset">Fortschritt löschen</button>
+      </section>
+      <section class="board">
+        <h3>Spalten schieben</h3>
+        <button class="sw" data-opt="relax" aria-describedby="relaxTxt"><span>Entspannt-Modus</span><i></i></button>
+        <p class="hint" id="relaxTxt">Schiebe, so oft du willst. Sonst braucht jedes Schieben eine Ladung, und alle 5 Sekunden kommt eine zurück.</p>
+        <h3>Hilfe</h3>
+        <p class="hint">Etwas geht nicht? Der Bericht enthält Fehler und deine letzten Schritte im Spiel. Er verlässt das Gerät nur, wenn du ihn teilst.</p>
+        <button class="textbtn" id="report">Fehlerbericht teilen</button>
+        <button class="textbtn" id="legal">Datenschutz und Lizenzen</button>
+      </section>
+    </div>
+  </div>
+
+  <div class="ov screen" id="ovLegal" hidden>
+    <div class="bar"><button class="icb" id="legalBack" aria-label="Zurück" data-ico="back"></button><h2>Datenschutz</h2></div>
+    <div class="body cols"><section class="board" id="legalPriv"></section><section class="board" id="legalLic"></section></div>
+  </div>
+
+  <div class="ov screen" id="ovGarden" hidden>
+    <div class="bar"><button class="icb" id="gardenBack" aria-label="Zurück" data-ico="back"></button><h2>Dein Garten</h2><span class="coin" data-veg></span></div>
+    <div class="body cols garden">
+      <section class="plot"><canvas id="gardenCv"></canvas><p id="gardenTxt"></p></section>
+      <div class="ups" id="ups"></div>
+    </div>
+  </div>
+
+  <div class="ov screen" id="ovAch" hidden>
+    <div class="bar"><button class="icb" id="achBack" aria-label="Zurück" data-ico="back"></button><h2>Erfolge</h2><button class="big sm" id="gcBtn" data-ico="cup" hidden>Rangliste</button><span class="coin" id="achN"></span></div>
+    <div class="body achs" id="achs"></div>
+  </div>
+
+  <div class="ov screen story" id="ovStory" hidden>
+    <div class="scene" id="stScene"></div>
+    <span class="ort" id="stOrt"></span>
+    <div class="speech">
+      <div class="kick"><h2 id="stWho"></h2><span id="stKick"></span></div>
+      <p id="stText" aria-live="polite"></p>
+      <button class="big" id="stGo"></button>
+    </div>
+  </div>
+
+  <div class="ov modal" id="ovRank" hidden>
+    <div class="card narrow promo">
+      <div class="cheer" id="rkArt"></div>
+      <div class="kick"><span>Beförderung</span></div>
+      <div id="rkBadge"></div>
+      <h2 id="rkName"></h2>
+      <p id="rkText"></p>
+      <button class="big" id="rkGo">Danke, Feldweibel!</button>
+    </div>
+  </div>
+
+  <div class="ov screen finale" id="ovEnd" hidden>
+    <div class="scene" id="endScene"></div>
+    <div class="card brief"><div class="txt">
+      <div class="kick"><span>Operation Réduit</span></div>
+      <h2>Auftrag erfüllt!</h2>
+      <p>Seither frisst General Schlarpi hinter dem Kompost, und die Zwerge haben endlich Feierabend. Der Salat? Den gab es am Abend, mit Speck und Ei.</p>
+      <dl id="endStats"></dl>
+      <div class="acts"><button class="big" id="endGo">Abtreten</button></div>
+    </div></div>
+  </div>
+
+  <div class="ov modal" id="ovIntro" hidden>
+    <div class="card split brief">
+      <div class="art"><div class="photo"><canvas id="inIcon"></canvas><b class="stamp" id="inStamp"></b></div><span class="tag" id="inNew"></span></div>
+      <div class="txt">
+        <div class="kick"><span>Lagebesprechung</span><span id="inDay"></span></div>
+        <div class="head"><span class="plate" id="inNum" role="img"></span><h2 id="inName"></h2></div>
+        <p id="inText"></p>
+        <div id="inRec" class="rec" hidden></div>
+        <p id="inTask" class="task" hidden></p>
+        <div class="acts"><button class="icb lite" id="inBack" aria-label="Zurück" data-ico="back"></button><button class="big" id="inGo" data-ico="play">Los geht's</button></div>
+        <button class="lite short" id="inShort" hidden>Direkt zum General (1 Stern)</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="ov modal" id="ovLoad" hidden>
+    <div class="card load">
+      <div class="head"><h2 id="ldTitle"></h2><span class="coin" id="ldN"></span></div>
+      <div class="foes" id="ldFoes"></div>
+      <div class="picks" id="ldPicks"></div>
+      <div class="acts"><button class="icb lite" id="ldBack" aria-label="Zurück" data-ico="back"></button><button class="big" id="ldGo" data-ico="play">Los geht's</button></div>
+    </div>
+  </div>
+
+  <div class="ov modal" id="ovCards" hidden>
+    <div class="pick"><h2 id="deckTitle"></h2><div class="deck" id="deck"></div></div>
+  </div>
+
+  <div class="ov modal" id="ovPause" hidden>
+    <div class="card narrow">
+      <h2>Pause</h2>
+      <p id="pzInfo" class="task" hidden></p>
+      <button class="big" id="resume" data-ico="play">Weiter</button>
+      <div class="trio"><button class="lite" id="restart" data-ico="redo"><span>Neu starten</span></button><button class="lite" data-settings data-ico="cog"><span>Einstellungen</span></button><button class="lite" data-back data-ico="home"><span>Menü</span></button></div>
+    </div>
+  </div>
+
+  <div class="ov modal" id="ovOver" hidden>
+    <div class="card result">
+      <div class="cheer" id="overArt"></div>
+      <b class="stamp" id="overStamp"></b>
+      <div class="stars" id="ovStars"></div>
+      <h2 id="overTitle"></h2>
+      <p id="overTxt"></p>
+      <p id="overTask" class="task" hidden></p>
+      <span class="reward" id="overVeg" hidden></span>
+      <button class="big" id="overMain"></button>
+      <button class="lite short" id="overShort" hidden>Direkt zum General (1 Stern)</button>
+      <div class="trio"><button class="lite" id="again" data-ico="redo"><span>Nochmal</span></button><button class="lite" id="overGarden" data-ico="garden"><span>Garten</span></button><button class="lite" data-back data-ico="home"><span>Menü</span></button><button class="lite" id="overShare" data-ico="share"><span>Teilen</span></button></div>
+    </div>
+  </div>
+</div>
+
+<div id="shop"></div>
+<div id="zwick" aria-hidden="true"><span id="zwickTxt"></span><div id="zwickArt"></div></div>
+<div class="toast" id="toast" role="status" hidden></div>
+<p id="hint" role="status" hidden></p>
+</main>
+<div id="wipe" aria-hidden="true"></div>
+<div id="rotate" role="alert">
+  <svg viewBox="0 0 96 96" aria-hidden="true"><rect x="30" y="10" width="36" height="76" rx="7" fill="none" stroke="#fff7e6" stroke-width="5"/><circle cx="48" cy="76" r="3.5" fill="#fff7e6"/><path d="M78 30a34 34 0 0 1 4 26" fill="none" stroke="#ffd166" stroke-width="5" stroke-linecap="round"/><path d="M84 52l-2 8-7-4" fill="none" stroke="#ffd166" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  <h2>Bitte Handy drehen</h2>
+  <p>Grüezi Schnägg wird im Querformat gespielt. Das Spiel ist pausiert, bis du drehst.</p>
+</div>
+<script type="module" src="web/start.js"></script>
+</body>
+</html>
