@@ -27,7 +27,7 @@ export function createGame({ freeShift = false, level = null, up = {}, rng = nul
     freeShift, charges: SHIFT.charges + M.extraCharges, maxCharges: SHIFT.charges + M.extraCharges, chargeT: 0,
     banner: null, level, won: false, stars: 0,
     night: !!level?.night, flies: [], alp: !!level?.alp,
-    bunker: !!level?.bunker, rails: level?.rails || [], gate: level?.gates ? { x: GATE.x, sets: level.gates, i: 0, t: GATE.every } : null, march: 0, alarm: alarm ?? (level?.alarm ? 1 : 0), alarms: 0,
+    bunker: !!level?.bunker, together: !!level?.together, rails: level?.together ? [[...Array(COLS).keys()]] : level?.rails || [], gate: level?.gates ? { x: GATE.x, sets: level.gates, i: 0, t: GATE.every } : null, march: 0, alarm: alarm ?? (level?.alarm ? 1 : 0), alarms: 0,
     wind: !!level?.wind, windT: 10, windWarn: 0, windDir: 1, gust: 0,
     weatherOn: level ? level.weather : true, hpMul: level ? (level.hp || 1) * (1 + 0.06 * (level.step || 0)) : 1,
     totalWaves: level ? level.waves.length : Infinity,
@@ -196,7 +196,7 @@ function salt(G, r, c) {
 }
 
 /* ---------- Schieben ---------- */
-// Spalten auf gemeinsamen Schienen fahren immer miteinander
+// Spalten auf gemeinsamen Schienen fahren immer miteinander, mit together der ganze Garten
 export const linked = (G, c) => G.rails.find(a => a.includes(c)) || [c];
 export function shiftBlock(G, c) {
   const L = linked(G, c), two = L.length > 1;
@@ -230,6 +230,17 @@ export function previewShift(G, c, dir) {
   const why = shiftBlock(G, c);
   const merges = why ? [] : findMerges(rotated(G, c, dir));
   return { why, merges, cells: merges.flatMap(m => m.cells) };
+}
+
+// Freie Felder, auf denen der Helfer k sofort eine Kombo oder ein Rezept auslöst: { at, cells, type, lvl, recipe }
+export function comboSpots(G, k) {
+  const out = []; if (!PLANTS[k] || PLANTS[k].instant) return out;
+  for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) if (!G.grid[r][c]) {
+    const g = G.grid.slice(); g[r] = g[r].slice(); g[r][c] = { type: k, lvl: 0 };
+    const m = findMerges(g).find(m => m.cells.some(([a, b]) => a === r && b === c));
+    if (m) out.push({ at: [r, c], ...m });
+  }
+  return out;
 }
 
 /* ---------- Kombos und Rezepte ---------- */
@@ -486,7 +497,9 @@ export function update(G, dt) {
   }
   const rain = G.weather === 'rain';
   // Tropfen, Flocken oder Tau fallen aufs Feld
-  if (G.plants.length && (G.pickT -= dt) <= 0) { // ohne Helfer zum Setzen braucht es kein Wasser
+  // ohne Helfer zum Setzen braucht es kein Wasser. water begrenzt die Tropfen, verpasste kommen wieder
+  const dryUp = !G.plants.length || G.collected + G.pickups.length >= (G.level?.water ?? Infinity);
+  if (!dryUp && (G.pickT -= dt) <= 0) {
     G.pickT = PICKUP.every[rain ? 'wet' : 'dry'] * (0.75 + rand() * 0.5);
     const kind = G.alp && rain ? 'flocke' : G.night && !rain ? 'tau' : 'tropfen';
     const ty = 0.3 + rand() * (ROWS - 0.6);

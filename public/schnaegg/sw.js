@@ -1,5 +1,5 @@
 // Service Worker: hält das Spiel offline verfügbar. Bei Änderungen VERSION erhöhen.
-const VERSION = 'schnaegg-v41-653974650b';
+const VERSION = 'schnaegg-v42-79ede9421a';
 const FILES = [
   'web/start.js', 'web/rahmen.css',
   './', 'index.html', 'styles.css', 'fonts/fredoka-latin.woff2', 'fonts/bagel-fat-one-latin.woff2', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png',

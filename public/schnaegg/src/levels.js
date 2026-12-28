@@ -2,36 +2,39 @@
 // rows: erlaubte Reihen für diese Welle (sonst alle).
 // preset: Helfer, die schon im Beet stehen [Reihe, Spalte, Typ].
 // plants leer: nur schieben, ohne Auswahl und Wassertropfen. teach: was das Level Neues zeigt, wenn es kein Helfer ist.
+// together: Wischen verschiebt alle Spalten zusammen. Nur vor der Kombo-Lektion, denn so entstehen keine neuen Nachbarn.
+// water: so viele Tropfen fallen höchstens (sonst unbegrenzt).
 // recipe: Rezept, das vor dem Level vorgestellt wird. Aufgaben stehen unten in TASKS.
 // Neue Levels nur hinten anfügen: Sterne und Blumen sind unter der Levelnummer gespeichert.
 export const LEVELS = [
   {
     // Nur schieben: ohne Auswahl und ohne Wasser. Jede Welle kommt in einer einzigen, neuen Reihe.
-    name: 'Alleine auf Posten', plants: [], teach: 'Schieben', drops: 0, weather: false, pace: 5.5, hp: 0.7,
-    intro: 'Nur ein Zwerg ist schon wach. Wische seine Spalte hoch oder runter und schieb ihn in die Reihe, in der die Schnecke kommt.',
+    name: 'Alleine auf Posten', plants: [], teach: 'Schieben', drops: 0, together: true, weather: false, pace: 5.5, hp: 0.7,
+    intro: 'Nur ein Zwerg ist schon wach. Wische irgendwo hoch oder runter: Der ganze Garten rutscht mit. Schieb den Zwerg in die Reihe, in der die Schnecke kommt.',
     preset: [[2, 1, 'zwerg']],
     waves: [{ s: [['nackt', 1]], rows: [1] }, { s: [['nackt', 2]], rows: [3] }, { s: [['nackt', 3]], rows: [4] }],
   },
   {
-    name: 'Verstärkung', plants: ['zwerg'], drops: 150, weather: false, pace: 4.5,
-    intro: 'Jetzt stellst du selber Zwerge auf: Tippe in der Auswahl auf den Zwerg und dann auf ein Beet. Das kostet Wasser, also sammle die Tropfen ein.',
-    waves: [{ s: [['nackt', 3]] }, { s: [['nackt', 4]] }],
+    // Das Wasser reicht für höchstens zwei Zwerge: Kombos kommen erst in Level 3.
+    name: 'Verstärkung', plants: ['zwerg'], drops: 30, water: 2, together: true, weather: false, pace: 6, hp: 0.65,
+    intro: 'Jetzt stellst du selber Zwerge auf: Tippe in der Auswahl auf den Zwerg und dann auf ein Beet. Das kostet Wasser, also sammle zuerst einen Tropfen ein.',
+    waves: [{ s: [['nackt', 2]] }, { s: [['nackt', 3]] }],
   },
   {
-    name: 'Kombo!', plants: ['zwerg'], drops: 60, weather: false, pace: 4,
-    intro: 'Drei gleiche Zwerge nebeneinander verschmelzen zu einem starken. Beim Wischen zeigen goldene Ringe, wo das passiert.',
+    name: 'Kombo!', plants: ['zwerg'], drops: 30, weather: false, pace: 4,
+    intro: 'Ab jetzt schiebst du jede Spalte einzeln. Drei gleiche Zwerge nebeneinander verschmelzen zu einem starken. Beim Wischen zeigen goldene Ringe, wo das passiert.',
     preset: [[1, 1, 'zwerg'], [1, 2, 'zwerg'], [2, 3, 'zwerg']],
     waves: [{ s: [['nackt', 4]] }, { s: [['nackt', 6]] }],
   },
   {
-    name: 'Brennnesseln', plants: ['zwerg', 'nessel'], drops: 120, weather: false, pace: 3.8, newSnail: 'weinberg',
+    name: 'Brennnesseln', plants: ['zwerg', 'nessel'], drops: 30, weather: false, pace: 4.8, hp: 0.75, newSnail: 'weinberg',
     intro: 'Nesseln halten Schnecken auf und stechen. Weinbergschnecken ziehen sich ins Haus zurück und halten dann mehr aus.',
-    waves: [{ s: [['nackt', 4]] }, { s: [['nackt', 4], ['weinberg', 2]] }, { s: [['nackt', 4], ['weinberg', 4]] }],
+    waves: [{ s: [['nackt', 3]] }, { s: [['nackt', 4], ['weinberg', 2]] }, { s: [['nackt', 4], ['weinberg', 4]] }],
   },
   {
-    name: 'Regenzeit', recipe: 'giftzwerg', plants: ['zwerg', 'nessel'], drops: 120, weather: true, pace: 3.5,
+    name: 'Regenzeit', recipe: 'giftzwerg', plants: ['zwerg', 'nessel'], drops: 30, weather: true, pace: 4.6, hp: 0.75,
     intro: 'Jetzt wechselt das Wetter. Bei Regen gibt es doppelt Wasser, aber die Schnecken werden schneller.',
-    waves: [{ s: [['nackt', 5]] }, { s: [['nackt', 5], ['weinberg', 3]] }, { s: [['nackt', 6], ['weinberg', 4]] }],
+    waves: [{ s: [['nackt', 3]] }, { s: [['nackt', 5], ['weinberg', 3]] }, { s: [['nackt', 6], ['weinberg', 4]] }],
   },
   {
     name: 'Steiniger Boden', plants: ['zwerg', 'nessel'], drops: 130, weather: true, pace: 3.4,

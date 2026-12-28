@@ -1,5 +1,5 @@
 // Zeigt in den ersten Levels, was als Nächstes zu tun ist.
-import { ROWS, COLS } from './config.js';
+import { ROWS, COLS, PLANTS } from './config.js';
 import { previewShift, shiftBlock } from './engine.js';
 
 const isZwerg = p => p && p.type === 'zwerg';
@@ -31,6 +31,7 @@ export function tutorialHint(G, idx) {
     const drop = G.collected === 0 && G.pickups.find(k => k.y >= k.ty);
     if (drop) return { tap: [drop.y - 0.55, drop.x - 0.55] };
     if (G.grid.some(row => row.some(isZwerg))) return null;
+    if (G.drops < PLANTS.zwerg.cost) return null; // zuerst fehlt noch ein Tropfen
     if (G.sel !== 'zwerg') return { shop: 'zwerg' };
     const s = G.snails[0] || G.queue[0];
     return { tap: [s ? (s.r ?? s.row) : 2, 1] };

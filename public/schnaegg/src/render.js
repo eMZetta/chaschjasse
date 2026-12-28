@@ -3,7 +3,7 @@ import { ROWS, COLS, HOUSE, GATE } from './config.js';
 import * as SP from './sprites.js';
 import * as J from './juice.js';
 import * as CH from './chatter.js';
-import { ammoType, shines, defOf, shut, linked, FEAST } from './engine.js';
+import { ammoType, shines, defOf, shut, linked, comboSpots, FEAST } from './engine.js';
 
 let dark = null; // Offscreen-Canvas für die Nacht
 function nightLayer(X, G, V) {
@@ -209,7 +209,7 @@ export function draw(X, G, V, ui) {
   if (G.shake > 0 && !ui.calm) X.translate((Math.random() - 0.5) * 10 * G.shake, (Math.random() - 0.5) * 10 * G.shake);
 
   // Gleise: Spalten, die gemeinsam fahren, sind unten verbunden
-  for (const L of G.rails) {
+  if (!G.together) for (const L of G.rails) {
     const a = (L[0] + HOUSE) * S, b = (L[L.length - 1] + HOUSE + 1) * S;
     X.fillStyle = 'rgba(255,194,51,.16)'; X.fillRect(a, 0, b - a, H);
     for (const c of L) for (const f of [0.1, 0.9]) { const x = (c + HOUSE + f) * S; X.fillStyle = 'rgba(40,36,30,.5)'; X.fillRect(x - S * 0.045, 0, S * 0.09, H); X.fillStyle = '#cfd6da'; X.fillRect(x - S * 0.022, 0, S * 0.03, H); }
@@ -281,6 +281,18 @@ export function draw(X, G, V, ui) {
       const [r, c] = m.cells[1], x = (c + HOUSE + 0.5) * S, y = (r + 0.04) * S; X.font = Math.round(S * 0.26) + 'px "Bagel Fat One",Fredoka,sans-serif'; X.textAlign = 'center'; X.lineJoin = 'round';
       X.strokeStyle = SP.INK; X.lineWidth = S * 0.1; X.strokeText(defOf(m.type).name, x, y + S * 0.1); X.fillStyle = '#ffd166'; X.fillText(defOf(m.type).name, x, y + S * 0.1);
     }
+  }
+
+  // Gewählter Helfer fehlt noch für eine Kombo: freies Feld golden, die beiden Partner mit feinem Ring
+  if (G.sel && !(d && d.mode === 'v')) for (const { at, cells } of comboSpots(G, G.sel)) {
+    const glow = ui.calm ? 0.5 : 0.5 + 0.2 * Math.sin(G.t * 4);
+    X.strokeStyle = '#ffd166'; X.fillStyle = '#ffd166'; X.lineWidth = Math.max(2, S * 0.035);
+    for (const [r, c] of cells) {
+      const own = r === at[0] && c === at[1], x = (c + HOUSE + 0.5) * S, y = (r + 0.5) * S;
+      if (own) { X.globalAlpha = glow * 0.45; SP.circ(X, x, y, S * 0.4); X.setLineDash([S * 0.12, S * 0.09]); }
+      X.globalAlpha = own ? glow + 0.25 : glow * 0.7; X.beginPath(); X.arc(x, y, S * 0.42, 0, Math.PI * 2); X.stroke(); X.setLineDash([]);
+    }
+    X.globalAlpha = 1;
   }
 
   // Schloss über gesperrten Spalten
