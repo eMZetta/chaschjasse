@@ -1,1 +1,0 @@
-import{r as e}from"./effects-Ch5IQL8x.js";function t(){return e().calm}export{t};

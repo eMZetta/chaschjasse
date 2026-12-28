@@ -1,0 +1,1 @@
+import{r as e}from"./effects-MCZdd9DU.js";function t(){return e().calm}export{t};

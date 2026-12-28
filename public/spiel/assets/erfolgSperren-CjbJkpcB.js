@@ -1,0 +1,1 @@
+function e({punktefaktoren:e,bieterWeis:t,tschauLangeKette:n,tschauRestpunkte:r}={}){let i=[];return e&&i.push(`partie-comeback`,`runde-ein-punkt`),t&&i.push(`bieter-hoch-gereizt`),n&&i.push(`tschau-sepp-lawine`),r&&i.push(`schwimmer-comeback`),i}var t=e=>!!e?.startsWith(`MISERE`);export{t as n,e as t};
