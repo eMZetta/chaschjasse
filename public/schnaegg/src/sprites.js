@@ -116,11 +116,25 @@ function handsAndItem(X, D, gx, gy, look) {
   }
 }
 const stream = (X, x0, y0, x1, y1) => { X.lineCap = 'round'; X.strokeStyle = '#f5a81c'; X.lineWidth = 2.6; X.beginPath(); X.moveTo(x0, y0); X.lineTo(x1, y1); X.stroke(); };
-// dig: { q: Fortschritt 0 bis 1, lvl, ammo }, fehlt bei allen, die nichts vorbereiten
-export function zwerg(X, x, y, s, lvl, th, dig) {
+// Zeichen einer Geste neben dem Kopf: Schlaf, Pfeifen, Niesen. t in Sekunden, beim Niesen von 0 bis 1
+function gestureFx(X, [k, t]) {
+  if (k === 'tropf') { X.save(); X.globalAlpha *= 1 - t; X.fillStyle = '#d9f1ff'; for (let i = 0; i < 6; i++) circ(X, 10 + (12 + i % 3 * 6) * t, 2 + (i - 2.5) * 7 * t + 8 * t * t, 2.3 - i * 0.15); X.restore(); return; }
+  for (let i = 0; i < 2; i++) {
+    const f = (t - i * 0.7) / 1.4 % 1; if (t < i * 0.7) continue;
+    X.save(); X.globalAlpha *= Math.min(1, f * 5, (1 - f) * 3); X.translate(17 + f * 7 + Math.sin(f * 7) * 2, -12 - f * 24); X.scale(0.7 + f * 0.5, 0.7 + f * 0.5);
+    const d = k === 'zzz' ? 'M-4 -4H4L-4 4H4' : 'M-1 5V-6L6 -8V2'; line(X, d, INK, 5); line(X, d, '#fffdf6', 2);
+    if (k === 'note') { dot(X, -3, 5, 2.6, '#fffdf6', 1.8); dot(X, 4, 2.5, 2.6, '#fffdf6', 1.8); }
+    X.restore();
+  }
+}
+// dig: { q: Fortschritt 0 bis 1, lvl, ammo }, fehlt bei allen, die nichts vorbereiten. I: Haltung beim Warten (idle.js) oder null
+export function zwerg(X, x, y, s, lvl, th, dig, I) {
+  const head = () => { if (I) { X.translate(1 + (I.hx || 0), 4 + (I.hy || 0)); X.rotate(I.hr || 0); if (I.zoom) X.scale(1 + 0.14 * I.zoom, 1 + 0.14 * I.zoom); X.translate(-1, -4); } };
+  const helmet = () => { if (I) { X.translate(I.kx || 0, -14 + (I.ky || 0)); X.rotate(I.kr || 0); X.translate(0, 14); } };
   const D = dig && prepPose(dig.q, PREP[lvl]), look = D && (AMMO_COL[dig.ammo] || AMMO_COL.erde);
   const k = s / 60; X.save(); X.translate(x, y + 4 * k); X.scale(k, k);
   shadow(X, 0, 23, 20, 4.5);
+  if (I) { X.translate(0, 22 - (I.hop || 0)); X.rotate(I.lean || 0); X.translate(0, -22); }
   if (D) { if (PREP[lvl]) supply(X, lvl, D.q); else crumbs(X, D.q, look); } else if (th) X.rotate(0.07);
   ink(X, 'M-13 17H-1V24H-16Q-17 18 -13 17ZM2 17H13Q17 18 17 24H2Z', '#6b3f22');
   let gx = 0, gy = 0;
@@ -128,7 +142,8 @@ export function zwerg(X, x, y, s, lvl, th, dig) {
     const a = D.bend * 0.5, dx = D.x, dy = D.y - 2 * D.bend - 18; X.translate(0, 18 + 2 * D.bend); X.rotate(a); X.translate(0, -18);
     gx = dx * Math.cos(a) + dy * Math.sin(a); gy = dy * Math.cos(a) - dx * Math.sin(a) + 18;
   }
-  ink(X, 'M-10 2Q-23 5 -23 13Q-22 18 -17 17L-9 11Z', COAT_D[lvl]);
+  const left = I?.hk > 0.03; // linke Hand unterwegs: Der Arm liegt dann vor dem Gesicht und kommt am Schluss
+  if (!left) ink(X, 'M-10 2Q-23 5 -23 13Q-22 18 -17 17L-9 11Z', COAT_D[lvl]);
   ink(X, 'M-11 0Q-20 10 -18 20Q0 25 18 20Q20 10 11 0Z', COAT[lvl]);
   ink(X, 'M-18 14.5Q0 18.5 18 14.5L18 18Q0 22 -18 18Z', '#4a2a18', 1.6);
   ink(X, 'M-3 14.5H4V21H-3Z', '#ffc233', 2);
@@ -139,18 +154,32 @@ export function zwerg(X, x, y, s, lvl, th, dig) {
     if (th) dot(X, hx + 1, hy - 6, 4, '#8a5530');
     dot(X, hx, hy, 4.2, '#f6c79a');
   }
+  X.save(); head();
   ink(X, 'M-12 -10Q-13 5 1 5Q14 5 13 -10Z', '#f6c79a');
   ink(X, 'M-13 -6Q-15 2 -9 6Q-6 12 1 14Q8 12 11 6Q16 2 14 -6Q10 -1 6 -1.5Q1 -3 -4 -1.5Q-10 -1 -13 -6Z', '#fffdf6', 2.4);
   line(X, 'M-4 5Q-3 9 0 11M7 4Q6 8 4 10', '#d8cebc', 1.6);
-  X.fillStyle = INK; ell(X, -3.5, -6.5, 1.9, 2.7); ell(X, 7.5, -6.5, 1.9, 2.7);
-  X.fillStyle = '#fff'; circ(X, -2.9, -7.6, 0.8); circ(X, 8.1, -7.6, 0.8);
+  X.save(); if (I?.front) X.translate(-2.4 * I.front, 0); // Augen und Nase in die Mitte: schaut zum Spieler
+  if (I?.blush > 0.05) { X.save(); X.globalAlpha *= 0.6 * I.blush; X.fillStyle = '#f0735a'; ell(X, -6.5, -1.6, 2.8, 1.8); ell(X, 10.5, -1.6, 2.8, 1.8); X.restore(); }
+  if (I?.smile > 0.3) { X.save(); X.globalAlpha *= Math.min(1, (I.smile - 0.3) * 2); line(X, 'M-2.500 4.500Q2.500 9.500 7.500 4.500', INK, 2.2); X.restore(); }
+  if (I?.mouth > 0.06) { const m = I.mouth; X.fillStyle = INK; ell(X, 2.5, 4.6 + 2 * m, 2 + 2.4 * m, 0.8 + 4 * m); if (m > 0.35) { X.fillStyle = '#e0644e'; ell(X, 2.5, 5.8 + 3.2 * m, 2.4 * m, 1.6 * m); } }
+  if (I?.joy) line(X, 'M-6 -5Q-3.500 -9 -1 -5M5 -5Q7.500 -9 10 -5', INK, 2.2);
+  else if (I?.lid > 0.6) line(X, 'M-6 -6.500Q-3.500 -4 -1 -6.500M5 -6.500Q7.500 -4 10 -6.500', INK, 2.2);
+  else {
+    const ex = I?.ex || 0, ey = I?.ey || 0, q = 1 - (I?.lid || 0), g = 1 + 0.25 * (I?.wide || 0), eye = x => {
+      X.fillStyle = INK; ell(X, x + ex, -6.5 + ey, 1.9 * g, 2.7 * q * g);
+      if (q > 0.7) { X.fillStyle = '#fff'; circ(X, x + 0.6 + ex, -7.6 + ey, 0.8 * g); }
+    };
+    eye(-3.5); if (I?.wink) line(X, 'M5 -5Q7.500 -9 10 -5', INK, 2.2); else eye(7.5);
+  }
   ink(X, 'M-1.7 -2A4.2 3.5 0 1 1 6.7 -2A4.2 3.5 0 1 1 -1.7 -2Z', '#f09a76', 2);
+  X.restore(); helmet();
   // Stahlhelm mit Loch: Spitze und Rand der Mütze zeigen weiterhin Stufe und Art
   ink(X, 'M-8 -23Q-5 -36 6 -42Q12 -43 11 -37Q9 -31 11 -23Z', HAT[lvl]); line(X, 'M-2 -30Q0 -34 4 -37', HAT_L[lvl], 2.2);
   if (lvl === 2) { ink(X, 'M-12 -21Q-22 -22 -24 -32Q-13 -31 -10 -23Z', '#63b046', 2); ink(X, 'M13 -21Q22 -22 24 -31Q14 -31 11 -23Z', '#63b046', 2); }
   ink(X, 'M-15 -10Q-17 -28 0.5 -28.5Q18 -28 16 -10Q0 -16 -15 -10Z', '#6f7f42'); line(X, 'M-10 -18Q-8 -23 -3 -24.5', '#a7b56f', 2.4);
   line(X, 'M-14.5 -10Q0 -16 15.5 -10', INK, 7.6); line(X, 'M-14.5 -10Q0 -16 15.5 -10', BRIM[lvl], 3.4);
   if (lvl === 1 || lvl === 2) star(X, 4, -20, 0.95);
+  X.restore(); X.save(); if (lvl === 4 || lvl > 6) { head(); helmet(); } // Schmuck, der an der Mütze sitzt
   if (lvl === 3) { // Kolben mit Nesselsud
     ink(X, 'M-21 8V2H-15V8L-10 18Q-9 23 -14 23H-22Q-27 23 -26 18Z', '#e4f7d0', 2.2); ink(X, 'M-22.500 14H-13.500L-11.500 19Q-11 21.500 -14 21.500H-22Q-25 21.500 -24.500 19Z', '#7bc043', 0);
     X.fillStyle = '#d8ffa0'; circ(X, -19, 18, 1.5); circ(X, -15.500, 16, 1.1);
@@ -167,15 +196,18 @@ export function zwerg(X, x, y, s, lvl, th, dig) {
     const h = 'M6 -1Q14 8 22 17Q27 23 33 17', u = D ? -13 * Math.max(0, D.bend) : th ? -7 : 0; X.save(); X.translate(0, u);
     line(X, h, INK, 9); line(X, h, '#c98a4a', 4.6); line(X, 'M14 8L17 5M20 15L23 12', '#e8402a', 2.4); ink(X, 'M27 14L38 5Q42 13 37 21Z', '#e0a864', 2.4); X.restore();
   }
-  if (D && PREP[lvl]) handsAndItem(X, D, gx, gy, lvl); else if (D) handsAndBall(X, D, gx, gy, dig, lvl, look);
+  X.restore();
+  if (D && PREP[lvl]) handsAndItem(X, D, gx, gy, lvl); else if (D) handsAndBall(X, D, gx, gy, dig, lvl, look, I?.toss || 0);
+  if (left) { const hx = mix(-20, I.x, I.hk), hy = mix(14, I.y, I.hk); limb(X, -12, 6, hx, hy, COAT_D[lvl]); dot(X, hx, hy, 4, '#f6c79a'); }
+  if (I?.fx) gestureFx(X, I.fx);
   X.restore();
 }
 // Hände und Ball liegen über Bart und Alphorn. Beim Kneten kreisen beide Hände um den Ball
-function handsAndBall(X, D, gx, gy, dig, lvl, [a, b]) {
+function handsAndBall(X, D, gx, gy, dig, lvl, [a, b], toss) {
   const w = Math.sin(D.q * 60) * D.knead, r = (6.4 + dig.lvl * 0.9) * (lvl === 8 ? 1.4 : 1) * D.ball;
   const bx = gx + D.knead * -1, by = gy - r * 0.8 * (1 - D.knead) - (D.ball ? 2 : 0);
   if (D.ball) {
-    X.save(); X.translate(bx, by); X.rotate(w * 0.8); X.scale(1 + w * 0.16, 1 - w * 0.16);
+    X.save(); X.translate(bx, by - toss); X.rotate(w * 0.8 + toss * 0.12); X.scale(1 + w * 0.16, 1 - w * 0.16);
     dot(X, 0, 0, r, a, 2.2); X.fillStyle = b; circ(X, -r * 0.3, -r * 0.3, r * 0.34); X.restore();
   }
   const o = w * 0.9, hr = (r + 3) * D.knead;
@@ -358,11 +390,11 @@ export function velo(X, x, y, s, t, th, moving) {
 }
 
 // Zeichnet jeden Helfer nach Schlüssel. p: Zustand (lvl, throwT, sleep, uses, off)
-export function helper(X, k, x, y, s, t = 0, p = {}, ammo) {
+export function helper(X, k, x, y, s, t = 0, p = {}, ammo, pose = null) {
   const th = p.throwT > 0;
   const dig = p.load > 0 && !(p.throwT > 0.2) ? { q: 1 - span(p.cd, 0, p.load), lvl: p.lvl || 0, ammo } : null; // throwT über 0.2: bläst gerade ins Alphorn
-  if (k === 'zwerg') zwerg(X, x, y, s, LOOK[p.variant] ?? (p.lvl || 0), th, dig);
-  else if (LOOK[k]) zwerg(X, x, y, s, LOOK[k], th, dig);
+  if (k === 'zwerg') zwerg(X, x, y, s, LOOK[p.variant] ?? (p.lvl || 0), th, dig, pose);
+  else if (LOOK[k]) zwerg(X, x, y, s, LOOK[k], th, dig, pose);
   else if (k === 'nessel') nessel(X, x, y, s, p.lvl || 0, p.variant);
   else if (k === 'igel' || k === 'dornigel') igel(X, x, y, s, p.sleep > 0, k === 'dornigel');
   else if (k === 'bier') bier(X, x, y, s, p.uses ?? 3);

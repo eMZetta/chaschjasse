@@ -1,12 +1,12 @@
 // Service Worker: hält das Spiel offline verfügbar. Bei Änderungen VERSION erhöhen.
-const VERSION = 'schnaegg-v42-79ede9421a';
+const VERSION = 'schnaegg-v43-c7f80f11be';
 const FILES = [
   'web/start.js', 'web/rahmen.css',
   './', 'index.html', 'styles.css', 'fonts/fredoka-latin.woff2', 'fonts/bagel-fat-one-latin.woff2', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png',
   'src/main.js', 'src/engine.js', 'src/render.js', 'src/sprites.js', 'src/config.js', 'src/levels.js',
   'src/meta.js', 'src/garden.js', 'src/audio.js', 'src/tutorial.js', 'src/achievements.js', 'src/daily.js', 'src/almanac.js', 'src/editor.js',
   'src/ui.js', 'src/store.js', 'src/juice.js', 'src/intro.js', 'src/scene.js', 'src/logo.js', 'src/cards.js', 'src/loadout.js', 'src/tasks.js', 'src/music.js',
-  'src/ranks.js', 'src/story.js', 'src/scenes.js', 'src/chatter.js', 'src/voice.js', 'src/uniform.js', 'src/native.js', 'src/report.js', 'src/legal.js', 'src/postcard.js', 'src/review.js',
+  'src/ranks.js', 'src/story.js', 'src/scenes.js', 'src/chatter.js', 'src/idle.js', 'src/voice.js', 'src/uniform.js', 'src/native.js', 'src/report.js', 'src/legal.js', 'src/postcard.js', 'src/review.js',
 ];
 self.addEventListener('install', e => { e.waitUntil(caches.open(VERSION).then(c => c.addAll(FILES))); self.skipWaiting(); });
 self.addEventListener('activate', e => {

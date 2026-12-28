@@ -3,6 +3,7 @@ import { ROWS, COLS, HOUSE, GATE } from './config.js';
 import * as SP from './sprites.js';
 import * as J from './juice.js';
 import * as CH from './chatter.js';
+import { pose } from './idle.js';
 import { ammoType, shines, defOf, shut, linked, comboSpots, FEAST } from './engine.js';
 
 let dark = null; // Offscreen-Canvas für die Nacht
@@ -462,7 +463,7 @@ function plant(X, p, x, y, S, t, ammo) {
   const sc = p.pop > 0 ? 1 + p.pop * 0.8 : 1;
   if (sc !== 1) { X.save(); X.translate(x, y); X.scale(sc, sc); X.translate(-x, -y); }
   if (p.boost > 0) { X.globalAlpha = Math.min(0.5, p.boost); X.fillStyle = '#ffe27a'; SP.circ(X, x, y, S * (0.4 + 0.04 * Math.sin(t * 12))); X.globalAlpha = 1; }
-  SP.helper(X, p.type, x, y, S, t, p, ammo);
+  SP.helper(X, p.type, x, y, S, t, p, ammo, pose(p));
   if (p.fed > 0) { const k = (t * 0.8 + x * 0.01) % 1; X.globalAlpha = 1 - k; X.strokeStyle = SP.INK; X.lineWidth = S * 0.11; X.lineCap = 'round'; const a = x + S * 0.3, b = y - S * (0.2 + k * 0.25), q = S * 0.07; for (const [c, w] of [[SP.INK, 0.11], ['#8fe35a', 0.05]]) { X.strokeStyle = c; X.lineWidth = S * w; X.beginPath(); X.moveTo(a - q, b); X.lineTo(a + q, b); X.moveTo(a, b - q); X.lineTo(a, b + q); X.stroke(); } X.globalAlpha = 1; }
   if (p.frost > 0) SP.frost(X, x, y, S, p.frost);
   if (sc !== 1) X.restore();

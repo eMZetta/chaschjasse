@@ -7,6 +7,7 @@ import * as E from './engine.js';
 import { draw } from './render.js';
 import * as J from './juice.js';
 import * as CH from './chatter.js';
+import * as IDLE from './idle.js';
 import { createStore } from './store.js';
 import * as INTRO from './intro.js';
 import { icon, snail, circ, helper } from './sprites.js';
@@ -407,7 +408,7 @@ function start() {
   short = false;
   R.step(`Start ${roundName()}, Helfer ${plants.join('/')}`);
   buildShop(plants); forkWait = 0.5;
-  J.reset(); CH.reset(); CH.resetZwick(); shownDrops = G.drops;
+  J.reset(); CH.reset(); IDLE.reset(); CH.resetZwick(); shownDrops = G.drops;
   ui.running = true; ui.paused = false; show(null);
   A.music(baseSong());
 }
@@ -807,6 +808,7 @@ function loop(t) {
   if (J.knocks()) A.play(['clonk']);
   for (const k of G.fx) if (['place', 'shift', 'lost', 'march', 'wave', 'alarm'].includes(k)) chat({ k });
   if (ui.running && !ui.paused && !covered && !ui.tut) { const z = CH.zwickUpdate(G, dt); if (z) A.babble(z.side, z.text, { radio: true, max: 16 }); else speak(CH.update(G, dt)); }
+  if (ui.running && !ui.paused && !covered) IDLE.update(G, dt, ui.calm);
   showZwick();
   if (G.fx.length) { A.play(G.fx); G.fx.length = 0; }
   for (let c = 0; c < COLS; c++) if (!ui.drag || !E.linked(G, c).includes(ui.drag.col)) G.anim[c] += (0 - G.anim[c]) * Math.min(1, dt * 14);
@@ -832,4 +834,4 @@ if ('serviceWorker' in navigator && !window.Capacitor && location.protocol === '
 }
 
 // Für automatische Tests
-window.__game = { get G() { return G; }, E, start, intro, brief, introEvent, finale, ui, V, LEVELS };
+window.__game = { get G() { return G; }, E, IDLE, start, intro, brief, introEvent, finale, ui, V, LEVELS };
