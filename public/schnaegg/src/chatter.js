@@ -66,9 +66,9 @@ export function update(G, dt) {
 // Nullpunkt ist wie in render.js die linke obere Ecke des Spielfelds
 export function draw(X, V, G, calm) {
   const p = cur && where(G, cur); if (!p) return;
-  const { S, W, OX } = V, size = Math.max(13, S * 0.23), pop = calm ? 1 : Math.min(1, cur.t / 0.12), out = Math.min(1, (LIFE - cur.t) / 0.2);
+  const { S, SX, W, OX } = V, size = Math.max(13, S * 0.23), pop = calm ? 1 : Math.min(1, cur.t / 0.12), out = Math.min(1, (LIFE - cur.t) / 0.2);
   X.save(); X.font = Math.round(size) + 'px "Bagel Fat One",Fredoka,sans-serif'; X.textAlign = 'center'; X.textBaseline = 'middle';
-  const w = X.measureText(cur.text).width + size * 1.3, h = size * 1.75, x = (p.x + HOUSE) * S, below = p.y < 1; // oberste Reihe: Blase nach unten, sonst läge sie unter den Anzeigen
+  const w = X.measureText(cur.text).width + size * 1.3, h = size * 1.75, x = (p.x + HOUSE) * SX, below = p.y < 1; // oberste Reihe: Blase nach unten, sonst läge sie unter den Anzeigen
   const y = p.y * S + (p.c >= 0 ? G.anim[p.c] : 0) + (below ? S * 0.62 + h / 2 : -S * 0.66 - h / 2);
   const bx = Math.max(w / 2 - OX + 8, Math.min(W - OX - w / 2 - 8, x)), d = below ? -1 : 1, ty = y + d * h / 2, tx = Math.max(bx - w / 2 + size, Math.min(bx + w / 2 - size, x));
   X.translate(tx, ty); X.scale(pop, pop); X.translate(-tx, -ty); X.globalAlpha = Math.max(0, out);

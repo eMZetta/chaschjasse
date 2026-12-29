@@ -44,7 +44,7 @@ for (const el of document.querySelectorAll('[data-ico]')) el.insertAdjacentHTML(
 $('zwickArt').innerHTML = ZWICK() + ownIds(GENERAL, 'funk-');
 INTRO.prepare();
 const cv = $('cv'), ctx = cv.getContext('2d'), wrap = $('wrap');
-const V = { S: 60, W: 0, H: 0, OX: 0, OY: 0, DPR: 1 }; // W/H: ganzer Bildschirm, OX/OY: Ecke des Spielfelds
+const V = { S: 60, SX: 60, W: 0, H: 0, OX: 0, OY: 0, DPR: 1 }; // S/SX: Höhe und Breite eines Felds, W/H: ganzer Bildschirm, OX/OY: Ecke des Spielfelds
 const ALL = ['zwerg', 'nessel', 'igel', 'salz', 'bier', 'amsel'];
 
 // Kommt der gesicherte Stand erst verspätet zurück, wird neu geladen, aber nicht mitten in einer Runde
@@ -83,40 +83,32 @@ ui.calm = calmMq.matches; calmMq.addEventListener?.('change', () => { ui.calm = 
 
 const mainEl = document.querySelector('main'), headEl = document.querySelector('header');
 let shopKeys = [];
-const GAP = 6, EDGE = 0.45; // Abstand der Karten in px; Gebüsch rechts, mindestens so viele Felder breit
+const GAP = 6, EDGE = 0.45, WIDE = 2; // Abstand der Karten in px; Gebüsch rechts, mindestens so viele Felder breit; Felder höchstens so viel breiter als hoch
 function resize() {
-  // Der Canvas füllt den ganzen Bildschirm. Die Helferkarten liegen darauf: links auf der Terrasse
-  // oder oben in der Hecke, je nachdem, wo das Spielfeld grösser wird.
+  // Der Canvas füllt den ganzen Bildschirm. Die Helferkarten liegen oben in der Hecke, das Spielfeld nimmt die ganze Breite ein.
+  // Auf niedrigen Bildschirmen (Handy quer) sind die Felder dafür breiter als hoch und die Karten flach.
   const W = mainEl.clientWidth, H = mainEl.clientHeight; if (!W || !H) return;
   const cs = getComputedStyle(mainEl); // Innenabstand = sichere Ränder (Notch, Home-Balken)
   const sl = parseFloat(cs.paddingLeft), sr = parseFloat(cs.paddingRight), sb = parseFloat(cs.paddingBottom);
   const n = Math.max(1, shopKeys.length), y0 = headEl.offsetTop + headEl.offsetHeight + 4, bot = Math.max(6, sb * 0.7);
-  const across = COLS + HOUSE + EDGE;
 
-  // Variante links: eine Spalte, bei wenig Höhe zwei
-  const avail = H - y0 - bot, cols = (avail + GAP) / n - GAP >= 60 ? 1 : 2, rows = Math.ceil(n / cols);
-  const ih = Math.min(104, (avail + GAP) / rows - GAP), iw = Math.max(54, Math.min(92, ih * 0.95));
-  const left = sl + 8 + cols * (iw + GAP) + 2;
-  const sSide = Math.min((W - left) / across, avail / ROWS);
-  // Variante oben: eine Reihe
-  const max = W >= 1000 && H >= 700 ? 108 : 88, tw = Math.min(max, (W - sl - sr - 16 + GAP) / n - GAP), th = Math.min(max, Math.max(62, tw));
-  const sTop = Math.min((W - sl) / across, (avail - th - GAP) / ROWS);
-
-  const side = sSide >= sTop;
-  V.S = Math.max(20, side ? sSide : sTop); V.W = W; V.H = H;
-  const x0 = side ? left : sl, top = side ? y0 : y0 + th + GAP;
-  V.OX = Math.round(x0 + Math.max(0, W - x0 - across * V.S) * (side ? 0.35 : 0.5));
+  const room = (W - sl - sr - 16 + GAP) / n - GAP, flat = H < 560 && room >= 68;
+  const max = flat ? 128 : W >= 1000 && H >= 700 ? 108 : 88, cw = Math.min(max, room), ch = flat ? 46 : H < 560 ? 54 : Math.min(max, Math.max(62, cw));
+  const top = y0 + ch + GAP;
+  const wide = Math.min((W - sl) / (COLS + HOUSE + EDGE), (W - sl - sr) / (COLS + HOUSE)); // die letzte Spalte bleibt neben der Notch
+  V.S = Math.max(20, Math.min(wide, (H - bot - top) / ROWS)); V.SX = Math.max(V.S, Math.min(wide, V.S * WIDE)); V.W = W; V.H = H;
+  V.OX = Math.round(sl + Math.max(0, W - sl - (COLS + HOUSE + EDGE) * V.SX) * 0.5);
   V.OY = Math.round(top + Math.max(0, H - bot - top - ROWS * V.S) * 0.5);
   V.DPR = Math.min(2, window.devicePixelRatio || 1);
   cv.width = Math.round(W * V.DPR); cv.height = Math.round(H * V.DPR);
 
-  const shop = $('shop').style, cw = side ? iw : tw, ch = side ? ih : th;
-  shop.gridTemplateColumns = `repeat(${side ? cols : n},${cw}px)`; shop.gridAutoRows = ch + 'px';
+  const shop = $('shop').style;
+  shop.gridTemplateColumns = `repeat(${n},${cw}px)`; shop.gridAutoRows = ch + 'px';
   shop.top = y0 + 'px';
-  shop.left = (side ? sl + 8 + Math.max(0, V.OX - left) / 2 : (W + sl - sr - n * (cw + GAP) + GAP) / 2) + 'px';
+  shop.left = (W + sl - sr - n * (cw + GAP) + GAP) / 2 + 'px';
   const dr = $('dr').parentElement.getBoundingClientRect(); ui.hudDrop = { x: dr.left + 18, y: dr.top + dr.height / 2 };
-  shop.setProperty('--ic', Math.round(Math.min(cw - 8, ch - (ch < 60 ? 24 : 40))) + 'px');
-  $('shop').classList.toggle('tight', ch < 60);
+  shop.setProperty('--ic', Math.round(flat ? 38 : Math.min(cw - 8, ch - (ch < 60 ? 24 : max > 88 ? 49 : 40))) + 'px');
+  $('shop').classList.toggle('flat', flat); $('shop').classList.toggle('tight', flat ? cw < 116 : ch < 60);
 }
 const ro = new ResizeObserver(resize); ro.observe(mainEl); ro.observe(headEl); resize();
 window.addEventListener('resize', resize);
@@ -127,14 +119,14 @@ function hint(m) { $('hint').textContent = m; $('hint').hidden = false; hintT = 
 
 /* ---------- Eingabe ---------- */
 function pos(e) { const b = cv.getBoundingClientRect(); return { x: e.clientX - b.left - V.OX, y: e.clientY - b.top - V.OY }; }
-const cellAt = p => ({ c: Math.floor(p.x / V.S - HOUSE), r: Math.floor(p.y / V.S) });
+const cellAt = p => ({ c: Math.floor(p.x / V.SX - HOUSE), r: Math.floor(p.y / V.S) });
 cv.addEventListener('pointerleave', () => { if (!ui.drag) ui.hover = null; });
 cv.addEventListener('pointerdown', e => {
   if (!ui.running || G.over || ui.paused) return;
   const p = pos(e);
-  if (E.collect(G, p.x / V.S - HOUSE, p.y / V.S)) return; // Tropfen hat Vorrang
+  if (E.collect(G, p.x / V.SX - HOUSE, p.y / V.S)) return; // Tropfen hat Vorrang
   cv.setPointerCapture(e.pointerId); ui.hover = cellAt(p);
-  ui.drag = { x0: p.x, y0: p.y, col: Math.floor(p.x / V.S - HOUSE), mode: null, dy: 0, preview: null };
+  ui.drag = { x0: p.x, y0: p.y, col: Math.floor(p.x / V.SX - HOUSE), mode: null, dy: 0, preview: null };
 });
 cv.addEventListener('pointermove', e => {
   const d = ui.drag;
@@ -164,7 +156,7 @@ cv.addEventListener('pointerup', e => {
 cv.addEventListener('pointercancel', () => { ui.drag = null; });
 
 function tap(x, y) {
-  const c = Math.floor(x / V.S - HOUSE), r = Math.floor(y / V.S);
+  const c = Math.floor(x / V.SX - HOUSE), r = Math.floor(y / V.S);
   if (c < 0 || c >= COLS || r < 0 || r >= ROWS) return;
   if (!G.sel) {
     const p = G.grid[r][c];

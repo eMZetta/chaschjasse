@@ -8,7 +8,7 @@ import { ammoType, shines, defOf, shut, linked, comboSpots, FEAST } from './engi
 
 let dark = null; // Offscreen-Canvas für die Nacht
 function nightLayer(X, G, V) {
-  const { S, W, H, OX, OY, DPR } = V;
+  const { S, SX, W, H, OX, OY, DPR } = V;
   if (!dark) dark = document.createElement('canvas');
   const w = Math.round(W * DPR), h = Math.round(H * DPR);
   if (dark.width !== w || dark.height !== h) { dark.width = w; dark.height = h; }
@@ -17,10 +17,11 @@ function nightLayer(X, G, V) {
   D.globalCompositeOperation = 'source-over'; D.clearRect(-OX, -OY, W, H);
   D.fillStyle = 'rgba(10,16,48,.74)'; D.fillRect(-OX, -OY, W, H);
   D.globalCompositeOperation = 'destination-out';
-  const hole = (x, y, r) => { const g = D.createRadialGradient(x, y, r * 0.2, x, y, r); g.addColorStop(0, 'rgba(0,0,0,1)'); g.addColorStop(1, 'rgba(0,0,0,0)'); D.fillStyle = g; D.fillRect(x - r, y - r, r * 2, r * 2); };
+  // Bei breiten Feldern wird das Licht oval, damit es genau die beleuchteten Felder zeigt
+  const hole = (x, y, r) => { const g = D.createRadialGradient(0, 0, r * 0.2, 0, 0, r); g.addColorStop(0, 'rgba(0,0,0,1)'); g.addColorStop(1, 'rgba(0,0,0,0)'); D.save(); D.translate(x, y); D.scale(SX / S, 1); D.fillStyle = g; D.fillRect(-r, -r, r * 2, r * 2); D.restore(); };
   for (let r = 0; r < ROWS; r++) {
-    hole(HOUSE * S * 0.6, (r + 0.5) * S, S * 1.9);
-    for (let c = 0; c < COLS; c++) if (shines(G.grid[r][c])) hole((c + HOUSE + 0.5) * S, (r + 0.5) * S, S * (G.M.lightR + 0.25) * (G.omen && G.grid[r][c].type === 'laterne' ? 0.75 + 0.25 * Math.sin(G.t * 26 + c) : 1));
+    hole(HOUSE * SX * 0.6, (r + 0.5) * S, S * 1.9);
+    for (let c = 0; c < COLS; c++) if (shines(G.grid[r][c])) hole((c + HOUSE + 0.5) * SX, (r + 0.5) * S, S * (G.M.lightR + 0.25) * (G.omen && G.grid[r][c].type === 'laterne' ? 0.75 + 0.25 * Math.sin(G.t * 26 + c) : 1));
   }
   X.save(); X.setTransform(DPR, 0, 0, DPR, 0, 0); X.drawImage(dark, 0, 0, W, H); X.restore();
 }
@@ -28,7 +29,7 @@ function nightLayer(X, G, V) {
 // Feste Ebenen (Kulisse hinten, Gebüsch rechts vorne) werden nur bei neuer Grösse oder Welt gezeichnet.
 const layers = {};
 function layer(X, name, V, alp, paint, extra = '') {
-  const { S, W, H, OX, OY, DPR } = V, key = [S, W, H, OX, OY, DPR, alp, extra].join();
+  const { S, SX, W, H, OX, OY, DPR } = V, key = [S, SX, W, H, OX, OY, DPR, alp, extra].join();
   const L = layers[name] ||= { cv: document.createElement('canvas'), key: '' };
   if (L.key !== key) {
     L.key = key; L.cv.width = Math.round(W * DPR); L.cv.height = Math.round(H * DPR);
@@ -73,27 +74,27 @@ function soil(X, x, y, S, n) {
 
 // Réduit: Bunkerhalle im Fels mit Betonboden
 function hall(X, V, eaten) {
-  const { S, W, H, OX, OY } = V, BH = ROWS * S, R = W - OX, B = H - OY;
+  const { S, SX, W, H, OX, OY } = V, BH = ROWS * S, R = W - OX, B = H - OY;
   X.fillStyle = '#59605a'; X.fillRect(-OX, -OY, W, H);
   // Felsdecke mit Leitungen und Lampen
   for (let i = 0; i < W / S * 3; i++) { const x = -OX + i * S * 0.36, y = -S * 0.25 - rnd(i) * OY * 0.9, q = S * (0.2 + rnd(i + 30) * 0.22); X.fillStyle = ['#4b524d', '#666d67', '#545b56'][i % 3]; X.beginPath(); X.moveTo(x - q, y + q * 0.6); X.lineTo(x - q * 0.5, y - q * 0.7); X.lineTo(x + q * 0.7, y - q * 0.5); X.lineTo(x + q, y + q * 0.5); X.fill(); }
   X.fillStyle = '#8b918b'; X.fillRect(-OX, -S * 0.36, W, S * 0.36); X.fillStyle = '#a4aaa3'; X.fillRect(-OX, -S * 0.36, W, S * 0.07);
   for (const [y, c, h] of [[-0.62, '#7a4a3a', 0.09], [-0.5, '#5d6b3a', 0.06]]) { X.fillStyle = 'rgba(0,0,0,.3)'; X.fillRect(-OX, (y + 0.05) * S, W, h * S); X.fillStyle = c; X.fillRect(-OX, y * S, W, h * S); }
-  for (let x = HOUSE * S + S, i = 0; x < R; x += S * 2, i++) { X.fillStyle = 'rgba(255,240,180,.16)'; X.beginPath(); X.moveTo(x - S * 0.2, -S * 0.2); X.lineTo(x + S * 0.2, -S * 0.2); X.lineTo(x + S * 0.95, S * 1.5); X.lineTo(x - S * 0.95, S * 1.5); X.fill(); X.fillStyle = '#2f352f'; SP.rr(X, x - S * 0.22, -S * 0.31, S * 0.44, S * 0.13, S * 0.04); X.fillStyle = '#fff3b8'; SP.rr(X, x - S * 0.17, -S * 0.2, S * 0.34, S * 0.07, S * 0.03); }
+  for (let x = HOUSE * SX + S, i = 0; x < R; x += S * 2, i++) { X.fillStyle = 'rgba(255,240,180,.16)'; X.beginPath(); X.moveTo(x - S * 0.2, -S * 0.2); X.lineTo(x + S * 0.2, -S * 0.2); X.lineTo(x + S * 0.95, S * 1.5); X.lineTo(x - S * 0.95, S * 1.5); X.fill(); X.fillStyle = '#2f352f'; SP.rr(X, x - S * 0.22, -S * 0.31, S * 0.44, S * 0.13, S * 0.04); X.fillStyle = '#fff3b8'; SP.rr(X, x - S * 0.17, -S * 0.2, S * 0.34, S * 0.07, S * 0.03); }
   // Betonplatten
-  for (let r = 0; r < ROWS; r++) for (let c = 0; (c + HOUSE) * S < R; c++) {
-    const x = (c + HOUSE) * S, y = r * S, n = r * 31 + c * 7; X.fillStyle = (r + c) % 2 ? '#a2a697' : '#adb1a1'; X.fillRect(x, y, S + 1, S + 1);
-    X.fillStyle = 'rgba(60,64,52,.22)'; X.fillRect(x, y, S, 1.5); X.fillRect(x, y, 1.5, S);
+  for (let r = 0; r < ROWS; r++) for (let c = 0; (c + HOUSE) * SX < R; c++) {
+    const x = (c + HOUSE) * SX, y = r * S, n = r * 31 + c * 7; X.fillStyle = (r + c) % 2 ? '#a2a697' : '#adb1a1'; X.fillRect(x, y, SX + 1, S + 1);
+    X.fillStyle = 'rgba(60,64,52,.22)'; X.fillRect(x, y, SX, 1.5); X.fillRect(x, y, 1.5, S);
     if (rnd(n) > 0.62) { X.strokeStyle = 'rgba(60,64,52,.35)'; X.lineWidth = 1.4; X.beginPath(); X.moveTo(x + S * 0.1, y + S * rnd(n + 1) * 0.3); X.lineTo(x + S * 0.25, y + S * 0.22); X.lineTo(x + S * 0.36, y + S * 0.16); X.stroke(); }
-    if (c < COLS) soil(X, x, y, S, n);
+    if (c < COLS) soil(X, x + (SX - S) / 2, y, S, n);
   }
-  X.fillStyle = '#6d7366'; X.fillRect(-OX, BH, W, Math.max(0, B - BH)); X.fillStyle = 'rgba(0,0,0,.2)'; X.fillRect(-OX, BH, W, S * 0.06); X.fillStyle = 'rgba(0,0,0,.2)'; X.fillRect(HOUSE * S, 0, R, S * 0.09);
+  X.fillStyle = '#6d7366'; X.fillRect(-OX, BH, W, Math.max(0, B - BH)); X.fillStyle = 'rgba(0,0,0,.2)'; X.fillRect(-OX, BH, W, S * 0.06); X.fillStyle = 'rgba(0,0,0,.2)'; X.fillRect(HOUSE * SX, 0, R, S * 0.09);
   yard(X, V, eaten);
 }
 // eaten: Reihen, deren Kohlkopf gefressen ist, zum Beispiel '02'
 function scenery(X, V, theme, eaten) {
   if (theme === 'bunker') { hall(X, V, eaten); return; }
-  const { S, W, H, OX, OY } = V, alp = theme === 'alp';
+  const { S, SX, W, H, OX, OY } = V, alp = theme === 'alp';
   const BH = ROWS * S, R = W - OX, B = H - OY;
   X.fillStyle = alp ? '#86c652' : '#79b847'; X.fillRect(-OX, -OY, W, H);
   if (alp) { X.save(); X.translate(-OX, 0); SP.mountains(X, W, OY, S); X.restore(); }
@@ -103,21 +104,21 @@ function scenery(X, V, theme, eaten) {
   }
   // Rasen im Schachbrett, läuft rechts bis unter das Gebüsch
   const g = alp ? ['#86c652', '#92d05f'] : ['#79b847', '#86c452'], gd = alp ? '#6fb043' : '#65a53a';
-  for (let r = 0; r < ROWS; r++) for (let c = 0; (c + HOUSE) * S < R; c++) {
-    const x = (c + HOUSE) * S, y = r * S, n = r * 31 + c * 7;
-    X.fillStyle = g[(r + c) % 2]; X.fillRect(x, y, S + 1, S + 1);
-    tuft(X, x + S * (0.12 + rnd(n) * 0.2), y + S * (0.3 + rnd(n + 1) * 0.1), S * 0.11, gd);
-    tuft(X, x + S * (0.62 + rnd(n + 2) * 0.25), y + S * (0.2 + rnd(n + 3) * 0.12), S * 0.08, gd);
-    if (rnd(n + 4) > (alp ? 0.45 : 0.72)) flower(X, x + S * (0.82 + rnd(n + 5) * 0.1), y + S * 0.42, S * 0.028, rnd(n + 6) > 0.5 ? '#fff' : alp ? '#8fa8ff' : '#ffd0e0');
-    if (c < COLS) soil(X, x, y, S, n);
+  for (let r = 0; r < ROWS; r++) for (let c = 0; (c + HOUSE) * SX < R; c++) {
+    const x = (c + HOUSE) * SX, y = r * S, n = r * 31 + c * 7;
+    X.fillStyle = g[(r + c) % 2]; X.fillRect(x, y, SX + 1, S + 1);
+    tuft(X, x + SX * (0.12 + rnd(n) * 0.2), y + S * (0.3 + rnd(n + 1) * 0.1), S * 0.11, gd);
+    tuft(X, x + SX * (0.62 + rnd(n + 2) * 0.25), y + S * (0.2 + rnd(n + 3) * 0.12), S * 0.08, gd);
+    if (rnd(n + 4) > (alp ? 0.45 : 0.72)) flower(X, x + SX * (0.82 + rnd(n + 5) * 0.1), y + S * 0.42, S * 0.028, rnd(n + 6) > 0.5 ? '#fff' : alp ? '#8fa8ff' : '#ffd0e0');
+    if (c < COLS) soil(X, x + (SX - S) / 2, y, S, n);
   }
   // Wiesenrand unten
   const edge = alp ? '#5f9f38' : '#4c9838';
   X.fillStyle = edge; X.fillRect(-OX, BH, W, Math.max(0, B - BH));
-  for (let x = HOUSE * S, i = 0; x < R; x += S * 0.3, i++) tuft(X, x, BH + S * 0.03, S * (0.13 + rnd(i) * 0.08), edge);
+  for (let x = HOUSE * SX, i = 0; x < R; x += S * 0.3, i++) tuft(X, x, BH + S * 0.03, S * (0.13 + rnd(i) * 0.08), edge);
   // Zaun hinter der ersten Reihe
   const fh = S * 0.34, fw = S * 0.13;
-  X.fillStyle = 'rgba(30,50,15,.2)'; X.fillRect(HOUSE * S, 0, R, S * 0.07);
+  X.fillStyle = 'rgba(30,50,15,.2)'; X.fillRect(HOUSE * SX, 0, R, S * 0.07);
   X.fillStyle = alp ? '#8a5a35' : '#cfb88f'; X.fillRect(-OX, -fh * 0.74, W, fh * 0.15); X.fillRect(-OX, -fh * 0.3, W, fh * 0.15);
   for (let x = -OX; x < R; x += alp ? S * 0.9 : fw * 1.5) {
     X.fillStyle = alp ? '#a7713f' : '#f3e6cb'; X.beginPath(); X.moveTo(x, S * 0.02); X.lineTo(x, -fh * 0.82); X.lineTo(x + fw / 2, -fh); X.lineTo(x + fw, -fh * 0.82); X.lineTo(x + fw, S * 0.02); X.fill();
@@ -126,7 +127,7 @@ function scenery(X, V, theme, eaten) {
   yard(X, V, eaten);
 }
 // Terrasse links, darauf liegt die Auswahl der Helfer, daneben das Hochbeet
-function yard(X, { S, W, H, OX, OY }, eaten = '') {
+function yard(X, { S, SX, H, OX, OY }, eaten = '') {
   const B = H - OY;
   const ph = S * 0.62, pw = S * 1.1;
   X.fillStyle = '#8d8672'; X.fillRect(-OX, 0, OX, B);
@@ -139,7 +140,7 @@ function yard(X, { S, W, H, OX, OY }, eaten = '') {
   }
   X.fillStyle = 'rgba(40,30,10,.18)'; X.fillRect(-OX, 0, OX, S * 0.07);
   // Hochbeet mit dem Gemüse, das es zu verteidigen gilt
-  const bw = HOUSE * S, e = S * 0.1;
+  const bw = HOUSE * SX, e = S * 0.1;
   X.fillStyle = '#5a341b'; X.fillRect(0, 0, bw, B);
   for (let i = 0; i < ROWS * 9; i++) { X.fillStyle = i % 2 ? '#75492a' : '#4a2a15'; SP.ell(X, e + rnd(i) * (bw - 2 * e), rnd(i + 70) * B, S * 0.035, S * 0.022); }
   for (const x of [0, bw - e]) {
@@ -168,16 +169,16 @@ function camouflage(X, x0, x1, B, S) {
 }
 
 // Gebüsch rechts: Die Schnecken kriechen darunter hervor.
-function bushes(X, { S, W, H, OX, OY }, theme) {
+function bushes(X, { S, SX, W, H, OX, OY }, theme) {
   const alp = theme === 'alp';
   if (theme === 'bunker') { // Felswand mit einem Stollen pro Reihe
-    const x = (COLS + HOUSE + 0.62) * S, R = Math.max(W - OX, x + S), B = H - OY;
+    const x = (COLS + HOUSE + 0.62) * SX, R = Math.max(W - OX, x + S), B = H - OY;
     X.fillStyle = 'rgba(0,0,0,.28)'; X.fillRect(x - S * 0.1, 0, S * 0.12, B); X.fillStyle = '#565d57'; X.fillRect(x, -OY, R - x, H);
     for (let i = 0; i < 46; i++) { const px = x + S * 0.1 + rnd(i) * (R - x), py = -OY + rnd(i + 60) * H, q = S * (0.14 + rnd(i + 90) * 0.2); X.fillStyle = ['#4a514b', '#636a64', '#6f766f'][i % 3]; X.beginPath(); X.moveTo(px - q, py + q * 0.5); X.lineTo(px - q * 0.4, py - q * 0.6); X.lineTo(px + q * 0.8, py - q * 0.4); X.lineTo(px + q, py + q * 0.6); X.fill(); }
     for (let r = 0; r < ROWS; r++) { const y = r * S; X.fillStyle = '#8b918b'; SP.rr(X, x - S * 0.06, y + S * 0.06, S * 0.62, S * 0.88, S * 0.16); X.fillStyle = '#1d221e'; SP.rr(X, x - S * 0.12, y + S * 0.16, S * 0.56, S * 0.72, S * 0.12); }
     return;
   }
-  const x0 = (COLS + HOUSE + 0.7) * S, R = W - OX, B = H - OY, top = alp ? S * 0.1 : -OY, y0 = Math.max(0, top);
+  const x0 = (COLS + HOUSE + 0.7) * SX, R = W - OX, B = H - OY, top = alp ? S * 0.1 : -OY, y0 = Math.max(0, top);
   X.fillStyle = 'rgba(25,45,15,.25)'; for (let y = top; y < B + S * 0.3; y += S * 0.28) SP.circ(X, x0 - S * 0.1, y + S * 0.06, S * 0.26);
   foliage(X, x0, top, Math.max(R, x0 + S * 0.3), B + S * 0.3, S, alp ? ['#1f5743', '#2f7459', '#58a37c'] : ['#1f5430', '#2f7038', '#58a046'], 77);
   for (let i = 0; i < 7; i++) flower(X, x0 + S * 0.1 + rnd(i + 200) * Math.max(0, R - x0 - S * 0.2), y0 + (i + rnd(i + 220)) * (B - y0) / 7, S * 0.05, i % 2 ? '#fff' : '#ff9fc0');
@@ -185,23 +186,23 @@ function bushes(X, { S, W, H, OX, OY }, theme) {
 
 // Kompost im Anflug: Zielkreuze, die sich zusammenziehen, und am Schluss die Ballen in der Luft
 const FLY = 0.9;
-function lobbed(X, G, S) {
+function lobbed(X, G, S, SX) {
   for (const a of G.lobs) for (const r of a.rows) {
-    const x = (a.c + HOUSE + 0.5) * S, y = (r + 0.55) * S, k = a.t / a.of, q = S * (0.34 + 0.3 * k), turn = G.t * 1.5;
+    const x = (a.c + HOUSE + 0.5) * SX, y = (r + 0.55) * S, k = a.t / a.of, q = S * (0.34 + 0.3 * k), turn = G.t * 1.5;
     X.fillStyle = `rgba(232,64,42,${0.22 + 0.14 * Math.sin(G.t * (10 + (1 - k) * 16))})`; SP.circ(X, x, y, q);
     for (const [w, col] of [[0.13, SP.INK], [0.065, '#ff6a4a']]) {
       X.strokeStyle = col; X.lineWidth = S * w; X.lineCap = 'round'; X.beginPath(); X.arc(x, y, q, 0, Math.PI * 2); X.stroke();
       for (let i = 0; i < 4; i++) { const b = turn + i * Math.PI / 2; X.beginPath(); X.moveTo(x + Math.cos(b) * q * 0.72, y + Math.sin(b) * q * 0.72); X.lineTo(x + Math.cos(b) * q * 1.22, y + Math.sin(b) * q * 1.22); X.stroke(); }
     }
     if (a.t > FLY) continue;
-    const f = 1 - a.t / FLY, fx = (a.by.x + HOUSE + 0.4) * S, fy = (a.by.ry + 0.1) * S, px = fx + (x - fx) * f, py = fy + (y - fy) * f - Math.sin(f * Math.PI) * S * 1.7;
+    const f = 1 - a.t / FLY, fx = (a.by.x + HOUSE + 0.4) * SX, fy = (a.by.ry + 0.1) * S, px = fx + (x - fx) * f, py = fy + (y - fy) * f - Math.sin(f * Math.PI) * S * 1.7;
     X.fillStyle = 'rgba(30,20,10,.25)'; SP.ell(X, fx + (x - fx) * f, fy + (y + S * 0.2 - fy) * f, S * 0.2, S * 0.07);
     X.save(); X.translate(px, py); X.rotate(G.t * 9); X.fillStyle = SP.INK; SP.circ(X, 0, 0, S * 0.25); X.fillStyle = '#7a5230'; SP.circ(X, 0, 0, S * 0.195);
     X.fillStyle = '#7fb04a'; SP.ell(X, -S * 0.07, -S * 0.06, S * 0.09, S * 0.045); X.fillStyle = '#ffc233'; SP.ell(X, S * 0.07, S * 0.06, S * 0.07, S * 0.035); X.restore();
   }
 }
 export function draw(X, G, V, ui) {
-  const { S, W, OX, OY, DPR } = V;
+  const { S, SX, W, OX, OY, DPR } = V;
   const H = ROWS * S, L = -OX, T = -OY; // Spielfeldhöhe; linke obere Bildschirmecke, vom Spielfeld aus gesehen
   X.setTransform(DPR, 0, 0, DPR, 0, 0); X.clearRect(0, 0, W, V.H);
   X.save(); X.translate(OX, OY);
@@ -211,50 +212,50 @@ export function draw(X, G, V, ui) {
 
   // Gleise: Spalten, die gemeinsam fahren, sind unten verbunden
   if (!G.together) for (const L of G.rails) {
-    const a = (L[0] + HOUSE) * S, b = (L[L.length - 1] + HOUSE + 1) * S;
+    const a = (L[0] + HOUSE) * SX, b = (L[L.length - 1] + HOUSE + 1) * SX;
     X.fillStyle = 'rgba(255,194,51,.16)'; X.fillRect(a, 0, b - a, H);
-    for (const c of L) for (const f of [0.1, 0.9]) { const x = (c + HOUSE + f) * S; X.fillStyle = 'rgba(40,36,30,.5)'; X.fillRect(x - S * 0.045, 0, S * 0.09, H); X.fillStyle = '#cfd6da'; X.fillRect(x - S * 0.022, 0, S * 0.03, H); }
+    for (const c of L) for (const f of [0.1, 0.9]) { const x = (c + HOUSE + f) * SX; X.fillStyle = 'rgba(40,36,30,.5)'; X.fillRect(x - S * 0.045, 0, S * 0.09, H); X.fillStyle = '#cfd6da'; X.fillRect(x - S * 0.022, 0, S * 0.03, H); }
     X.fillStyle = SP.INK; SP.rr(X, a + S * 0.06, H - S * 0.15, b - a - S * 0.12, S * 0.17, S * 0.06); X.fillStyle = '#ffc233'; SP.rr(X, a + S * 0.09, H - S * 0.12, b - a - S * 0.18, S * 0.11, S * 0.04);
   }
 
   // Spalten, die ein Stein sperrt
   X.fillStyle = 'rgba(40,30,20,.14)';
-  for (let c = 0; c < COLS; c++) if (G.grid.some(row => row[c] && row[c].type === 'stein')) X.fillRect((c + HOUSE) * S, 0, S, H);
+  for (let c = 0; c < COLS; c++) if (G.grid.some(row => row[c] && row[c].type === 'stein')) X.fillRect((c + HOUSE) * SX, 0, SX, H);
 
   // Schleimspuren
   for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
-    const t = G.slime[r][c]; if (t > 0) SP.slime(X, (c + HOUSE + 0.5) * S, (r + 0.5) * S, S, Math.min(1, t / 1.5));
+    const t = G.slime[r][c]; if (t > 0) { X.save(); X.translate((c + HOUSE + 0.5) * SX, (r + 0.5) * S); X.scale(SX / S, 1); SP.slime(X, 0, 0, S, Math.min(1, t / 1.5)); X.restore(); }
   }
 
   // Lawine: Die bedrohte Reihe blinkt weissblau
   for (const a of G.slides) if (a.t > 0) {
-    X.fillStyle = `rgba(150,215,255,${0.28 + 0.2 * Math.sin(G.t * (8 + (a.of - a.t) * 5))})`; X.fillRect(HOUSE * S, a.r * S, COLS * S, S);
+    X.fillStyle = `rgba(150,215,255,${0.28 + 0.2 * Math.sin(G.t * (8 + (a.of - a.t) * 5))})`; X.fillRect(HOUSE * SX, a.r * S, COLS * SX, S);
   }
   // General: Reihe, in die er gleich wechselt, mit Pfeilen nach links
   for (const s of G.snails) if (s.goto) {
-    const y = s.goto.r * S; X.fillStyle = `rgba(232,64,42,${0.2 + 0.1 * Math.sin(G.t * 14)})`; X.fillRect(HOUSE * S, y, COLS * S, S);
+    const y = s.goto.r * S; X.fillStyle = `rgba(232,64,42,${0.2 + 0.1 * Math.sin(G.t * 14)})`; X.fillRect(HOUSE * SX, y, COLS * SX, S);
     X.strokeStyle = '#ffd166'; X.lineWidth = S * 0.08; X.lineCap = X.lineJoin = 'round';
-    for (let c = 0; c < COLS; c++) { const x = (c + HOUSE + 0.5 - ((G.t * 1.3) % 1 - 0.5) * 0.5) * S, q = S * 0.13; X.beginPath(); X.moveTo(x + q, y + S * 0.5 - q); X.lineTo(x, y + S * 0.5); X.lineTo(x + q, y + S * 0.5 + q); X.stroke(); }
+    for (let c = 0; c < COLS; c++) { const x = (c + HOUSE + 0.5 - ((G.t * 1.3) % 1 - 0.5) * 0.5) * SX, q = S * 0.13; X.beginPath(); X.moveTo(x + q, y + S * 0.5 - q); X.lineTo(x, y + S * 0.5); X.lineTo(x + q, y + S * 0.5 + q); X.stroke(); }
   }
   // Wühlschnecke: Spalte, die gleich verrutscht, mit Pfeilen in die Richtung
   for (const s of G.snails) if (s.dug) {
-    const x = (s.dug.c + HOUSE) * S, dir = s.dug.dir; X.fillStyle = `rgba(110,70,35,${0.3 + 0.12 * Math.sin(G.t * 18)})`; X.fillRect(x, 0, S, H);
+    const x = (s.dug.c + HOUSE) * SX, dir = s.dug.dir; X.fillStyle = `rgba(110,70,35,${0.3 + 0.12 * Math.sin(G.t * 18)})`; X.fillRect(x, 0, SX, H);
     X.strokeStyle = '#ffd166'; X.lineWidth = S * 0.07; X.lineCap = X.lineJoin = 'round';
-    for (let r = 0; r < ROWS; r++) { const y = (r + 0.5 + ((G.t * 1.6) % 1 - 0.5) * 0.4 * dir) * S, q = S * 0.13 * dir; for (const px of [x + S * 0.13, x + S * 0.87]) { X.beginPath(); X.moveTo(px - S * 0.08, y - q); X.lineTo(px, y); X.lineTo(px + S * 0.08, y - q); X.stroke(); } }
+    for (let r = 0; r < ROWS; r++) { const y = (r + 0.5 + ((G.t * 1.6) % 1 - 0.5) * 0.4 * dir) * S, q = S * 0.13 * dir; for (const px of [x + SX * 0.13, x + SX * 0.87]) { X.beginPath(); X.moveTo(px - S * 0.08, y - q); X.lineTo(px, y); X.lineTo(px + S * 0.08, y - q); X.stroke(); } }
   }
 
   // Wischen: Spalte hervorheben, Vorschau
   const d = ui.drag;
   if (d && d.mode === 'v' && d.col >= 0 && d.col < COLS) {
     X.fillStyle = d.preview && d.preview.why ? 'rgba(232,67,46,.25)' : 'rgba(255,255,255,.14)';
-    for (const c of linked(G, d.col)) X.fillRect((c + HOUSE) * S, 0, S, H);
+    for (const c of linked(G, d.col)) X.fillRect((c + HOUSE) * SX, 0, SX, H);
   }
   if (G.sel === 'amsel') {
     X.fillStyle = 'rgba(255,255,255,' + (0.08 + 0.05 * Math.sin(G.t * 6)) + ')';
-    for (let r = 0; r < ROWS; r++) X.fillRect(HOUSE * S, r * S + 3, COLS * S, S - 6);
+    for (let r = 0; r < ROWS; r++) X.fillRect(HOUSE * SX, r * S + 3, COLS * SX, S - 6);
   } else if (G.sel && G.sel !== 'salz') {
     X.fillStyle = 'rgba(255,255,255,' + (0.25 + 0.15 * Math.sin(G.t * 6)) + ')';
-    for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) if (!G.grid[r][c]) SP.circ(X, (c + HOUSE + 0.5) * S, (r + 0.5) * S, S * 0.08);
+    for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) if (!G.grid[r][c]) SP.circ(X, (c + HOUSE + 0.5) * SX, (r + 0.5) * S, S * 0.08);
   }
 
   // Pflanzen, pro Spalte mit Versatz beim Wischen
@@ -264,7 +265,7 @@ export function draw(X, G, V, ui) {
     X.save(); X.beginPath(); X.rect(L, Math.abs(off) > 1 ? 0 : T, W, Math.abs(off) > 1 ? H : V.H); X.clip();
     for (let r = 0; r < ROWS; r++) {
       const p = G.grid[r][c]; if (!p) continue;
-      const x = (c + HOUSE + 0.5) * S, y = (r + 0.5) * S + off;
+      const x = (c + HOUSE + 0.5) * SX, y = (r + 0.5) * S + off;
       plant(X, p, x, y, S, G.t, ammo);
       if (off > 1) plant(X, p, x, y - H, S, G.t, ammo); else if (off < -1) plant(X, p, x, y + H, S, G.t, ammo);
     }
@@ -275,11 +276,11 @@ export function draw(X, G, V, ui) {
   if (d && d.preview && d.preview.cells.length) {
     X.strokeStyle = '#ffd166'; X.lineWidth = 3;
     X.globalAlpha = 0.6 + 0.4 * Math.sin(G.t * 10);
-    for (const [r, c] of d.preview.cells) { X.beginPath(); X.arc((c + HOUSE + 0.5) * S, (r + 0.5) * S, S * 0.44, 0, Math.PI * 2); X.stroke(); }
+    for (const [r, c] of d.preview.cells) { X.beginPath(); X.arc((c + HOUSE + 0.5) * SX, (r + 0.5) * S, S * 0.44, 0, Math.PI * 2); X.stroke(); }
     X.globalAlpha = 1;
     // Rezepte: Name des neuen Helfers
     for (const m of d.preview.merges) if (m.recipe) {
-      const [r, c] = m.cells[1], x = (c + HOUSE + 0.5) * S, y = (r + 0.04) * S; X.font = Math.round(S * 0.26) + 'px "Bagel Fat One",Fredoka,sans-serif'; X.textAlign = 'center'; X.lineJoin = 'round';
+      const [r, c] = m.cells[1], x = (c + HOUSE + 0.5) * SX, y = (r + 0.04) * S; X.font = Math.round(S * 0.26) + 'px "Bagel Fat One",Fredoka,sans-serif'; X.textAlign = 'center'; X.lineJoin = 'round';
       X.strokeStyle = SP.INK; X.lineWidth = S * 0.1; X.strokeText(defOf(m.type).name, x, y + S * 0.1); X.fillStyle = '#ffd166'; X.fillText(defOf(m.type).name, x, y + S * 0.1);
     }
   }
@@ -289,7 +290,7 @@ export function draw(X, G, V, ui) {
     const glow = ui.calm ? 0.5 : 0.5 + 0.2 * Math.sin(G.t * 4);
     X.strokeStyle = '#ffd166'; X.fillStyle = '#ffd166'; X.lineWidth = Math.max(2, S * 0.035);
     for (const [r, c] of cells) {
-      const own = r === at[0] && c === at[1], x = (c + HOUSE + 0.5) * S, y = (r + 0.5) * S;
+      const own = r === at[0] && c === at[1], x = (c + HOUSE + 0.5) * SX, y = (r + 0.5) * S;
       if (own) { X.globalAlpha = glow * 0.45; SP.circ(X, x, y, S * 0.4); X.setLineDash([S * 0.12, S * 0.09]); }
       X.globalAlpha = own ? glow + 0.25 : glow * 0.7; X.beginPath(); X.arc(x, y, S * 0.42, 0, Math.PI * 2); X.stroke(); X.setLineDash([]);
     }
@@ -298,28 +299,28 @@ export function draw(X, G, V, ui) {
 
   // Schloss über gesperrten Spalten
   for (let c = 0; c < COLS; c++) {
-    if (G.grid.some(row => row[c] && row[c].type === 'stein') || G.slime.some(row => row[c] > 0)) SP.schloss(X, (c + HOUSE + 0.5) * S, H - S * 0.08, S);
+    if (G.grid.some(row => row[c] && row[c].type === 'stein') || G.slime.some(row => row[c] > 0)) SP.schloss(X, (c + HOUSE + 0.5) * SX, H - S * 0.08, S);
   }
 
   // Vorschau beim Platzieren
   const hv = ui.hover;
   if (G.sel && hv && hv.r >= 0 && hv.r < ROWS && hv.c >= 0 && hv.c < COLS) {
-    const k = G.sel, cx = (hv.c + HOUSE + 0.5) * S, cy = (hv.r + 0.5) * S;
+    const k = G.sel, cx = (hv.c + HOUSE + 0.5) * SX, cy = (hv.r + 0.5) * S;
     const free = !G.grid[hv.r][hv.c] || k === 'salz' || k === 'amsel';
     X.fillStyle = free ? 'rgba(255,255,255,.18)' : 'rgba(232,67,46,.25)';
-    if (k === 'salz') X.fillRect((Math.max(0, hv.c - 1) + HOUSE) * S, Math.max(0, hv.r - 1) * S, (Math.min(COLS, hv.c + 2) - Math.max(0, hv.c - 1)) * S, (Math.min(ROWS, hv.r + 2) - Math.max(0, hv.r - 1)) * S);
-    else if (k === 'amsel') X.fillRect(HOUSE * S, hv.r * S, COLS * S, S);
-    else if (k === 'bier') X.fillRect((hv.c + HOUSE) * S, Math.max(0, hv.r - 1) * S, S * 2.6, (Math.min(ROWS, hv.r + 2) - Math.max(0, hv.r - 1)) * S);
-    else if (k === 'kanone') X.fillRect((Math.max(0, hv.c - 1) + HOUSE) * S, Math.max(0, hv.r - 1) * S, (Math.min(COLS, hv.c + 2) - Math.max(0, hv.c - 1)) * S, (Math.min(ROWS, hv.r + 2) - Math.max(0, hv.r - 1)) * S);
-    else if (k === 'zwerg' || k === 'velo') X.fillRect((hv.c + HOUSE) * S, hv.r * S, (COLS - hv.c) * S, S);
-    else X.fillRect((hv.c + HOUSE) * S, hv.r * S, S, S);
-    if (k === 'laterne') { X.strokeStyle = 'rgba(255,214,110,.8)'; X.lineWidth = 2; X.setLineDash([5, 5]); X.beginPath(); X.arc(cx, cy, S * G.M.lightR, 0, Math.PI * 2); X.stroke(); X.setLineDash([]); }
+    if (k === 'salz') X.fillRect((Math.max(0, hv.c - 1) + HOUSE) * SX, Math.max(0, hv.r - 1) * S, (Math.min(COLS, hv.c + 2) - Math.max(0, hv.c - 1)) * SX, (Math.min(ROWS, hv.r + 2) - Math.max(0, hv.r - 1)) * S);
+    else if (k === 'amsel') X.fillRect(HOUSE * SX, hv.r * S, COLS * SX, S);
+    else if (k === 'bier') X.fillRect((hv.c + HOUSE) * SX, Math.max(0, hv.r - 1) * S, SX * 2.6, (Math.min(ROWS, hv.r + 2) - Math.max(0, hv.r - 1)) * S);
+    else if (k === 'kanone') X.fillRect((Math.max(0, hv.c - 1) + HOUSE) * SX, Math.max(0, hv.r - 1) * S, (Math.min(COLS, hv.c + 2) - Math.max(0, hv.c - 1)) * SX, (Math.min(ROWS, hv.r + 2) - Math.max(0, hv.r - 1)) * S);
+    else if (k === 'zwerg' || k === 'velo') X.fillRect((hv.c + HOUSE) * SX, hv.r * S, (COLS - hv.c) * SX, S);
+    else X.fillRect((hv.c + HOUSE) * SX, hv.r * S, SX, S);
+    if (k === 'laterne') { X.strokeStyle = 'rgba(255,214,110,.8)'; X.lineWidth = 2; X.setLineDash([5, 5]); X.beginPath(); X.ellipse(cx, cy, SX * G.M.lightR, S * G.M.lightR, 0, 0, Math.PI * 2); X.stroke(); X.setLineDash([]); }
     if (free && k !== 'salz' && k !== 'amsel') { X.globalAlpha = 0.55; plant(X, { type: k, lvl: 0, hp: 1, max: 1, uses: 3, sleep: 0 }, cx, cy, S, G.t); X.globalAlpha = 1; }
   }
 
   // Panzertore: geschlossen mit Warnstreifen, sonst hochgezogen. Die Lampe blinkt vor dem Wechsel
   if (G.gate) for (let r = 0; r < ROWS; r++) if (G.gate.sets.some(a => a.includes(r))) {
-    const x = (GATE.x + HOUSE) * S, y = r * S, on = shut(G, r), next = G.gate.sets[(G.gate.i + 1) % G.gate.sets.length].includes(r), warn = G.gate.t < GATE.warn && next !== on;
+    const x = (GATE.x + HOUSE) * SX, y = r * S, on = shut(G, r), next = G.gate.sets[(G.gate.i + 1) % G.gate.sets.length].includes(r), warn = G.gate.t < GATE.warn && next !== on;
     const w = S * 0.2, h = on ? S * 0.94 : S * 0.14;
     X.fillStyle = SP.INK; SP.rr(X, x - w / 2 - 2, y + S * 0.02, w + 4, h + 4, S * 0.05); X.save(); X.beginPath(); X.rect(x - w / 2, y + S * 0.02 + 2, w, h); X.clip(); X.fillStyle = '#ffc233'; X.fillRect(x - w, y, w * 2, S);
     X.fillStyle = '#2f352f'; for (let q = -1; q < 8; q++) { X.beginPath(); X.moveTo(x - w / 2, y + q * S * 0.18); X.lineTo(x + w / 2, y + (q - 1) * S * 0.18); X.lineTo(x + w / 2, y + (q - 0.5) * S * 0.18); X.lineTo(x - w / 2, y + (q + 0.5) * S * 0.18); X.fill(); } X.restore();
@@ -328,39 +329,39 @@ export function draw(X, G, V, ui) {
 
   for (const b of G.projs) {
     const k = b.lean ? Math.min(1, (b.x - b.x0) / (b.x1 - b.x0)) : 0; // Bogen in die Nachbarreihe
-    SP.projectile(X, b.ammo, (b.x + HOUSE) * S, (b.r + 0.45 + (b.lean || 0) * k - (b.lean ? Math.sin(k * Math.PI) * 0.25 : 0)) * S, S, b.lvl, G.t);
+    SP.projectile(X, b.ammo, (b.x + HOUSE) * SX, (b.r + 0.45 + (b.lean || 0) * k - (b.lean ? Math.sin(k * Math.PI) * 0.25 : 0)) * S, S, b.lvl, G.t);
   }
   // besiegte Schnecken: plattdrücken und ausblenden
   for (const k of G.corpses) {
-    const f = k.t / 0.45, x = (k.x + HOUSE + 0.45) * S, y = (k.ry + 0.5) * S;
+    const f = k.t / 0.45, x = (k.x + HOUSE + 0.45) * SX, y = (k.ry + 0.5) * S;
     X.save(); X.globalAlpha = f; X.translate(x, y + S * 0.3); X.scale(1 + (1 - f) * 0.4, f); X.translate(-x, -(y + S * 0.3));
     SP.snail(X, { ...k, hp: k.max, hit: 1 - f > 0.5 ? 0 : 0.1 }, x, y, S); X.restore();
   }
   X.globalAlpha = 1;
   for (const s of G.snails) {
-    const x = (s.x + HOUSE + 0.45 + (s.type === 'koenigin' ? 0.15 : 0.5) * s.hit) * S, y = (s.ry + 0.5) * S - (s.hop > 0 ? Math.sin(s.hop / 0.45 * Math.PI) * S * 0.45 : 0);
+    const x = (s.x + HOUSE + 0.45 + (s.type === 'koenigin' ? 0.15 : 0.5) * s.hit) * SX, y = (s.ry + 0.5) * S - (s.hop > 0 ? Math.sin(s.hop / 0.45 * Math.PI) * S * 0.45 : 0);
     SP.snail(X, s, x, y, S);
     if (s.stun > 0) SP.stunStars(X, x - S * 0.25, y - S * 0.46, S, G.t);
     if (s.poisT > 0) for (let i = 0; i < 3; i++) { const k = (G.t * 0.9 + i / 3) % 1; X.globalAlpha = 1 - k; X.fillStyle = SP.INK; SP.circ(X, x + (i - 1) * S * 0.2, y - k * S * 0.5, S * 0.065); X.fillStyle = '#a6e05c'; SP.circ(X, x + (i - 1) * S * 0.2, y - k * S * 0.5, S * 0.042); X.globalAlpha = 1; }
   }
-  for (const s of G.snails) if (s.boss === 'bunker') SP.bossBar(X, s, Math.min((COLS + HOUSE - 0.2) * S, (s.x + HOUSE + 0.45) * S), (s.ry + 0.5) * S, S);
+  for (const s of G.snails) if (s.boss === 'bunker') SP.bossBar(X, s, Math.min((COLS + HOUSE - 0.2) * SX, (s.x + HOUSE + 0.45) * SX), (s.ry + 0.5) * S, S);
   // Schnecken am Ziel fressen den Kohlkopf ihrer Reihe, rülpsen und verschwinden
   for (const f of G.feasts) {
     const left = 1 - f.bites / FEAST.bites.length; // Biss für Biss, darunter liegt schon der Strunk
-    if (!f.leftover && left > 0) SP.cabbage(X, (FEAST.cab + HOUSE) * S, (f.r + 0.55) * S, S, left);
-    const fade = Math.min(1, Math.max(0, (FEAST.end - f.t) / (FEAST.end - FEAST.burp))), x = (f.x + HOUSE + 0.45) * S, y = (f.ry + 0.5) * S;
+    if (!f.leftover && left > 0) SP.cabbage(X, (FEAST.cab + HOUSE) * SX, (f.r + 0.55) * S, S, left);
+    const fade = Math.min(1, Math.max(0, (FEAST.end - f.t) / (FEAST.end - FEAST.burp))), x = (f.x + HOUSE + 0.45) * SX, y = (f.ry + 0.5) * S;
     const puff = f.burp ? 1 + 0.12 * Math.sin(Math.min(1, (f.t - FEAST.burp) / 0.25) * Math.PI) : 1; // Rülpser bläht kurz auf
     X.save(); X.globalAlpha = fade; X.translate(x, y + S * 0.3); X.scale(puff, puff); X.translate(-x, -(y + S * 0.3));
     SP.snail(X, { ...f, eat: f.t < FEAST.burp }, x, y, S); X.restore();
   }
   X.globalAlpha = 1;
-  lobbed(X, G, S);
+  lobbed(X, G, S, SX);
   layer(X, 'front', V, theme, bushes);
   // Warnzeichen: Schnecke kommt in den nächsten 3 s in diese Reihe
   if (!G.over) {
     const soon = new Set(G.queue.filter(q => q.t - G.waveT < 3).map(q => q.row));
     for (const r of soon) {
-      const x = (COLS + HOUSE + 0.25) * S, y = (r + 0.5) * S, p = 0.85 + 0.15 * Math.sin(G.t * 12);
+      const x = (COLS + HOUSE + 0.25) * SX, y = (r + 0.5) * S, p = 0.85 + 0.15 * Math.sin(G.t * 12);
       X.fillStyle = SP.INK; SP.circ(X, x, y, S * 0.23 * p); X.fillStyle = '#e8402a'; SP.circ(X, x, y, S * 0.185 * p);
       X.fillStyle = '#fff'; X.font = Math.round(S * 0.26) + 'px "Bagel Fat One",Fredoka,sans-serif'; X.textAlign = 'center'; X.textBaseline = 'middle';
       X.fillText('!', x, y + 1); X.textBaseline = 'alphabetic';
@@ -377,28 +378,28 @@ export function draw(X, G, V, ui) {
   // Lawine rollt durch die Reihe
   for (const a of G.slides) if (a.t <= 0) {
     const k = -a.t / 0.7; X.globalAlpha = Math.min(1, (1 - k) * 2.5);
-    for (let i = 0; i < 16; i++) { const px = (HOUSE + COLS * (1.1 - k * 1.5) + i * 0.17) * S, q = S * (0.2 + (i * 7 % 5) * 0.035), y = (a.r + 0.5 + Math.sin(i * 2.4 + G.t * 9) * 0.22) * S; X.fillStyle = '#a9c9e2'; SP.circ(X, px, y + S * 0.04, q); X.fillStyle = '#f8fcff'; SP.circ(X, px, y, q * 0.9); }
+    for (let i = 0; i < 16; i++) { const px = (HOUSE + COLS * (1.1 - k * 1.5) + i * 0.17) * SX, q = S * (0.2 + (i * 7 % 5) * 0.035), y = (a.r + 0.5 + Math.sin(i * 2.4 + G.t * 9) * 0.22) * S; X.fillStyle = '#a9c9e2'; SP.circ(X, px, y + S * 0.04, q); X.fillStyle = '#f8fcff'; SP.circ(X, px, y, q * 0.9); }
     X.globalAlpha = 1;
   }
-  for (const b of G.birds) SP.amsel(X, (b.x + HOUSE + 0.4) * S, (b.r + 0.4) * S, S, G.t);
+  for (const b of G.birds) SP.amsel(X, (b.x + HOUSE + 0.4) * SX, (b.r + 0.4) * S, S, G.t);
   for (const g of G.rings) {
     const k = 1 - g.t / 0.6; X.strokeStyle = g.col || '#ffd166'; X.lineWidth = 6 * (1 - k) + 1; X.globalAlpha = 1 - k;
-    X.beginPath(); X.arc((g.x + HOUSE) * S, (g.r + 0.5) * S, S * (0.3 + k * 1.3), 0, Math.PI * 2); X.stroke();
+    X.beginPath(); X.arc((g.x + HOUSE) * SX, (g.r + 0.5) * S, S * (0.3 + k * 1.3), 0, Math.PI * 2); X.stroke();
   }
   X.globalAlpha = 1;
-  for (const p of G.parts) { X.globalAlpha = Math.min(1, p.t * 2); X.fillStyle = p.col; SP.circ(X, (p.x + HOUSE) * S, p.y * S, p.r); }
+  for (const p of G.parts) { X.globalAlpha = Math.min(1, p.t * 2); X.fillStyle = p.col; SP.circ(X, (p.x + HOUSE) * SX, p.y * S, p.r); }
   X.globalAlpha = 1;
 
   if (G.night) {
     nightLayer(X, G, V);
     // Augen von Schnecken im Dunkeln
     for (const s of G.snails) if (!s.lit) {
-      const x = (s.x + HOUSE + 0.45) * S, y = (s.ry + 0.5) * S;
+      const x = (s.x + HOUSE + 0.45) * SX, y = (s.ry + 0.5) * S;
       X.fillStyle = '#ffe680'; const q = s.type === 'koenigin' ? 1.4 : 1; SP.ell(X, x - S * 0.39 * q, y + S * (0.33 - 0.66 * q), S * 0.04, S * 0.055); SP.ell(X, x - S * 0.15 * q, y + S * (0.33 - 0.69 * q), S * 0.04, S * 0.055);
     }
     for (const f of G.flies) {
       X.globalAlpha = 0.5 + 0.5 * Math.sin(f.a * 3); X.fillStyle = '#fff2a8';
-      SP.circ(X, (f.x + HOUSE) * S, f.y * S, S * 0.03);
+      SP.circ(X, (f.x + HOUSE) * SX, f.y * S, S * 0.03);
     }
     X.globalAlpha = 1;
   }
@@ -416,19 +417,19 @@ export function draw(X, G, V, ui) {
 
   // Wasser zum Einsammeln
   for (const k of G.pickups) {
-    if (k.y >= k.ty) { X.fillStyle = 'rgba(0,0,0,.18)'; SP.ell(X, (k.x + HOUSE) * S, (k.y + 0.3) * S, S * 0.16, S * 0.05); }
-    SP.pickup(X, k.kind, (k.x + HOUSE) * S, k.y * S, S, G.t + k.x, k.t < 2.5);
+    if (k.y >= k.ty) { X.fillStyle = 'rgba(0,0,0,.18)'; SP.ell(X, (k.x + HOUSE) * SX, (k.y + 0.3) * S, S * 0.16, S * 0.05); }
+    SP.pickup(X, k.kind, (k.x + HOUSE) * SX, k.y * S, S, G.t + k.x, k.t < 2.5);
   }
 
   // Tutorial-Hand
   const tut = ui.tut;
   if (tut && tut.tap) {
     const [r, c] = tut.tap, ph = (G.t * 1.4) % 1;
-    SP.hand(X, (c + HOUSE + 0.55) * S, (r + 0.55) * S + Math.sin(ph * Math.PI) * -S * 0.12, S, ph > 0.5 ? ph - 0.5 : 0);
+    SP.hand(X, (c + HOUSE + 0.55) * SX, (r + 0.55) * S + Math.sin(ph * Math.PI) * -S * 0.12, S, ph > 0.5 ? ph - 0.5 : 0);
   }
   if (tut && tut.swipe && !(d && d.mode)) {
     const { c, r, dir } = tut.swipe, ph = (G.t * 0.8) % 1, e = Math.min(1, ph * 1.6);
-    const x = (c + HOUSE + 0.55) * S, y0 = (r + 0.55) * S;
+    const x = (c + HOUSE + 0.55) * SX, y0 = (r + 0.55) * S;
     X.globalAlpha = 0.5; X.strokeStyle = '#fff7e6'; X.lineWidth = 4; X.setLineDash([6, 6]);
     X.beginPath(); X.moveTo(x - S * 0.05, y0); X.lineTo(x - S * 0.05, y0 + dir * S * 0.9); X.stroke(); X.setLineDash([]);
     X.globalAlpha = ph < 0.85 ? 1 : (1 - ph) / 0.15;
@@ -439,8 +440,8 @@ export function draw(X, G, V, ui) {
   X.textAlign = 'center'; X.lineJoin = 'round';
   for (const t of G.texts) {
     X.globalAlpha = Math.min(1, t.t * 2); X.font = Math.round(S * 0.26) + 'px "Bagel Fat One",Fredoka,sans-serif';
-    X.strokeStyle = SP.INK; X.lineWidth = Math.max(4, S * 0.08); X.strokeText(t.text, (t.x + HOUSE) * S, t.y * S);
-    X.fillStyle = t.col; X.fillText(t.text, (t.x + HOUSE) * S, t.y * S);
+    X.strokeStyle = SP.INK; X.lineWidth = Math.max(4, S * 0.08); X.strokeText(t.text, (t.x + HOUSE) * SX, t.y * S);
+    X.fillStyle = t.col; X.fillText(t.text, (t.x + HOUSE) * SX, t.y * S);
   }
   X.globalAlpha = 1;
   J.draw(X, V, ui.hudDrop); CH.draw(X, V, G, ui.calm);
@@ -448,7 +449,7 @@ export function draw(X, G, V, ui) {
     X.font = Math.round(Math.max(15, S * 0.28)) + 'px "Bagel Fat One",Fredoka,sans-serif';
     const w = X.measureText(G.banner.msg).width + 28, h = Math.max(30, S * 0.5);
     X.globalAlpha = Math.min(1, G.banner.t * 2);
-    const by = S * 0.08, bx = (HOUSE + COLS / 2) * S;
+    const by = S * 0.08, bx = (HOUSE + COLS / 2) * SX;
     X.fillStyle = '#2b1a12'; SP.rr(X, bx - w / 2, by, w, h, h / 2);
     X.fillStyle = '#fff7e6'; X.textBaseline = 'middle'; X.fillText(G.banner.msg, bx, by + h / 2 + 1); X.textBaseline = 'alphabetic';
     X.globalAlpha = 1;

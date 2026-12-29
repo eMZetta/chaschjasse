@@ -94,9 +94,9 @@ export function knocks() { let n = 0; for (const d of debris) if (d.knock) { d.k
 export const counterBump = () => bump;
 
 /* ---------- Zeichnen. Nullpunkt ist die linke obere Ecke des Spielfelds ---------- */
-function burst(X, b, S) {
+function burst(X, b, S, SX) {
   const t = b.t - (b.late || 0); if (t < 0) return;
-  const k = clamp(t / b.life), x = (b.x + HOUSE) * S, y = b.y * S, r0 = b.r * S * (0.35 + k * 0.5), r1 = b.r * S * (0.6 + k * 0.75);
+  const k = clamp(t / b.life), x = (b.x + HOUSE) * SX, y = b.y * S, r0 = b.r * S * (0.35 + k * 0.5), r1 = b.r * S * (0.6 + k * 0.75);
   X.strokeStyle = b.col || '#fffdf6'; X.lineWidth = Math.max(1.5, S * 0.07 * (1 - k)); X.lineCap = 'round'; X.globalAlpha = 1 - k * k; X.beginPath();
   for (let i = 0; i < b.n; i++) { const a = b.a + i / b.n * Math.PI * 2, f = i % 2 ? 0.78 : 1; X.moveTo(x + Math.cos(a) * r0 * f, y + Math.sin(a) * r0 * f); X.lineTo(x + Math.cos(a) * r1 * f, y + Math.sin(a) * r1 * f); }
   X.stroke(); X.globalAlpha = 1;
@@ -112,36 +112,36 @@ function lettering(X, text, size, col, edge) {
 }
 
 export function draw(X, V, hudDrop) {
-  const { S, W, H, OX, OY } = V;
+  const { S, SX, W, H, OX, OY } = V;
   X.save();
   // Verschmelzen: die beiden äusseren Helfer fliegen in die Mitte
   for (const m of merges) {
     const k = clamp(m.t / m.life), e = k * k, y = (m.r + 0.5) * S - Math.sin(k * Math.PI) * S * 0.25;
     for (const side of [-1, 1]) {
-      const x = (m.c + 1.5 + side * (1 - e) + HOUSE) * S;
+      const x = (m.c + 1.5 + side * (1 - e) + HOUSE) * SX;
       SP.helper(X, m.type, x, y, S * (1 - e * 0.3), 0, { lvl: m.lvl });
     }
   }
-  for (const b of bursts) burst(X, b, S);
+  for (const b of bursts) burst(X, b, S, SX);
   for (const p of parts) {
     const a = 1 - p.t / p.life; X.globalAlpha = Math.min(1, a * 2.5);
-    const x = (p.x + HOUSE) * S, y = p.y * S, r = p.r * S;
+    const x = (p.x + HOUSE) * SX, y = p.y * S, r = p.r * S;
     if (p.flat) { X.save(); X.translate(x, y); X.rotate(p.t * p.flat); X.scale(1, Math.cos(p.t * p.flat * 1.7)); X.fillStyle = p.col; X.fillRect(-r, -r * 0.65, r * 2, r * 1.3); X.restore(); }
     else { X.fillStyle = SP.INK; SP.circ(X, x, y, r * (0.5 + a * 0.5) + S * 0.018); X.fillStyle = p.col; SP.circ(X, x, y, r * (0.5 + a * 0.5)); }
   }
   X.globalAlpha = 1;
-  for (const d of debris) { X.globalAlpha = clamp((1.5 - d.t) * 4); SP.debris(X, d.kind, (d.x + HOUSE) * S, d.y * S, S * d.k, d.a); }
+  for (const d of debris) { X.globalAlpha = clamp((1.5 - d.t) * 4); SP.debris(X, d.kind, (d.x + HOUSE) * SX, d.y * S, S * d.k, d.a); }
   X.globalAlpha = 1;
   // Wasser fliegt zum Zähler
   for (const d of drops) {
     const t = clamp(d.t / d.life), e = t * t * (3 - 2 * t), u = 1 - e;
-    const x0 = (d.x + HOUSE) * S, y0 = d.y * S, x1 = (d.bx + HOUSE) * S, y1 = d.by * S;
+    const x0 = (d.x + HOUSE) * SX, y0 = d.y * S, x1 = (d.bx + HOUSE) * SX, y1 = d.by * S;
     if (d.t >= 0) SP.droplet(X, u * u * x0 + 2 * u * e * x1 + e * e * (hudDrop.x - OX), u * u * y0 + 2 * u * e * y1 + e * e * (hudDrop.y - OY), S * (0.5 - e * 0.18));
   }
   for (const w of words) {
     const t = w.t - (w.late || 0); if (t < 0) continue;
     const size = w.size * S, half = size * w.text.length * 0.3;
-    const x = Math.max(half - OX + 6, Math.min(W - OX - half - 6, (w.x + HOUSE) * S)), y = Math.max(size * 0.8, w.y * S);
+    const x = Math.max(half - OX + 6, Math.min(W - OX - half - 6, (w.x + HOUSE) * SX)), y = Math.max(size * 0.8, w.y * S);
     X.save(); X.translate(x, y - t * S * 0.16); X.rotate(w.tilt);
     const k = back(clamp(t / 0.2)), out = clamp((w.life - t) / 0.2); X.scale(k, k); X.globalAlpha = out;
     lettering(X, w.text, size, w.col, w.edge); X.restore();
