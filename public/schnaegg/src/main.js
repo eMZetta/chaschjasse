@@ -83,6 +83,7 @@ ui.calm = calmMq.matches; calmMq.addEventListener?.('change', () => { ui.calm = 
 
 const mainEl = document.querySelector('main'), headEl = document.querySelector('header');
 let shopKeys = [];
+const LOW = 560; // darunter gilt ein Bildschirm als niedrig (Handy quer)
 const GAP = 6, EDGE = 0.45, WIDE = 2; // Abstand der Karten in px; Gebüsch rechts, mindestens so viele Felder breit; Felder höchstens so viel breiter als hoch
 function resize() {
   // Der Canvas füllt den ganzen Bildschirm. Die Helferkarten liegen oben in der Hecke, das Spielfeld nimmt die ganze Breite ein.
@@ -92,11 +93,11 @@ function resize() {
   const sl = parseFloat(cs.paddingLeft), sr = parseFloat(cs.paddingRight), sb = parseFloat(cs.paddingBottom);
   const n = Math.max(1, shopKeys.length), y0 = headEl.offsetTop + headEl.offsetHeight + 4, bot = Math.max(6, sb * 0.7);
 
-  const room = (W - sl - sr - 16 + GAP) / n - GAP, flat = H < 560 && room >= 68;
-  const max = flat ? 128 : W >= 1000 && H >= 700 ? 108 : 88, cw = Math.min(max, room), ch = flat ? 46 : H < 560 ? 54 : Math.min(max, Math.max(62, cw));
+  const room = (W - sl - sr - 16 + GAP) / n - GAP, flat = H < LOW && room >= 68;
+  const max = flat ? 128 : W >= 1000 && H >= 700 ? 108 : 88, cw = Math.min(max, room), ch = flat ? 46 : H < LOW ? 54 : Math.min(max, Math.max(62, cw));
   const top = y0 + ch + GAP;
   const wide = Math.min((W - sl) / (COLS + HOUSE + EDGE), (W - sl - sr) / (COLS + HOUSE)); // die letzte Spalte bleibt neben der Notch
-  V.S = Math.max(20, Math.min(wide, (H - bot - top) / ROWS)); V.SX = Math.max(V.S, Math.min(wide, V.S * WIDE)); V.W = W; V.H = H;
+  V.S = Math.max(20, Math.min(wide, (H - bot - top) / ROWS)); V.SX = Math.max(V.S, Math.min(wide, V.S * WIDE)); V.W = W; V.H = H; V.low = H < LOW;
   V.OX = Math.round(sl + Math.max(0, W - sl - (COLS + HOUSE + EDGE) * V.SX) * 0.5);
   V.OY = Math.round(top + Math.max(0, H - bot - top - ROWS * V.S) * 0.5);
   V.DPR = Math.min(2, window.devicePixelRatio || 1);
@@ -112,6 +113,19 @@ function resize() {
 }
 const ro = new ResizeObserver(resize); ro.observe(mainEl); ro.observe(headEl); resize();
 window.addEventListener('resize', resize);
+
+// Auf niedrigen Bildschirmen spricht Zwick oben in der Anzeige, an der Stelle von Welle und Wetter, damit er kein Feld verdeckt.
+// Fehlt dort der Platz, bleibt er unten rechts.
+function zwickPlace() {
+  const box = id => { const b = $(id).getBoundingClientRect(); return b.width ? b : null; }, el = $('zwick'), h = headEl.getBoundingClientRect();
+  const water = $('dr').parentElement.getBoundingClientRect(), left = water.width ? water.right + 6 : h.left, next = box('chg') || box('hearts') || box('spd');
+  const oben = V.H < LOW && !!next && next.top < h.top + 8 && next.left - 6 - left >= 150;
+  el.classList.toggle('oben', oben); el.style.left = oben ? left + 'px' : ''; el.style.right = oben ? V.W - next.left + 6 + 'px' : ''; void el.offsetWidth;
+  headEl.classList.toggle('funk', oben && !!zShown);
+}
+let zShown = null;
+// Die Anzeigen ändern ihre Breite, zum Beispiel beim Start der Runde: Zwick rückt mit
+const zo = new ResizeObserver(() => { if (zShown) zwickPlace(); }); for (const id of ['chg', 'hearts']) zo.observe($(id)); zo.observe($('dr').parentElement);
 
 /* ---------- Hinweise ---------- */
 let hintT = 0;
@@ -776,10 +790,9 @@ let last = 0, achT = 1;
 const speak = b => { if (b) A.babble(b.side, b.text, { max: 9 }); };
 // Der Feldweibel hat Vorrang, sonst reden die Leute im Beet
 const chat = e => { if (ui.running && !ui.tut) { const z = CH.zwickEvent(G, e); if (z) A.babble(z.side, z.text, { radio: true, max: 16 }); else speak(CH.event(G, e)); } };
-let zShown = null;
 function showZwick() {
   const z = ui.running && !covered ? CH.zwick() : null; if (z === zShown) return; zShown = z;
-  if (z) { $('zwickTxt').textContent = z.text; $('zwick').classList.toggle('gen', z.side === 'gen'); $('zwick').classList.toggle('duel', G.snails.some(s => s.boss === 'bunker')); } $('zwick').classList.toggle('on', !!z);
+  if (z) { zwickPlace(); $('zwickTxt').textContent = z.text; $('zwick').classList.toggle('gen', z.side === 'gen'); $('zwick').classList.toggle('duel', G.snails.some(s => s.boss === 'bunker')); } $('zwick').classList.toggle('on', !!z); if (!z) headEl.classList.remove('funk');
 }
 function loop(t) {
   const dt = Math.min(0.05, (t - last) / 1000 || 0); last = t;

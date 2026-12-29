@@ -446,10 +446,11 @@ export function draw(X, G, V, ui) {
   X.globalAlpha = 1;
   J.draw(X, V, ui.hudDrop); CH.draw(X, V, G, ui.calm);
   if (G.banner && ui.running) {
-    X.font = Math.round(Math.max(15, S * 0.28)) + 'px "Bagel Fat One",Fredoka,sans-serif';
-    const w = X.measureText(G.banner.msg).width + 28, h = Math.max(30, S * 0.5);
+    // Auf niedrigen Bildschirmen schmal am oberen Rand, damit die erste Reihe sichtbar bleibt
+    X.font = (V.low ? 14 : Math.round(Math.max(15, S * 0.28))) + 'px "Bagel Fat One",Fredoka,sans-serif';
+    const w = X.measureText(G.banner.msg).width + 28, h = V.low ? 21 : Math.max(30, S * 0.5);
     X.globalAlpha = Math.min(1, G.banner.t * 2);
-    const by = S * 0.08, bx = (HOUSE + COLS / 2) * SX;
+    const by = V.low ? -3 : S * 0.08, bx = (HOUSE + COLS / 2) * SX;
     X.fillStyle = '#2b1a12'; SP.rr(X, bx - w / 2, by, w, h, h / 2);
     X.fillStyle = '#fff7e6'; X.textBaseline = 'middle'; X.fillText(G.banner.msg, bx, by + h / 2 + 1); X.textBaseline = 'alphabetic';
     X.globalAlpha = 1;
