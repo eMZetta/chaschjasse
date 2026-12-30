@@ -1,0 +1,1 @@
+import{l as e}from"./index-Ba-61iRQ.js";import{Pn as t,va as n}from"./abenteuerNeustart-B3RBbBXN.js";import{r}from"./ShuffleOverlay-0AtK1hAN.js";function i(i,a){let o=t();return t=>!t||!a()||e.value!==`de`?null:r(n(t===`SUED`?o.playingHeroId:i()?.[t]))}export{i as t};

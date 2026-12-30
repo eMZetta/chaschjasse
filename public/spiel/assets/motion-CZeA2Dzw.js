@@ -1,0 +1,1 @@
+import{Dt as e}from"./abenteuerNeustart-B3RBbBXN.js";function t(){return e().calm}export{t};
