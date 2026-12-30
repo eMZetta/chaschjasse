@@ -1,1 +1,0 @@
-import{r as e}from"./effects-Bmz70IJq.js";function t(){return e().calm}export{t};
