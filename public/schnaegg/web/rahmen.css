@@ -13,6 +13,6 @@ box-shadow:inset 0 calc(var(--lip)*-1) 0 var(--blued),inset 0 3px 0 rgba(255,255
 .rahmen.hoch .drehen svg{transform:scaleX(-1)}
 /* Spiel im hochkant gedrehten Tablet: Startbildschirm wie im schmalen Fenster, zwei Reihen Knöpfe und Logo unter dem Dienstgrad */
 @media(orientation:portrait) and (min-width:621px){
-  .lead{width:100%;margin-top:50px}.lead [data-art=logo]{max-width:560px}.dock{grid-template-columns:repeat(3,1fr)}
-  .hero{bottom:calc(2*clamp(72px,19.5vh,132px) + 40px);height:18vh;right:50%;transform:translateX(50%)}
+  .lead{width:100%;margin-top:50px}.lead [data-art=logo]{max-width:560px}:root{--dock:clamp(76px,17vh,132px)}.dock button{flex-basis:30%}
+  .hero{bottom:calc(2*var(--dock) + 40px);height:18vh;right:50%;transform:translateX(50%)}
 }

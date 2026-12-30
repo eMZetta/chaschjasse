@@ -22,7 +22,7 @@ export function mergeSaves(a, b, bNewer) {
     for (const i in b[k]) out[k][i] = typeof b[k][i] === 'number' ? Math.max(a[k][i] || 0, b[k][i]) : a[k][i] || b[k][i];
   }
   for (const k of ['best', 'rank']) if (a[k] != null && b[k] != null) out[k] = Math.max(a[k], b[k]);
-  for (const k of ['daily', 'weekly']) if (a[k] && b[k]) out[k] = a[k].key === b[k].key ? { ...a[k], done: !!(a[k].done || b[k].done) } : a[k].key > b[k].key ? a[k] : b[k];
+  const x = a.weekly, y = b.weekly; if (x && y) out.weekly = x.key === y.key ? { ...x, done: !!(x.done || y.done) } : x.key > y.key ? x : y;
   return out;
 }
 

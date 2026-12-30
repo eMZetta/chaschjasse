@@ -1,9 +1,11 @@
 // Zeichnet den Spielzustand auf das Canvas.
 import { ROWS, COLS, HOUSE, GATE } from './config.js';
 import * as SP from './sprites.js';
+import { snail, eyeSpots } from './snails.js';
 import * as J from './juice.js';
 import * as CH from './chatter.js';
 import { pose } from './idle.js';
+import * as QU from './quirks.js';
 import { ammoType, shines, defOf, shut, linked, comboSpots, FEAST } from './engine.js';
 
 let dark = null; // Offscreen-Canvas für die Nacht
@@ -335,12 +337,12 @@ export function draw(X, G, V, ui) {
   for (const k of G.corpses) {
     const f = k.t / 0.45, x = (k.x + HOUSE + 0.45) * SX, y = (k.ry + 0.5) * S;
     X.save(); X.globalAlpha = f; X.translate(x, y + S * 0.3); X.scale(1 + (1 - f) * 0.4, f); X.translate(-x, -(y + S * 0.3));
-    SP.snail(X, { ...k, hp: k.max, hit: 1 - f > 0.5 ? 0 : 0.1 }, x, y, S); X.restore();
+    snail(X, { ...k, hp: k.max, hit: 1 - f > 0.5 ? 0 : 0.1 }, x, y, S); X.restore();
   }
   X.globalAlpha = 1;
   for (const s of G.snails) {
     const x = (s.x + HOUSE + 0.45 + (s.type === 'koenigin' ? 0.15 : 0.5) * s.hit) * SX, y = (s.ry + 0.5) * S - (s.hop > 0 ? Math.sin(s.hop / 0.45 * Math.PI) * S * 0.45 : 0);
-    SP.snail(X, s, x, y, S);
+    snail(X, s, x, y, S, QU.snailPose(s, ui.calm));
     if (s.stun > 0) SP.stunStars(X, x - S * 0.25, y - S * 0.46, S, G.t);
     if (s.poisT > 0) for (let i = 0; i < 3; i++) { const k = (G.t * 0.9 + i / 3) % 1; X.globalAlpha = 1 - k; X.fillStyle = SP.INK; SP.circ(X, x + (i - 1) * S * 0.2, y - k * S * 0.5, S * 0.065); X.fillStyle = '#a6e05c'; SP.circ(X, x + (i - 1) * S * 0.2, y - k * S * 0.5, S * 0.042); X.globalAlpha = 1; }
   }
@@ -352,7 +354,7 @@ export function draw(X, G, V, ui) {
     const fade = Math.min(1, Math.max(0, (FEAST.end - f.t) / (FEAST.end - FEAST.burp))), x = (f.x + HOUSE + 0.45) * SX, y = (f.ry + 0.5) * S;
     const puff = f.burp ? 1 + 0.12 * Math.sin(Math.min(1, (f.t - FEAST.burp) / 0.25) * Math.PI) : 1; // Rülpser bläht kurz auf
     X.save(); X.globalAlpha = fade; X.translate(x, y + S * 0.3); X.scale(puff, puff); X.translate(-x, -(y + S * 0.3));
-    SP.snail(X, { ...f, eat: f.t < FEAST.burp }, x, y, S); X.restore();
+    snail(X, { ...f, eat: f.t < FEAST.burp }, x, y, S); X.restore();
   }
   X.globalAlpha = 1;
   lobbed(X, G, S, SX);
@@ -395,7 +397,8 @@ export function draw(X, G, V, ui) {
     // Augen von Schnecken im Dunkeln
     for (const s of G.snails) if (!s.lit) {
       const x = (s.x + HOUSE + 0.45) * SX, y = (s.ry + 0.5) * S;
-      X.fillStyle = '#ffe680'; const q = s.type === 'koenigin' ? 1.4 : 1; SP.ell(X, x - S * 0.39 * q, y + S * (0.33 - 0.66 * q), S * 0.04, S * 0.055); SP.ell(X, x - S * 0.15 * q, y + S * (0.33 - 0.69 * q), S * 0.04, S * 0.055);
+      if (s.shellT > 0) continue;
+      X.fillStyle = '#ffe680'; for (const [ex, ey, r] of eyeSpots(s)) SP.ell(X, x + ex * S, y + ey * S, r * S * 0.45, r * S * 0.6);
     }
     for (const f of G.flies) {
       X.globalAlpha = 0.5 + 0.5 * Math.sin(f.a * 3); X.fillStyle = '#fff2a8';
@@ -459,13 +462,13 @@ export function draw(X, G, V, ui) {
 }
 
 function plant(X, p, x, y, S, t, ammo) {
-  if (p.type === 'stein') { SP.stein(X, x, y, S); return; }
+  if (p.type === 'stein') { SP.stein(X, x, y, S, t, QU.pose(p)); return; }
   y += Math.sin(t * 2.2 + x * 0.05) * S * 0.015; // leichtes Wippen
   if (p.mv) y -= p.mv.d * S * p.mv.t / 0.3; // Velo unterwegs
   const sc = p.pop > 0 ? 1 + p.pop * 0.8 : 1;
   if (sc !== 1) { X.save(); X.translate(x, y); X.scale(sc, sc); X.translate(-x, -y); }
   if (p.boost > 0) { X.globalAlpha = Math.min(0.5, p.boost); X.fillStyle = '#ffe27a'; SP.circ(X, x, y, S * (0.4 + 0.04 * Math.sin(t * 12))); X.globalAlpha = 1; }
-  SP.helper(X, p.type, x, y, S, t, p, ammo, pose(p));
+  SP.helper(X, p.type, x, y, S, t, p, ammo, pose(p) || QU.pose(p));
   if (p.fed > 0) { const k = (t * 0.8 + x * 0.01) % 1; X.globalAlpha = 1 - k; X.strokeStyle = SP.INK; X.lineWidth = S * 0.11; X.lineCap = 'round'; const a = x + S * 0.3, b = y - S * (0.2 + k * 0.25), q = S * 0.07; for (const [c, w] of [[SP.INK, 0.11], ['#8fe35a', 0.05]]) { X.strokeStyle = c; X.lineWidth = S * w; X.beginPath(); X.moveTo(a - q, b); X.lineTo(a + q, b); X.moveTo(a, b - q); X.lineTo(a, b + q); X.stroke(); } X.globalAlpha = 1; }
   if (p.frost > 0) SP.frost(X, x, y, S, p.frost);
   if (sc !== 1) X.restore();

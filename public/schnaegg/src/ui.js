@@ -1,7 +1,7 @@
 // Gemeinsame Bausteine der Oberfläche: Icons und Figuren mit Tintenkontur.
 const INK = '#2b1a12';
 const S = `stroke="${INK}" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round"`;
-const ICONS = {
+export const ICONS = {
   // Einfarbige Bedienzeichen
   back: '<path d="M30 12L16 24l14 12" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>',
   play: '<path d="M15 10.5q0-4 3.600-2l19 12.500q3 2 0 4l-19 12.500q-3.600 2-3.600-2Z" fill="currentColor"/>',
@@ -31,8 +31,6 @@ const ICONS = {
   edit: `<rect x="5" y="14" width="29" height="29" rx="5" fill="#7fc04b" ${S}/><path d="M5 28.500h29M19.500 14v29" stroke="${INK}" stroke-width="2.600"/><path d="M20 30l3-9L37 5l7 6-14 16Z" fill="#ffc233" ${S}/><path d="M20 30l3-9 7 6Z" fill="#fff3d6" ${S}/>`,
 };
 export const ico = (k, cls = '') => `<svg class="i ${cls}" viewBox="0 0 48 48" aria-hidden="true">${ICONS[k]}</svg>`;
-// Kalenderblatt mit dem heutigen Tag
-export const calendar = (day, done) => `<svg class="i" viewBox="0 0 48 48" aria-hidden="true"><rect x="5" y="8" width="38" height="35" rx="6" fill="#fffdf6" ${S}/><path d="M5 19v-5q0-6 6-6h26q6 0 6 6v5Z" fill="#e8402a" ${S}/><path d="M15 4v8M33 4v8" ${S} stroke-width="4.500"/>${done ? '<path d="M15 31l6 6 12-13" fill="none" stroke="#4f9d36" stroke-width="5.500" stroke-linecap="round" stroke-linejoin="round"/>' : `<text x="24" y="38.500" text-anchor="middle" font-family="Bagel Fat One" font-size="18" fill="${INK}">${day}</text>`}</svg>`;
 export const starRow = n => `<span class="st">${[1, 2, 3].map(i => ico(i <= n ? 'star' : 'star0')).join('')}</span>`;
 
 // Zwei Hilfs-Canvas für alle Figuren. Neue bei jedem Aufruf würden sich unter iOS stapeln:

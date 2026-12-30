@@ -18,14 +18,13 @@ export const ACHIEVEMENTS = [
   { id: 'blumen',    name: 'Blumenstrauss',      desc: 'Erfülle 10 Sternaufgaben.',             reward: 40, test: s => s.tasks >= 10 },
   { id: 'inspektion', name: 'In Reih und Glied',  desc: 'Bestehe eine Inspektion.',              reward: 30, test: s => s.weekly >= 1 },
   { id: 'reduit',    name: 'Operation Réduit',   desc: 'Besiege General Schlarpi.',             reward: 60, test: s => s.reduit >= 1 },
-  { id: 'tag',       name: 'Tagesheld',          desc: 'Schaffe 3 Tagesaufgaben.',              reward: 25, test: s => s.daily >= 3 },
 ];
 
 // Zählerstand und Ziel für die Fortschrittsanzeige
-const GOALS = { kombo: ['combos', 1], schieber: ['shifts', 200], jaeger: ['kills', 500], koenig: ['queens', 1], bier: ['bier', 30], amsel: ['birds', 25], makellos: ['perfect', 10], nacht: ['nightWins', 1], endlos: ['bestWave', 10], tag: ['daily', 3], rezept: [recipes, 1], rezepte: [recipes, 5], blumen: ['tasks', 10], inspektion: ['weekly', 1], reduit: ['reduit', 1] };
+const GOALS = { kombo: ['combos', 1], schieber: ['shifts', 200], jaeger: ['kills', 500], koenig: ['queens', 1], bier: ['bier', 30], amsel: ['birds', 25], makellos: ['perfect', 10], nacht: ['nightWins', 1], endlos: ['bestWave', 10], rezept: [recipes, 1], rezepte: [recipes, 5], blumen: ['tasks', 10], inspektion: ['weekly', 1], reduit: ['reduit', 1] };
 export const progress = (a, stats) => { const [k, of] = GOALS[a.id]; return [Math.min(of, (typeof k === 'function' ? k(stats) : stats[k]) || 0), of]; };
 
-export const emptyStats = () => ({ combos: 0, shifts: 0, kills: 0, queens: 0, bier: 0, birds: 0, perfect: 0, nightWins: 0, bestWave: 0, daily: 0, weekly: 0, reduit: 0, tasks: 0 });
+export const emptyStats = () => ({ combos: 0, shifts: 0, kills: 0, queens: 0, bier: 0, birds: 0, perfect: 0, nightWins: 0, bestWave: 0, weekly: 0, reduit: 0, tasks: 0 });
 
 // Werte einer laufenden Runde, die zu den gespeicherten addiert werden
 export const roundStats = G => ({

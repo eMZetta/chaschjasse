@@ -2,6 +2,7 @@
 // Läuft in echter Zeit weiter, auch während das Spiel für einen Moment anhält.
 import { COLS, ROWS, HOUSE } from './config.js';
 import * as SP from './sprites.js';
+import * as SN from './snails.js';
 import { defOf } from './engine.js';
 
 const DISP = '"Bagel Fat One",Fredoka,sans-serif', MAXP = 170;
@@ -48,7 +49,7 @@ export function event(e, calm) {
   if (e.k === 'win') { if (!calm) for (const x of [0.12, 0.5, 0.88]) confetti(COLS * x, ROWS * 0.75, 34, 0.5); return; }
   if (e.k === 'queen') { queen = { t: 0, name: e.name, skin: e.skin }; if (!calm) slow = 1.1; return; }
   if (e.k === 'kill') {
-    const c = SP.SNAIL_COLORS[e.skin || e.type], boss = e.type === 'koenigin';
+    const c = SN.SNAIL_COLORS[e.skin || e.type], boss = e.type === 'koenigin';
     water(e.x, e.y, boss ? 8 : 1);
     if (e.how === 'bier') return;
     puff(e.x, e.y + 0.15, [c.c, c.d, c.l], boss ? 40 : 11, boss ? 2 : 1);
@@ -56,7 +57,7 @@ export function event(e, calm) {
     if (calm) return;
     if (c.sh || e.type === 'panzer') fling(e.skin || e.type, e.x + 0.1, e.y, boss ? 1.4 : 1);
     if (e.board) fling('brett', e.x, e.y);
-    if (SP.hasNut(e.type)) fling('nuss', e.x - 0.25, e.y - 0.15);
+    if (SN.hasNut(e.type)) fling('nuss', e.x - 0.25, e.y - 0.15);
     if (boss) { fling(e.skin === 'general' ? 'muetze' : 'krone', e.x - 0.3, e.y - 0.4, 1.4); confetti(e.x, e.y, 50, 0.6); word(e.skin === 'general' ? 'General besiegt!' : 'Königin besiegt!', COLS / 2, ROWS * 0.4, 0.8, { life: 1.9, col: '#ecccff', edge: '#7a43b8' }); stop = 0.22; slow = 1.1; }
     return;
   }
@@ -130,7 +131,7 @@ export function draw(X, V, hudDrop) {
     else { X.fillStyle = SP.INK; SP.circ(X, x, y, r * (0.5 + a * 0.5) + S * 0.018); X.fillStyle = p.col; SP.circ(X, x, y, r * (0.5 + a * 0.5)); }
   }
   X.globalAlpha = 1;
-  for (const d of debris) { X.globalAlpha = clamp((1.5 - d.t) * 4); SP.debris(X, d.kind, (d.x + HOUSE) * SX, d.y * S, S * d.k, d.a); }
+  for (const d of debris) { X.globalAlpha = clamp((1.5 - d.t) * 4); SN.debris(X, d.kind, (d.x + HOUSE) * SX, d.y * S, S * d.k, d.a); }
   X.globalAlpha = 1;
   // Wasser fliegt zum Zähler
   for (const d of drops) {
@@ -167,7 +168,7 @@ function entrance(X, { S, W, H, OX, OY }) {
   // Schriftzug rechts neben den Helferkarten, die Königin ragt oben aus dem Band heraus
   const enter = 1 - Math.pow(1 - clamp((t - 0.1) / 0.4), 3), size = Math.min(S * 2, H * 0.34), left = OX + S * 0.5, qx = W - size * 0.95;
   X.globalAlpha = clamp((2 - t) / 0.2);
-  SP.snail(X, { type: 'koenigin', skin: queen.skin, hp: 1, max: 1, wob: t * 2, hit: 0, eat: false, shellT: 0 }, qx + size * 2 * (1 - enter) - t * S * 0.1, size * 0.08, size);
+  SN.snail(X, { type: 'koenigin', skin: queen.skin, hp: 1, max: 1, wob: t * 2, hit: 0, eat: false, shellT: 0 }, qx + size * 2 * (1 - enter) - t * S * 0.1, size * 0.08, size);
   const room = qx - size * 0.85 - left, fit = Math.min(S * 0.85, room / (queen.name.length * 0.56));
   X.translate(left + room / 2 - W * 0.8 * (1 - enter) + t * S * 0.06, 0);
   lettering(X, queen.name, fit, '#ffc233', '#d8371f');

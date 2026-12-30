@@ -30,5 +30,5 @@ export function insignia(i) {
   return s;
 }
 export const badge = (i, cls = '') => `<svg class="i ${cls}" viewBox="-24 -26 48 52" aria-hidden="true">${insignia(i)}</svg>`;
-// Punkte für die Ranglisten von Tagesaufgabe und Inspektion: Sterne zählen am meisten, dann das Tempo
+// Punkte für die Rangliste der Inspektion: Sterne zählen am meisten, dann das Tempo
 export const roundPoints = G => (G.won ? G.stars * 1000 + Math.max(0, 900 - Math.round(G.t)) : G.wave * 50);

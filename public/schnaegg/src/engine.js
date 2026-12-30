@@ -48,7 +48,7 @@ const stone = () => ({ type: 'stein', lvl: 0, hp: 1, max: 1 });
 const isPlant = p => p && p.type !== 'stein';
 const plantHp = (G, k, lvl) => defOf(k).hp[lvl] * (k === 'nessel' || k === 'dornigel' ? G.M.nesselMul : 1);
 const newPlant = (G, k) => ({ type: k, lvl: 0, hp: plantHp(G, k, 0), max: plantHp(G, k, 0), cd: k === 'murmeli' ? 2 : PREPS.includes(k) ? PREP_FIRST : 0.3, load: PREPS.includes(k) ? PREP_FIRST : 0, horn: 2, ride: 1, fed: 0, boost: 0, frost: 0, off: 0, sleep: 0, pop: 0.25, throwT: 0, uses: k === 'bier' ? G.M.bierUses : 0 });
-// Zufall für Wellen; für die Tagesaufgabe mit festem Seed
+// Zufall für Wellen; für die Inspektion mit festem Seed
 let rand = Math.random;
 const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rand() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 

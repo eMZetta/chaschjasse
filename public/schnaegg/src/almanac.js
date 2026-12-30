@@ -1,22 +1,24 @@
-// Almanach: alle Helfer und Schnecken mit Bild und Werten.
+// Dienstbüchlein: alle Helfer und Schnecken mit Bild und Werten.
 import { PLANTS, SPECIALS, RECIPES, SNAILS } from './config.js';
-import { icon, snail } from './sprites.js';
+import { icon } from './sprites.js';
+import { portrait } from './snails.js';
 import { ico, sticker, freeCanvases } from './ui.js';
 import { TALKS, WHO } from './story.js';
 import { scene } from './scenes.js';
 
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
+const de = n => String(n).replace('.', ','); // Dezimalkomma
 function plantStats(k) {
-  const d = PLANTS[k] || SPECIALS[k], out = d.cost ? [['Kosten', d.cost], ['Nachladen', String(d.cd).replace('.', ',') + ' s']] : [];
+  const d = PLANTS[k] || SPECIALS[k], out = d.cost ? [['Kosten', d.cost], ['Nachladen', de(d.cd) + ' s']] : [];
   if (d.hp) out.push(['Leben', d.hp.join(' / ')]);
-  if (d.dmg && Array.isArray(d.dmg)) out.push(['Schaden', d.dmg.join(' / ').replace('.', ',')]);
-  if (d.dmg && !Array.isArray(d.dmg)) out.push(['Schaden', d.dmg]);
+  if (d.dmg && Array.isArray(d.dmg)) out.push(['Schaden', d.dmg.map(de).join(' / ')]);
+  if (d.dmg && !Array.isArray(d.dmg)) out.push(['Schaden', de(d.dmg)]);
   return out;
 }
 function snailStats(k) {
   const d = SNAILS[k];
-  return [['Leben', d.hp], ['Tempo', d.sp], ['Biss', d.bite], ['Wasser', '+' + d.rew]];
+  return [['Leben', d.hp], ['Tempo', de(d.sp)], ['Biss', de(d.bite)], ['Wasser', '+' + d.rew]];
 }
 
 // Kleine Formel: drei Helfer nebeneinander
@@ -24,9 +26,7 @@ export const formula = k => `<div class="formula">${RECIPES.find(r => r.makes ==
 export const paintFormula = el => { for (const c of el.querySelectorAll('[data-ing]')) sticker(c, 44, X => icon(X, c.dataset.ing, 44)); };
 
 const paint = (tab, k, s) => X => {
-  if (tab !== 'snails') { icon(X, k, s); return; }
-  const q = k === 'koenigin';
-  snail(X, { type: k, hp: 1, max: 1, wob: 0, hit: 0, eat: false, shellT: 0, board: k === 'turbo' }, s * 0.5, s * (q ? 0.52 : 0.46), s * (q ? 0.6 : 0.8));
+  (tab === 'snails' ? portrait : icon)(X, k, s);
 };
 
 // Links alle Einträge als Kacheln, rechts der gewählte gross mit Werten

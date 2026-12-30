@@ -1,4 +1,5 @@
 // Illustrationen für die Menüs als SVG: Titelkulisse, Hauptfiguren und Weltkarte.
+import { ICONS } from './ui.js';
 const INK = '#2b1a12';
 const num = v => +v.toFixed(1);
 
@@ -51,6 +52,30 @@ ${bed(40, 560, 330, cabbage, 5, .8)}${bed(1290, 556, 280, pumpkin, 4, .8)}${bed(
 ${grass(0, 1600, 640, '#4c9838', 46, 26)}
 ${sunflower(1480, 660, 1.3)}${sunflower(1552, 676, 1.6)}${sunflower(36, 660, 1.3)}
 </svg>`;
+
+/* ---------- Gegenstände im Titelbild ---------- */
+// Die Knöpfe im Titelbild stehen als Gegenstände in der Wiese, das Holzschild mit dem Namen kommt aus styles.css.
+// Kontur wie bei den Figuren, Boden bei y = 100.
+const thing = (body, tufts = [14, 118]) => `<svg viewBox="0 0 150 106" aria-hidden="true"><ellipse cx="75" cy="99" rx="64" ry="7" opacity=".18"/><g stroke="${INK}" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round">${body}</g>${tufts.map(x => grass(x, x + 20, 105, '#3c8230', 10, 15)).join('')}</svg>`;
+const put = (k, x, y, s) => `<g transform="translate(${x} ${y}) scale(${s})" stroke="none">${ICONS[k]}</g>`;
+const stump = '<path d="M42 72Q44 90 34 100H116Q106 90 108 72Z" fill="#8a5a35"/><path d="M54 84V94M92 82V92M74 88V97" stroke="#6b4426" stroke-width="4"/><ellipse cx="75" cy="72" rx="33" ry="9" fill="#e0b070"/><ellipse cx="75" cy="72" rx="18" ry="4.500" fill="none" stroke="#b98448" stroke-width="3"/>';
+// Gartentor: offen führt der Weg ins Endlose, sonst hängt ein Schloss daran
+const gate = open => {
+  const bush = (x, f) => `<path d="M${x} 100Q${x - 16 * f} 88 ${x - 6 * f} 76Q${x - 8 * f} 60 ${x + 8 * f} 60Q${x + 22 * f} 58 ${x + 22 * f} 74V100Z" fill="#57a548"/>`;
+  const leaf = x => [0, 1, 2, 3].map(i => `<path d="M${x + i * 16} 98V${54 - (i % 3 ? 5 : 0)}L${x + 7 + i * 16} ${46 - (i % 3 ? 5 : 0)}L${x + 14 + i * 16} ${54 - (i % 3 ? 5 : 0)}V98Z" fill="#f3e6cb"/>`).join('');
+  return thing((open ? '<path d="M44 100Q62 82 78 76Q66 70 76 62H84Q82 70 94 77Q98 86 106 100Z" fill="#e8cf9a" stroke="none"/><path d="M42 52L58 60V96L42 100ZM108 52L92 60V96L108 100Z" fill="#f3e6cb"/>' : leaf(43) + '<path d="M44 84H106" stroke-width="10"/><path d="M44 84H106" stroke="#cfb88f" stroke-width="4"/>')
+    + bush(16, 1) + bush(134, -1) + '<path d="M31 100V30H43V100ZM107 100V30H119V100Z" fill="#8a5a35"/><path d="M24 34Q75 -6 126 34L122 44Q75 8 28 44Z" fill="#b9793f"/>'
+    + (open ? '<path d="M58 22V32M92 22V32"/><path d="M50 31H100V57H50Z" fill="#fffdf6"/>' + put('endless', 54, 23, .88) : `<g transform="translate(57 50) scale(.75)" color="#ffc233"><path d="M15 22v-6a9 9 0 0 1 18 0v6" fill="none" stroke-width="13"/><path d="M15 22v-6a9 9 0 0 1 18 0v6" fill="none" stroke="#b9c4cc" stroke-width="5"/><rect x="8" y="21" width="32" height="23" rx="6" fill="#ffc233"/><path d="M24 30v5"/></g>`), [2, 128]);
+};
+const kohl = x => `<path d="M${x - 17} 66Q${x - 22} 50 ${x - 10} 48Q${x} 36 ${x + 10} 48Q${x + 22} 50 ${x + 17} 66Z" fill="#4c9a43"/><path d="M${x} 66V50M${x} 58L${x - 8} 52M${x} 58L${x + 8} 52" fill="none" stroke="#c7eb9c" stroke-width="3"/>`;
+const ruebli = x => `<path d="M${x} 62L${x - 10} 38M${x} 62V32M${x} 62L${x + 10} 38" stroke-width="12"/><path d="M${x} 62L${x - 10} 38M${x} 62V32M${x} 62L${x + 10} 38" stroke="#63b046" stroke-width="5.500"/><path d="M${x - 9} 68Q${x} 50 ${x + 9} 68Z" fill="#f58a26"/>`;
+export const DOCK = {
+  gateOpen: gate(true), gateShut: gate(false),
+  bed: thing(`${kohl(32)}${ruebli(60)}${kohl(88)}<path d="M10 66H110V98H10Z" fill="#b9793f"/><path d="M12 82H108" stroke-width="3"/><path d="M18 62H26V100H18ZM94 62H102V100H94Z" fill="#8a5a35"/>${put('garden', 92, 46, 1.14)}`),
+  book: thing(`<path d="M30 64H120V98H30Z" fill="#b9793f"/><path d="M32 81H118" stroke-width="3"/><path d="M38 64V98M112 64V98" stroke-width="3"/>${put('book', 34, 2, 1.7)}`),
+  cup: thing(stump + put('cup', 39, 4, 1.5)),
+  easel: thing(`<path d="M75 6V88M50 60L34 100M100 60L116 100" stroke-width="12"/><path d="M75 6V88M50 60L34 100M100 60L116 100" stroke="#c98b4b" stroke-width="5"/><path d="M36 14H114V74H36Z" fill="#fffdf6"/><path d="M44 22H88V66H44Z" fill="#7fc04b" stroke-width="3.500"/><path d="M44 36.500H88M44 51.500H88M58.500 22V66M73.500 22V66" stroke-width="2.500"/><circle cx="51" cy="44" r="4" fill="#e8402a" stroke-width="2.500"/><path d="M30 74H120V82H30Z" fill="#b9793f"/><path d="M80 60L85 46L108 20L118 29L95 55Z" fill="#ffc233"/><path d="M80 60L85 46L95 55Z" fill="#fff3d6"/>`),
+};
 
 /* ---------- Figuren ---------- */
 const eye = (x, y, r) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#fff" stroke="${INK}" stroke-width="11"/><g class="pupil"><circle cx="${x - 10}" cy="${y + 5}" r="${r * .46}" fill="${INK}"/><circle cx="${x - 15}" cy="${y - 2}" r="${r * .16}" fill="#fff"/></g>`;

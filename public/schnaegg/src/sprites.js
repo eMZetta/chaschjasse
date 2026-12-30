@@ -21,11 +21,11 @@ export function ink(X, d, fill, lw = 2.6) {
   if (lw) { X.strokeStyle = INK; X.lineWidth = lw; X.stroke(p); }
 }
 export function line(X, d, col, lw) { X.lineJoin = X.lineCap = 'round'; X.strokeStyle = col; X.lineWidth = lw; X.stroke(path(d)); }
-function dot(X, x, y, r, fill, lw = 2.4) {
+export function dot(X, x, y, r, fill, lw = 2.4) {
   X.beginPath(); X.arc(x, y, r, 0, Math.PI * 2); X.fillStyle = fill; X.fill();
   if (lw) { X.strokeStyle = INK; X.lineWidth = lw; X.stroke(); }
 }
-const shadow = (X, x, y, rx, ry) => { X.fillStyle = 'rgba(20,24,10,.24)'; ell(X, x, y, rx, ry); };
+export const shadow = (X, x, y, rx, ry) => { X.fillStyle = 'rgba(20,24,10,.24)'; ell(X, x, y, rx, ry); };
 export function star(X, x, y, k) {
   X.save(); X.translate(x, y); X.scale(k, k);
   ink(X, 'M0 -5L1.5 -1.7L5 -1.4L2.4 1L3.2 4.6L0 2.7L-3.2 4.6L-2.4 1L-5 -1.4L-1.5 -1.7Z', '#ffc233', 2.2);
@@ -215,6 +215,29 @@ function handsAndBall(X, D, gx, gy, dig, lvl, [a, b], toss) {
   if (D.knead > 0.3) dot(X, bx - Math.cos(o) * hr, by - Math.sin(o) * hr, 3.5, '#f6c79a');
 }
 
+/* ---------- Tierchen zu Besuch, für die Gesten aus quirks.js ---------- */
+const NO = {};
+function falter(X, x, y, t, col = '#8fb6ff') { // Schmetterling oder Motte, t in Schlägen
+  X.save(); X.translate(x, y); const w = 0.35 + 0.65 * Math.abs(Math.cos(t)); for (const d of [-1, 1]) { X.save(); X.scale(d * w, 1); ink(X, 'M0 0Q3 -9 9 -7Q12 -2 6 1Q10 5 5 7Q1 6 0 0Z', col, 1.8); X.restore(); }
+  line(X, 'M0 -4V5', INK, 2.6); X.restore();
+}
+function fliege(X, x, y, t) {
+  X.save(); X.translate(x, y); X.fillStyle = 'rgba(255,255,255,.85)'; const w = 2.6 + Math.sin(t) * 1.6; ell(X, -2.6, -3, 2.4, w); ell(X, 2.6, -3, 2.4, w);
+  X.fillStyle = INK; ell(X, 0, 0, 3.6, 2.7); X.fillStyle = '#e8402a'; circ(X, 3, -0.8, 1.2); X.restore();
+}
+function kaefer(X, x, y, a, dir, t) {
+  X.save(); X.translate(x, y); X.rotate(a); X.scale(dir, 1); X.strokeStyle = INK; X.lineWidth = 1.5; X.lineCap = 'round'; X.beginPath(); for (let i = 0; i < 3; i++) { const g = Math.sin(t * 22 + i * 2) * 1.4; X.moveTo(-3 + i * 3, -1); X.lineTo(-3 + i * 3 + g, 1.5); } X.stroke();
+  dot(X, 5, -3, 2.4, INK, 0); ink(X, 'M-6 -1Q-6 -8 0 -8Q6 -8 5.500 -1Z', '#e8402a', 1.8); X.fillStyle = INK; circ(X, -2.6, -4, 1.1); circ(X, 1.8, -5, 1.1); X.restore();
+}
+// Zwei Augen mit Blick und Blinzeln. e: [x, y] je Auge, r: Halbachsen der Pupille
+function look(X, e, rx, ry, q) {
+  if (q.lid > 0.6) { X.lineCap = 'round'; X.strokeStyle = INK; X.lineWidth = 2; X.beginPath(); for (const [x, y] of e) { X.moveTo(x - 2.6, y); X.quadraticCurveTo(x, y + 2.4, x + 2.6, y); } X.stroke(); return; }
+  const g = 1 + 0.25 * (q.wide || 0), dx = q.lx || 0, dy = q.ly || 0;
+  for (const [x, y] of e) { X.fillStyle = INK; ell(X, x + dx, y + dy, rx * g, ry * g * (1 - (q.lid || 0))); X.fillStyle = '#fff'; circ(X, x + dx + 0.6, y + dy - ry * 0.4, 0.9); }
+}
+// Offener Mund mit Zunge, m von 0 bis 1
+function maul(X, x, y, m, w = 3) { if (!(m > 0.06)) return; X.fillStyle = INK; ell(X, x, y, w * (0.7 + 0.5 * m), 1 + 4 * m); if (m > 0.35) { X.fillStyle = '#e0644e'; ell(X, x, y + 1.8 * m, w * 0.7 * m, 1.7 * m); } }
+
 const LEAF = 'M0 1Q-5 0 -8 -5L-11 -6L-9.5 -10L-12 -13L-9 -16L-10 -20L-6.5 -22L-5 -27L0 -33L5 -27L6.5 -22L10 -20L9 -16L12 -13L9.5 -10L11 -6L8 -5Q5 0 0 1Z';
 const LEAF_R = 'M0 1Q5 0 8 -5L11 -6L9.5 -10L12 -13L9 -16L10 -20L6.5 -22L5 -27L0 -33Z';
 const GREEN = [['#5fb548', '#459a3a'], ['#35a06a', '#237f57'], ['#1f8f8a', '#15706f']];
@@ -222,18 +245,24 @@ function leaf(X, lvl) {
   ink(X, LEAF, GREEN[lvl][0], 0); ink(X, LEAF_R, GREEN[lvl][1], 0); ink(X, LEAF, null, 2.4);
   line(X, 'M0 -4V-25M0 -11L-5 -15M0 -17L-4 -21', 'rgba(235,255,210,.6)', 1.5);
 }
-export function nessel(X, x, y, s, lvl, variant) {
+// Q: Haltung aus quirks.js oder null, t: Zeit für das Wiegen der Blätter
+export function nessel(X, x, y, s, lvl, variant, t = 0, Q) {
+  const q = Q || NO, flex = q.flex || 0;
   const k = s / 60 * (1 + lvl * 0.09); X.save(); X.translate(x, y + 18 * s / 60); X.scale(k, k);
-  shadow(X, 0, 4, 22, 5);
-  for (const [a, f] of [[-0.42, 1.1], [0.42, 1.1], [-1.12, 0.95], [1.12, 0.95], [0, 1.12]]) { X.save(); X.rotate(a); X.scale(f, f); leaf(X, lvl); X.restore(); }
+  shadow(X, 0, 4, 22, 5); X.translate((q.shake || 0) * 1.3, -(q.hop || 0));
+  for (const [a, f] of [[-0.42, 1.1], [0.42, 1.1], [-1.12, 0.95], [1.12, 0.95], [0, 1.12]]) { X.save(); X.rotate(a * (1 - (Math.abs(a) > 1 ? 0.38 : -0.3) * flex) + Math.sin(t * 1.7 + a * 3 + x) * 0.045 + (q.shake || 0) * 0.05); X.scale(f, f); leaf(X, lvl); X.restore(); }
   if (lvl === 2) for (const [a, b] of [[-15, -27], [15, -27], [0, -38]]) { dot(X, a, b, 3.6, '#ff8fb8', 2); X.fillStyle = '#ffe27a'; circ(X, a, b, 1.4); }
   if (variant === 'dorn') for (const a of [-1.25, -0.75, -0.22, 0.22, 0.75, 1.25]) { X.save(); X.rotate(a); ink(X, 'M-3.500 -24L0 -42L3.500 -24Z', '#e8402a', 2.2); X.restore(); }
   // grimmiges Gesicht
   ink(X, 'M-13 3Q-15 -13 0 -14Q15 -13 13 3Q0 8 -13 3Z', variant === 'dorn' ? '#c93560' : GREEN[lvl][0]);
-  X.fillStyle = '#fff'; ell(X, -5, -4.5, 3.6, 4); ell(X, 5, -4.5, 3.6, 4);
-  X.fillStyle = INK; circ(X, -4, -4, 2); circ(X, 6, -4, 2);
-  line(X, 'M-9.5 -10L-2 -7.5M9.5 -10L2 -7.5', INK, 2.2); line(X, 'M-3 2.5Q0 0 3 2.5', INK, 1.8);
+  if (q.lid > 0.6) line(X, 'M-8 -4.500Q-5 -2 -2 -4.500M2 -4.500Q5 -2 8 -4.500', INK, 2.2);
+  else { X.fillStyle = '#fff'; ell(X, -5, -4.5, 3.6, 4); ell(X, 5, -4.5, 3.6, 4); X.fillStyle = INK; circ(X, -4 + (q.lx || 0), -4 + (q.ly || 0), 2); circ(X, 6 + Math.min(0.9, q.lx || 0), -4 + (q.ly || 0), 2); }
+  line(X, q.angry ? 'M-10 -11L-1.500 -6M10 -11L1.500 -6' : 'M-9.5 -10L-2 -7.5M9.5 -10L2 -7.5', INK, 2.2);
+  if (q.angry) { ink(X, 'M-6 -0.500H6L4.500 4H-4.500Z', '#fffdf6', 1.8); line(X, 'M-2 0V3.500M2 0V3.500', INK, 1.3); } // beisst die Zähne zusammen
+  else if (q.mouth > 0.06) maul(X, 0, 1.6, q.mouth * 0.8);
+  else line(X, q.smirk > 0.4 ? 'M-3 0.500Q1 4 4.500 -0.500' : 'M-3 2.5Q0 0 3 2.5', INK, 1.8);
   if (variant === 'mauer') { for (const a of [-19, -6.5, 6.5, 19]) ink(X, `M${a - 5.5} 8V-3L${a} -8L${a + 5.5} -3V8Z`, '#b87f4a', 2.2); line(X, 'M-25 3H25', INK, 5); line(X, 'M-25 3H25', '#d49c62', 2); }
+  if (q.bug) { const f = q.bug[1]; fliege(X, Math.sin(f * 9) * 26 * (1 - f * f), -8 - 38 * Math.sin(Math.min(1, f * 1.02) * Math.PI) + 4 * Math.sin(f * 40) * (1 - f), f * 160); }
   X.restore();
 }
 
@@ -242,25 +271,44 @@ const SPINES = (() => {
   for (let i = 0; i <= 18; i++) { const a = -0.25 - i / 18 * (Math.PI + 0.1), r = i % 2 ? 27 : 20; d += `L${(Math.cos(a) * r - 3).toFixed(1)} ${(Math.sin(a) * r * 0.98 + 10).toFixed(1)}`; }
   return d + 'L-20 16Z';
 })();
-export function igel(X, x, y, s, sl, dorn) {
+// Eingerollt: eine Stachelkugel, aus der nur Nase und Backe schauen
+const BALL = (() => { let d = ''; for (let i = 0; i < 34; i++) { const a = i / 34 * Math.PI * 2, r = i % 2 ? 24 : 18.5; d += (i ? 'L' : 'M') + (Math.cos(a) * r).toFixed(1) + ' ' + (Math.sin(a) * r).toFixed(1); } return d + 'Z'; })();
+// sl: schläft, eingerollt und satt. Q: Haltung aus quirks.js oder null
+export function igel(X, x, y, s, sl, dorn, t = 0, Q) {
+  const q = Q || NO, ball = q.chew ? 0 : q.ball ?? (sl ? 1 : 0), breath = sl && !q.chew ? Math.sin(t * 2.4) : 0;
   const k = s / 60; X.save(); X.translate(x, y + 5 * k); X.scale(k, k);
-  shadow(X, 2, 20, 25, 5);
+  shadow(X, 2 + (q.dx || 0), 20, 25 - 4 * ball, 5); X.translate(q.dx || 0, -(q.hop || 0));
+  if (ball > 0.5) {
+    X.save(); X.translate(2, 20); const g = 0.82 + 0.18 * ball; X.scale(g * (1 + breath * 0.025), g * (1 - breath * 0.035)); X.translate(0, -20); X.rotate(q.roll || 0);
+    ink(X, BALL, dorn ? '#2f7a44' : '#6d4527'); line(X, 'M-14 -6L-17 -10M-6 -12L-8 -17M4 -12L5 -17M-15 5L-20 5M-10 -2L-13 -6M-2 -5L-3 -10M-8 8L-13 9M7 -6L10 -11', dorn ? '#8fd35a' : '#a87648', 2.2);
+    if (dorn) for (const [a, b] of [[-11, -8], [2, -14], [-13, 9]]) { dot(X, a, b, 3.4, '#ff8fb8', 1.8); X.fillStyle = '#ffe27a'; circ(X, a, b, 1.3); }
+    ink(X, 'M0 6Q2 -5 13 -2Q21 2 21 9Q18 17 8 17Q0 15 0 6Z', '#f0c897', 2.4); ink(X, 'M3 17Q3 12 8 12Q13 13 12 18Z', '#b98655', 2);
+    line(X, 'M6 5Q9 8 12 5', INK, 2.2); dot(X, 20, 7, 2.8, INK, 0); X.fillStyle = 'rgba(240,130,100,.6)'; ell(X, 8, 9.5, 2.8, 1.8); line(X, 'M13 11.500Q15 13 17 11.500', INK, 1.5);
+    X.restore();
+    if (sl) { // zzz und eine Nasenblase
+      X.lineWidth = 3.5; X.strokeStyle = INK; X.fillStyle = '#fff'; X.textAlign = 'left';
+      for (let i = 0; i < 2; i++) { const f = (t * 0.45 + i / 2 + 0.3) % 1; X.save(); X.globalAlpha *= Math.min(1, f * 5, (1 - f) * 3); X.font = Math.round(9 + f * 6) + 'px "Bagel Fat One",Fredoka,sans-serif'; X.strokeText('z', 13 + f * 12, -8 - f * 20); X.fillText('z', 13 + f * 12, -8 - f * 20); X.restore(); }
+      dot(X, 25, 6, 2.6 + 1.7 * breath, 'rgba(215,240,255,.85)', 1.5);
+    }
+    X.restore(); return;
+  }
+  const in2 = ball * 2, b2 = 1 + 0.09 * (q.bristle || 0); // Kopf und Beine verschwinden, bevor die Kugel fertig ist
+  X.translate(2, 20); X.scale(1 - 0.12 * in2, 1 + 0.03 * in2); X.translate(-2, -20);
   ink(X, 'M-13 14H-4V20H-14ZM6 14H14V20H5Z', '#b98655', 2.2);
+  X.save(); X.translate(-3, 14); X.scale(b2, b2); X.translate(3, -14);
   if (dorn) for (const [a, b, r] of [[-20, 0, -1.1], [-12, -11, -0.5], [0, -14, 0.1], [11, -8, 0.7]]) { X.save(); X.translate(a, b + 6); X.rotate(r); X.scale(0.62, 0.62); leaf(X, 1); X.restore(); }
   ink(X, SPINES, dorn ? '#2f7a44' : '#6d4527');
   line(X, 'M-16 5L-20 0M-10 -2L-13 -8M-2 -5L-3 -11M6 -3L8 -9M-9 7L-12 2M0 4L-1 -1', dorn ? '#8fd35a' : '#a87648', 2.2);
   if (dorn) for (const [a, b] of [[-17, 3], [-5, -6]]) { dot(X, a, b, 3.4, '#ff8fb8', 1.8); X.fillStyle = '#ffe27a'; circ(X, a, b, 1.3); }
+  X.restore();
+  X.save(); X.translate(6 - 9 * in2, 12); X.rotate((q.hr || 0) + 0.3 * in2); X.scale(1 - 0.3 * in2, 1 - 0.2 * in2); X.translate(-6, -12);
   ink(X, 'M3 3Q10 -3 17 1Q25 6 29 10Q28 15 20 17Q8 19 2 13Q0 7 3 3Z', '#f0c897');
   ink(X, 'M3 1Q2 -6 8 -5Q12 -3 10 2Z', '#d99c68', 2);
-  dot(X, 28, 9, 3, INK, 0); X.fillStyle = 'rgba(240,130,100,.55)'; ell(X, 13, 11, 3, 2);
-  if (sl) {
-    line(X, 'M13 6Q16 8.5 19 6', INK, 2);
-    X.lineWidth = 3.5; X.strokeStyle = INK; X.fillStyle = '#fff'; X.textAlign = 'left';
-    for (const [f, a, b] of [[13, 18, -11], [9, 27, -19]]) { X.font = f + 'px "Bagel Fat One",Fredoka,sans-serif'; X.strokeText('z', a, b); X.fillText('z', a, b); }
-  } else {
-    X.fillStyle = INK; ell(X, 16, 5.5, 2.1, 2.8); X.fillStyle = '#fff'; circ(X, 16.6, 4.4, 0.9);
-    line(X, 'M20 13.5Q23 15 25.5 12.5', INK, 1.6);
-  }
+  dot(X, 28, 9 + (q.nose || 0) * 1.3, 3, INK, 0); X.fillStyle = 'rgba(240,130,100,.55)'; ell(X, 13, 11, 3, 2);
+  if (q.chew) { dot(X, 16, 13, 5 + 1.4 * (q.mouth || 0), '#f0c897', 1.8); line(X, 'M13 5Q16 1.500 19 5', INK, 2.2); line(X, 'M21 14.500Q24 13 26 14', INK, 1.6); } // volle Backen, zufrieden
+  else { look(X, [[16, 5.5]], 2.1, 2.8, q); if (q.mouth > 0.06) maul(X, 22, 13.5, q.mouth * 0.8); else line(X, 'M20 13.5Q23 15 25.5 12.5', INK, 1.6); }
+  X.restore();
+  if (q.bug) { const f = q.bug[1], a = Math.abs(f - 0.5) * 2, d = f < 0.5 ? 1 : -1; falter(X, 28 + d * a * 26, 3 - a * 34 + Math.sin(f * 30) * 5 * a, a < 0.02 ? t * 2.2 : f * 90); }
   X.restore();
 }
 
@@ -275,13 +323,18 @@ export function salz(X, x, y, s) {
   X.restore();
 }
 
-export function stein(X, x, y, s) {
+const GRAT = [[-25, 12], [-23, 0], [-15, -10], [-7, -16], [3, -17], [13, -14], [20, -3], [24, 5], [24, 14]];
+export function stein(X, x, y, s, t = 0, Q) {
   const k = s / 60; X.save(); X.translate(x, y + 7 * k); X.scale(k, k);
   shadow(X, 0, 16, 27, 5);
   const form = 'M-24 13Q-27 -2 -15 -10Q-9 -20 3 -17Q16 -16 20 -3Q27 6 23 13Q0 19 -24 13Z';
   ink(X, form, '#97a0a8', 0); ink(X, 'M-23 12Q0 17 22 12Q24 8 20 2Q12 9 0 8Q-14 8 -23 12Z', '#7b858e', 0); ink(X, form, null);
   line(X, 'M-14 -5Q-9 -13 1 -12', '#ccd4da', 3.4); line(X, 'M8 -7L11 -1L8 3', '#69737b', 2);
   ink(X, 'M-24 13Q-20 6 -14 9Q-8 5 -4 10Q-6 16 -14 15Q-20 15 -24 13Z', '#63a844', 2);
+  if (Q?.bug) { // Der Käfer krabbelt über den Grat, schaut sich oben kurz um und steigt auf der anderen Seite ab
+    const f = Q.bug[1], u = f < 0.45 ? f / 0.45 * 0.5 : f < 0.6 ? 0.5 : 0.5 + (f - 0.6) / 0.4 * 0.5, i = Math.min(GRAT.length - 2, Math.floor(u * (GRAT.length - 1))), v = u * (GRAT.length - 1) - i, [ax, ay] = GRAT[i], [bx, by] = GRAT[i + 1];
+    X.save(); X.globalAlpha *= Math.min(1, f * 12, (1 - f) * 12); kaefer(X, mix(ax, bx, v), mix(ay, by, v), Math.atan2(by - ay, bx - ax), f > 0.48 && f < 0.56 ? -1 : 1, f < 0.45 || f > 0.6 ? t : 0); X.restore();
+  }
   X.restore();
 }
 
@@ -292,19 +345,28 @@ export function schloss(X, x, y, s) {
   X.restore();
 }
 
+// Eine Fliege kreist, plumpst in den Schaum, planscht auf dem Rücken und fliegt beschwipst davon
+function bad(X, f, t) {
+  if (f < 0.27) { const a = f / 0.27; fliege(X, 40 * (1 - a) * Math.cos(a * 9), -20 - 24 * (1 - a) + 6 * Math.sin(a * 14) * (1 - a), t * 60); }
+  else if (f < 0.75) { X.save(); X.translate(Math.sin(t * 1.6) * 5, -23); X.fillStyle = INK; ell(X, 0, 0, 4, 2.4); X.strokeStyle = INK; X.lineWidth = 1.4; X.lineCap = 'round'; X.beginPath(); for (let i = 0; i < 4; i++) { X.moveTo(-3 + i * 2, -1); X.lineTo(-4 + i * 2.6 + Math.sin(t * 11 + i) * 1.6, -5); } X.stroke(); X.fillStyle = '#e8402a'; circ(X, 3.6, -0.6, 1.2); ink(X, 'M-8 3Q-5 -1 -1 2Q3 -1 8 3Q3 6 -8 3Z', '#fffdf6', 0); X.restore(); }
+  else { const a = (f - 0.75) / 0.25; fliege(X, a * 34 + Math.sin(a * 16) * 7, -24 - 26 * a + Math.sin(a * 23) * 4, t * 60); }
+}
 // Bierkrug: Der Füllstand zeigt, wie viele Schnecken noch hineinpassen
-export function bier(X, x, y, s, uses) {
+export function bier(X, x, y, s, uses, t = 0, Q) {
+  const q = Q || NO;
   const k = s / 60, glas = 'M-16 -10H15L13 18Q12 21 8 21H-9Q-13 21 -14 18Z', henkel = 'M13 -5H19Q24 -4 24 4Q24 12 14 13';
   X.save(); X.translate(x, y + 2 * k); X.scale(k, k);
-  shadow(X, 1, 21, 20, 4.5);
+  shadow(X, 1, 21, 20, 4.5); X.translate(0, 21 - (q.hop || 0)); X.rotate(q.lean || 0); X.translate(0, -21);
   line(X, henkel, INK, 8.6); line(X, henkel, '#d7e6ec', 3.6);
   ink(X, glas, '#e4f0f4', 0);
   if (uses > 0) {
     X.save(); X.clip(path(glas)); const top = 17 - 27 * Math.min(1, uses / 3);
-    X.fillStyle = '#f5a81c'; X.fillRect(-20, top, 40, 40); X.fillStyle = '#ffd36b'; X.fillRect(-20, top, 40, 3); X.restore();
+    X.fillStyle = '#f5a81c'; X.fillRect(-20, top, 40, 40); X.fillStyle = '#ffd36b'; X.fillRect(-20, top, 40, 3);
+    X.fillStyle = 'rgba(255,246,200,.9)'; for (let i = 0; i < 5; i++) { const f = (t * (0.28 + i % 3 * 0.09) + i * 0.37) % 1; circ(X, -10 + i * 5 + Math.sin(t * 3 + i) * 0.8, 17 - f * (17 - top), 0.9 + i % 2 * 0.6); } X.restore(); // Bläschen steigen auf
   }
   line(X, 'M-8 -3L-7 15M8 -3L7 15', 'rgba(255,255,255,.5)', 2.6); ink(X, glas, null);
-  if (uses > 0) ink(X, 'M-18 -8Q-23 -14 -16 -18Q-14 -26 -5 -23Q2 -29 9 -22Q18 -23 18 -15Q21 -9 14 -8Q12 -2 8 -7Q3 -5 0 -8Q-6 -3 -9 -7Q-14 -5 -18 -8Z', '#fffdf6');
+  if (uses > 0) { X.save(); X.translate(0, -8); X.scale(1 + 0.05 * (q.foam || 0), 1 + 0.03 * Math.sin(t * 1.9 + x) + 0.32 * (q.foam || 0)); X.translate(0, 8); ink(X, 'M-18 -8Q-23 -14 -16 -18Q-14 -26 -5 -23Q2 -29 9 -22Q18 -23 18 -15Q21 -9 14 -8Q12 -2 8 -7Q3 -5 0 -8Q-6 -3 -9 -7Q-14 -5 -18 -8Z', '#fffdf6'); X.restore(); }
+  if (q.bug && uses > 0) bad(X, q.bug[1], t);
   for (let i = 0; i < uses; i++) dot(X, (i - (uses - 1) / 2) * 7, 26, 2.4, '#ffc233', 1.8);
   X.restore();
 }
@@ -322,70 +384,93 @@ export function amsel(X, x, y, s, t) {
   X.restore();
 }
 
-export function laterne(X, x, y, s, t, off) {
-  const k = s / 60; X.save(); X.translate(x, y); X.scale(k, k);
-  shadow(X, 0, 24, 13, 3.5);
+export function laterne(X, x, y, s, t, off, Q) {
+  const q = Q || NO, k = s / 60; X.save(); X.translate(x, y); X.scale(k, k);
+  shadow(X, 0, 24, 13, 3.5); X.translate(0, -(q.hop || 0));
   if (!off) { X.fillStyle = 'rgba(255,214,110,' + 0.26 * (0.85 + 0.15 * Math.sin(t * 5 + x)) + ')'; circ(X, 0, -10, 25); }
   ink(X, 'M-2.5 2H2.5V18H8Q10 23 8 24H-8Q-10 23 -8 18H-2.5Z', '#4d5862');
   ink(X, 'M-11 -22H11L8 3H-8Z', off ? '#5b6672' : '#ffd56e');
   if (off) line(X, 'M0 -4Q-4 -8 0 -11Q4 -14 0 -18', 'rgba(230,235,240,.7)', 2);
-  else { ink(X, 'M-4 -1Q-7 -7 0 -16Q7 -7 4 -1Z', '#fff6d0', 0); ink(X, 'M-2 -1Q-3 -5 0 -9Q3 -5 2 -1Z', '#ff9f1c', 0); }
+  else { // Die Flamme lebt: Sie züngelt, schaut und blinzelt
+    const f = 1 + 0.05 * Math.sin(t * 8 + x) + (q.flame || 0); X.save(); X.translate(0, 2); X.transform(f * 0.5 + 0.5, 0, Math.sin(t * 3.1 + x) * 0.07, f, 0, 0);
+    ink(X, 'M-5.500 -1Q-9 -8 0 -20Q9 -8 5.500 -1Q0 2 -5.500 -1Z', '#ff9f1c', 1.4); ink(X, 'M-4 -1.500Q-6 -7 0 -14Q6 -7 4 -1.500Q0 0.500 -4 -1.500Z', '#fff0a8', 0);
+    const dx = (q.lx || 0) * 0.7, dy = (q.ly || 0) * 0.7; X.fillStyle = INK; for (const a of [-2, 2]) { if (q.lid > 0.6) rr(X, a - 1.2 + dx, -6.3 + dy, 2.4, 0.9, 0.4); else ell(X, a + dx, -6 + dy, 0.95, 1.4); }
+    line(X, 'M-1.300 -3Q0 -1.800 1.300 -3', INK, 1); X.restore();
+  }
   line(X, 'M-6.5 -21L-5 2M6.5 -21L5 2', INK, 1.6);
   ink(X, 'M-14 -21Q-9 -31 0 -31Q9 -31 14 -21Z', '#4d5862'); ink(X, 'M-10 2H10V6H-10Z', '#4d5862', 2.2);
   line(X, 'M-3 -32A3 3 0 0 1 3 -32', INK, 2.4); line(X, 'M-7 -25Q-4 -28 0 -28', '#8a97a3', 2);
+  if (q.puff > 0) { X.fillStyle = `rgba(255,255,255,${0.8 * (1 - q.puff)})`; for (let i = 0; i < 3; i++) circ(X, 12 + q.puff * 12 + i * 4, -14 - q.puff * 14 - i * 3, 3 + q.puff * 3 - i * 0.6); }
+  if (q.bug) { const f = q.bug[1], a = f * 17, e = Math.min(1, f * 6, (1 - f) * 6), d = 24 + 30 * (1 - e); falter(X, Math.cos(a) * d, -10 + Math.sin(a) * d * 0.55, t * 24, '#e6d8b8'); }
   X.restore();
 }
 
-export function murmeli(X, x, y, s, pfiff) {
-  const k = s / 60; X.save(); X.translate(x, y + 5 * k); X.scale(k, k);
+export function murmeli(X, x, y, s, pfiff, t = 0, Q) {
+  const q = Q || NO, k = s / 60; X.save(); X.translate(x, y + 5 * k); X.scale(k, k);
   shadow(X, 0, 20, 20, 4.5);
-  ink(X, 'M-10 14Q-24 18 -24 8Q-18 4 -11 8Z', '#7d5230');
+  X.save(); X.translate(-11, 12); X.rotate(Math.sin(t * 2.6 + x) * 0.09); X.translate(11, -12); ink(X, 'M-10 14Q-24 18 -24 8Q-18 4 -11 8Z', '#7d5230'); X.restore(); // Schwanz
+  const up = 1 + 0.12 * (q.tall || 0) + 0.012 * Math.sin(t * 2.1 + x); X.translate(0, 20); X.scale(1 - 0.05 * (q.tall || 0), up); X.translate(0, -20); // Männchen machen, atmen
   ink(X, 'M-13 19Q-19 2 -8 -6H8Q19 2 14 19Q0 23 -13 19Z', '#b27c48');
   ink(X, 'M-6 18Q-9 3 2 1Q12 3 10 18Q2 21 -6 18Z', '#ecc99a', 0);
   ink(X, 'M-12 19Q-11 15 -5 16L-3 20H-12ZM4 20Q5 15 10 16Q15 17 14 20Z', '#7d5230', 2);
+  X.save(); X.translate(2 + (q.hx || 0), -2 + (q.hy || 0)); X.rotate(q.hr || 0); X.translate(-2, 2);
   ink(X, 'M-11 -23Q-13 -30 -7 -30Q-3 -29 -4 -24ZM7 -24Q8 -31 13 -29Q17 -26 13 -21Z', '#8d5f37', 2.2);
   ink(X, 'M-13 -12Q-13 -27 1 -27Q16 -27 17 -12Q17 -1 2 -1Q-13 -1 -13 -12Z', '#b27c48');
   ink(X, 'M-4 -9Q0 -13 6 -12Q15 -12 15 -8Q14 -3 5 -3Q-3 -3 -4 -9Z', '#f3d9b3', 0);
-  X.fillStyle = INK; ell(X, -3, -16, 2, 2.8); ell(X, 9, -16, 2, 2.8); ell(X, 5.5, -11, 2.6, 1.9);
-  X.fillStyle = '#fff'; circ(X, -2.4, -17.2, 0.9); circ(X, 9.6, -17.2, 0.9);
-  const arms = pfiff ? 'M-12 2L-4 -3M15 3L10 -2' : 'M-13 3Q-13 10 -6 10M15 3Q16 10 9 10';
-  if (pfiff) dot(X, 6, -5, 2.6, '#7a1f1a', 1.8); else ink(X, 'M4 -7.5H8V-3.5H4Z', '#fff', 1.6);
-  line(X, arms, INK, 7); line(X, arms, '#b27c48', 3);
+  X.fillStyle = 'rgba(240,130,100,.4)'; ell(X, -7, -10, 2.8, 2); ell(X, 14, -10, 1.8, 2);
+  look(X, [[-3, -16], [9, -16]], 2, 2.8, q); X.fillStyle = INK; ell(X, 5.5, -11, 2.6, 1.9);
+  if (pfiff) dot(X, 6, -5, 2.6, '#7a1f1a', 1.8); else if (q.mouth > 0.06) maul(X, 6, -5.5, q.mouth * 0.75); else ink(X, 'M4 -7.5H8V-3.5H4Z', '#fff', 1.6);
+  X.restore();
+  if (q.eat > 0) { // Gänseblümchen in den Pfoten, der Stiel wird kürzer
+    const n = 14 * (q.flower || 0) + 1; X.save(); X.translate(6, 3 + 5 * (1 - q.eat)); X.globalAlpha *= Math.min(1, q.eat * 2); X.lineCap = 'round'; for (const [c, w] of [[INK, 4], ['#63b046', 1.8]]) { X.strokeStyle = c; X.lineWidth = w; X.beginPath(); X.moveTo(0, -6); X.lineTo(2, -4 + n); X.stroke(); }
+    if (q.flower > 0.3 * q.eat) { for (let i = 0; i < 6; i++) dot(X, 2 + Math.cos(i * 1.05) * 4, -3 + n + Math.sin(i * 1.05) * 4, 2.3, '#fff', 1.2); dot(X, 2, -3 + n, 2.4, '#ffc233', 1.2); } X.restore();
+  }
+  if (q.rub > 0.02 || q.eat > 0.02) { // Pfoten zum Gesicht, ohne Path2D
+    const g = Math.max(q.rub || 0, q.eat || 0), rub = q.rub > 0, a = mix(-6, rub ? -8 : 3, g), b = mix(10, rub ? -7 + (q.rubY || 0) : 1, g), c = mix(9, rub ? 13 : 10, g), d = mix(10, rub ? -7 - (q.rubY || 0) : 1, g);
+    X.lineCap = 'round'; for (const [col, w] of [[INK, 7], ['#b27c48', 3]]) { X.strokeStyle = col; X.lineWidth = w; X.beginPath(); X.moveTo(-13, 3); X.quadraticCurveTo(-15, 8, a, b); X.moveTo(15, 3); X.quadraticCurveTo(18, 8, c, d); X.stroke(); }
+  } else { const arms = pfiff ? 'M-12 2L-4 -3M15 3L10 -2' : 'M-13 3Q-13 10 -6 10M15 3Q16 10 9 10'; line(X, arms, INK, 7); line(X, arms, '#b27c48', 3); }
   if (pfiff) for (let i = 1; i <= 3; i++) line(X, `M${15 + i * 5} ${-12 - i * 3}Q${18 + i * 6} -7 ${15 + i * 5} ${-2 + i * 3}`, 'rgba(255,255,255,.92)', 2.6);
   X.restore();
 }
 
 // Feldküche auf Rädern mit dampfendem Kessel
-export function kanone(X, x, y, s, t) {
-  const k = s / 60; X.save(); X.translate(x, y + 3 * k); X.scale(k, k);
+export function kanone(X, x, y, s, t, Q) {
+  const q = Q || NO, st = 1 + 0.6 * (q.steam || 0), k = s / 60; X.save(); X.translate(x, y + 3 * k); X.scale(k, k);
   shadow(X, 0, 23, 24, 4.5);
-  for (let i = 0; i < 3; i++) { const f = (t * 0.5 + i / 3) % 1; X.fillStyle = `rgba(255,255,255,${0.75 * (1 - f)})`; circ(X, -6 + i * 7 + Math.sin(t * 2 + i * 2) * 2, -16 - f * 15, 2.6 + f * 3); }
+  for (let i = 0; i < 3; i++) { const f = (t * 0.5 + i / 3) % 1; X.fillStyle = `rgba(255,255,255,${0.75 * (1 - f)})`; circ(X, -6 + i * 7 + Math.sin(t * 2 + i * 2) * 2, -16 - f * 15 * st, (2.6 + f * 3) * st); }
   line(X, 'M16 8L30 14', INK, 7); line(X, 'M16 8L30 14', '#5d6b3a', 2.6);
   ink(X, 'M11 -10V-27H18V-10Z', '#6b7680', 2.4); ink(X, 'M9 -30H20V-25H9Z', '#8a97a3', 2.2);
+  if (q.cover > 0.05) { X.fillStyle = INK; ell(X, -6, -8, 15, 3.4); X.fillStyle = '#b5642a'; ell(X, -6, -7.6, 12.5, 2.3); }
+  if (q.ladle > 0.02) { // Die Kelle rührt und zeigt, was es gibt
+    X.save(); X.translate(-7 + (q.stir || 0) * 5, -6 - 13 * q.ladle); X.rotate((q.stir || 0) * 0.22); line(X, 'M0 12V-7Q0 -12 5 -11', INK, 5); line(X, 'M0 12V-7Q0 -12 5 -11', '#c3ccd2', 2); X.restore(); }
+  X.save(); X.translate(-22, -8); X.rotate((q.tip || 0) * 1.6); X.translate(22, 8 - 4 * (q.cover || 0)); ink(X, 'M-22 -8Q-21 -16 -5 -16Q9 -16 10 -8Z', '#c9d3da'); line(X, 'M-16 -10Q-14 -13 -8 -13.500', '#fff', 2); dot(X, -6, -17, 2.6, '#e8402a', 2); X.restore();
   ink(X, 'M-21 -8H19L16 11Q15 14 11 14H-13Q-17 14 -18 11Z', '#6c7c44'); ink(X, 'M8 -7H18L15 12H6Z', '#54622f', 0);
   ink(X, 'M-21 -8H19L16 11Q15 14 11 14H-13Q-17 14 -18 11Z', null);
-  ink(X, 'M-22 -8Q-21 -16 -5 -16Q9 -16 10 -8Z', '#c9d3da'); line(X, 'M-16 -10Q-14 -13 -8 -13.500', '#fff', 2); dot(X, -6, -17, 2.6, '#e8402a', 2);
   ink(X, 'M-10 -3H6V8H-10Z', '#e8402a', 2.2); line(X, 'M-2 -1V6M-5.500 2.500H1.500', '#fff', 2.8);
   for (const a of [-11, 11]) { dot(X, a, 17, 7.5, '#4a3a2c', 2.6); dot(X, a, 17, 2.6, '#ffc233', 1.6); line(X, `M${a - 5} 17H${a + 5}M${a} 12V22`, 'rgba(255,255,255,.3)', 1.2); }
   X.restore();
 }
 // Zwerg auf dem Militärvelo, mit Helm
-export function velo(X, x, y, s, t, th, moving) {
-  const k = s / 60; X.save(); X.translate(x, y + 2 * k); X.scale(k, k);
-  shadow(X, 0, 25, 25, 4);
+export function velo(X, x, y, s, t, th, moving, Q) {
+  const q = Q || NO, k = s / 60; X.save(); X.translate(x, y + 2 * k); X.scale(k, k);
+  shadow(X, 0, 25, 25, 4); X.translate(0, 25 - (q.hop || 0)); X.rotate(q.lean || 0); X.translate(0, -25);
   for (const a of [-15, 15]) {
     X.beginPath(); X.arc(a, 15, 9.5, 0, Math.PI * 2); X.fillStyle = 'rgba(255,255,255,.28)'; X.fill(); X.strokeStyle = INK; X.lineWidth = 5; X.stroke(); X.strokeStyle = '#8a97a3'; X.lineWidth = 1.2;
     const w = moving ? t * 14 : 0.4; for (let i = 0; i < 3; i++) { const q = w + i * 1.05; X.beginPath(); X.moveTo(a - Math.cos(q) * 7, 15 - Math.sin(q) * 7); X.lineTo(a + Math.cos(q) * 7, 15 + Math.sin(q) * 7); X.stroke(); }
   }
   const rahmen = 'M-15 15L-7 3H10L0 15ZM10 3L15 15M10 3L12 -4H17M-7 3L-8 -1'; line(X, rahmen, INK, 6.5); line(X, rahmen, '#5d6b3a', 2.8);
   ink(X, 'M-22 -1H-10V8H-22Z', '#8a7a4c', 2.2); line(X, 'M-22 3H-10', INK, 1.4);
+  dot(X, 17, -7, 2.8, '#ffc233', 1.8); // Klingel
+  if (q.bell > 0) for (let i = 0; i < 2; i++) { const f = q.bell * 1.5 - i * 0.5; if (f <= 0 || f >= 1) continue; X.save(); X.globalAlpha *= Math.min(1, (1 - f) * 2.5); X.translate(24 + f * 6 + i * 3, -14 - f * 16); X.scale(0.85, 0.85); line(X, 'M-1 5V-6L6 -8V2', INK, 5); line(X, 'M-1 5V-6L6 -8V2', '#fffdf6', 2); dot(X, -3, 5, 2.6, '#fffdf6', 1.8); dot(X, 4, 2.5, 2.6, '#fffdf6', 1.8); X.restore(); }
   X.translate(0, -8); X.scale(0.82, 0.82);
   ink(X, 'M-10 -1Q-15 8 -12 13Q0 16 11 13Q14 8 10 -1Z', '#6c7c44'); line(X, 'M-2 12L4 22', INK, 8); line(X, 'M-2 12L4 22', '#54622f', 3.6);
   const arm = th ? 'M8 4L20 -13' : 'M8 4L18 6'; line(X, arm, INK, 9.5); line(X, arm, '#6c7c44', 4.8); if (th) dot(X, 21, -18, 4, '#9aa0a8'); dot(X, th ? 20 : 18, th ? -13 : 6, 3.8, '#f6c79a');
+  X.save(); X.translate(1, 4); X.rotate(q.hr || 0); X.translate(-1, -4);
   ink(X, 'M-12 -12Q-13 3 1 3Q14 3 13 -12Z', '#f6c79a');
   ink(X, 'M-13 -8Q-15 0 -9 4Q-6 10 1 12Q8 10 11 4Q16 0 14 -8Q10 -3 6 -3.500Q1 -5 -4 -3.500Q-10 -3 -13 -8Z', '#fffdf6', 2.4);
-  X.fillStyle = INK; ell(X, -3.5, -8.5, 1.9, 2.7); ell(X, 7.5, -8.5, 1.9, 2.7); ink(X, 'M-1.7 -4A4.2 3.500 0 1 1 6.7 -4A4.2 3.500 0 1 1 -1.7 -4Z', '#f09a76', 2);
-  ink(X, 'M-15 -11Q-15 -29 1 -29Q17 -29 17 -11Q1 -15 -15 -11Z', '#5d6b3a'); line(X, 'M-9 -18Q-7 -24 -1 -25', '#8f9f5c', 2.6); line(X, 'M-17 -11Q1 -16 19 -11', INK, 5);
+  look(X, [[-3.5, -8.5], [7.5, -8.5]], 1.9, 2.7, q); maul(X, 2.5, 4, q.mouth || 0, 2.4); if (q.ring > 0.3) line(X, 'M-2.500 2.500Q2.500 7.500 7.500 2.500', INK, 2.2);
+  ink(X, 'M-1.7 -4A4.2 3.500 0 1 1 6.7 -4A4.2 3.500 0 1 1 -1.7 -4Z', '#f09a76', 2);
+  ink(X, 'M-15 -11Q-15 -29 1 -29Q17 -29 17 -11Q1 -15 -15 -11Z', '#5d6b3a'); line(X, 'M-9 -18Q-7 -24 -1 -25', '#8f9f5c', 2.6); line(X, 'M-17 -11Q1 -16 19 -11', INK, 5); X.restore();
   X.restore();
 }
 
@@ -395,14 +480,14 @@ export function helper(X, k, x, y, s, t = 0, p = {}, ammo, pose = null) {
   const dig = p.load > 0 && !(p.throwT > 0.2) ? { q: 1 - span(p.cd, 0, p.load), lvl: p.lvl || 0, ammo } : null; // throwT über 0.2: bläst gerade ins Alphorn
   if (k === 'zwerg') zwerg(X, x, y, s, LOOK[p.variant] ?? (p.lvl || 0), th, dig, pose);
   else if (LOOK[k]) zwerg(X, x, y, s, LOOK[k], th, dig, pose);
-  else if (k === 'nessel') nessel(X, x, y, s, p.lvl || 0, p.variant);
-  else if (k === 'igel' || k === 'dornigel') igel(X, x, y, s, p.sleep > 0, k === 'dornigel');
-  else if (k === 'bier') bier(X, x, y, s, p.uses ?? 3);
-  else if (k === 'laterne') laterne(X, x, y, s, t, p.off > 0);
-  else if (k === 'murmeli') murmeli(X, x, y, s, th);
-  else if (k === 'kanone') kanone(X, x, y, s, t);
-  else if (k === 'velo') velo(X, x, y, s, t, th, !!p.mv);
-  else if (k === 'stein') stein(X, x, y, s);
+  else if (k === 'nessel') nessel(X, x, y, s, p.lvl || 0, p.variant, t, pose);
+  else if (k === 'igel' || k === 'dornigel') igel(X, x, y, s, p.sleep > 0, k === 'dornigel', t, pose);
+  else if (k === 'bier') bier(X, x, y, s, p.uses ?? 3, t, pose);
+  else if (k === 'laterne') laterne(X, x, y, s, t, p.off > 0, pose);
+  else if (k === 'murmeli') murmeli(X, x, y, s, th, t, pose);
+  else if (k === 'kanone') kanone(X, x, y, s, t, pose);
+  else if (k === 'velo') velo(X, x, y, s, t, th, !!p.mv, pose);
+  else if (k === 'stein') stein(X, x, y, s, t, pose);
 }
 // Schneehaube über eingeschneiten Helfern
 export function frost(X, x, y, s, a) {
@@ -413,141 +498,6 @@ export function frost(X, x, y, s, a) {
 
 export function stunStars(X, x, y, s, t) {
   for (let i = 0; i < 3; i++) { const a = t * 6 + i * 2.1; star(X, x + Math.cos(a) * s * 0.24, y + Math.sin(a) * s * 0.07, s / 60 * 0.95); }
-}
-
-/* ---------- Schnecken: gleiche Form und Einheiten wie das App-Icon, Boden bei y = 430 ---------- */
-export const SNAIL_COLORS = {
-  nackt:    { c: '#e88f3c', d: '#c76c22', l: '#ffc182' },
-  weinberg: { c: '#ecd0a0', d: '#cda772', l: '#fff0d2', sh: ['#b5632f', '#8f4519', '#f7d9a6'] },
-  turbo:    { c: '#a8d34a', d: '#7ea92b', l: '#dcf59a' },
-  koenigin: { c: '#c98aec', d: '#9c5cc6', l: '#ecccff', sh: ['#7a43b8', '#552a8a', '#ecccff'] },
-  schleim:  { c: '#5fd0b4', d: '#36a58b', l: '#c5fff0' },
-  panzer:   { c: '#b7a58e', d: '#8f7d67', l: '#dccdb9' },
-  berg:     { c: '#ea9ab4', d: '#c66f8d', l: '#ffd3e0' },
-  schild:   { c: '#8fb0d8', d: '#5f82b0', l: '#d3e4f8' },
-  blase:    { c: '#b7e36a', d: '#86b53c', l: '#eaffc0' },
-  wuehl:    { c: '#b58a6a', d: '#8a6346', l: '#e0bfa4' },
-  nachtkoenigin: { c: '#6f86d8', d: '#4457a0', l: '#c3cffc', sh: ['#2c2f6e', '#1b1d4a', '#ffe27a'] },
-  general:       { c: '#a9b05e', d: '#7c8440', l: '#dfe4a6', sh: ['#5d6b3a', '#3f4a28', '#ffc233'] },
-  alpkoenigin:   { c: '#a8dcf0', d: '#70aecb', l: '#ecfaff', sh: ['#4a9ac4', '#2f7299', '#ffffff'] },
-};
-const BODY = 'M62 342C54 262 102 226 154 230C210 234 232 276 244 330L404 372C452 384 486 404 480 420C478 428 468 430 456 430L112 430C78 430 66 388 62 342Z';
-const SLUG = 'M62 342C54 262 102 226 154 230C206 234 226 276 262 292C330 290 400 330 452 388C490 404 490 430 460 430L112 430C78 430 66 388 62 342Z';
-const SPIRAL = (() => { let d = ''; for (let i = 0; i <= 60; i++) { const t = i / 60, a = 2.5 - t * 14.45, q = 98 * (1 - t * 0.93); d += (i ? 'L' : 'M') + (326 + Math.cos(a) * q).toFixed(1) + ' ' + (262 + Math.sin(a) * q).toFixed(1); } return d; })();
-
-// Einzelteile um ihre eigene Mitte, für Figur und Trümmer
-function house(X, T, hit) {
-  dot(X, 0, 0, 132, hit ? '#fff' : T.sh[0], 19); if (hit) return;
-  X.save(); X.translate(-326, -262);
-  line(X, 'M222 330Q262 388 338 386Q410 378 442 316', T.sh[1], 18); line(X, SPIRAL, T.sh[2], 22); line(X, 'M248 186Q276 154 318 148', 'rgba(255,255,255,.5)', 15);
-  X.restore();
-}
-function dome(X, hit) {
-  ink(X, 'M190 384Q186 218 322 214Q460 218 462 384Q326 408 190 384Z', hit ? '#fff' : '#7d8995', 19); if (hit) return;
-  ink(X, 'M250 392Q250 250 322 214Q398 250 400 392Q326 402 250 392Z', '#98a5b1', 12); line(X, 'M220 320Q226 270 258 248', '#d3dce3', 14);
-  X.fillStyle = INK; circ(X, 216, 360, 10); circ(X, 325, 256, 10); circ(X, 325, 370, 10); circ(X, 434, 360, 10);
-}
-const CROWN = 'M84 248L72 176L112 206L148 156L184 204L222 168L214 246Q148 222 84 248Z';
-const crown = X => { ink(X, CROWN, '#ffc233', 14); X.fillStyle = '#e8402a'; circ(X, 148, 214, 11); };
-// Schirmmütze des Generals mit Goldrand
-const cap = X => {
-  ink(X, 'M72 196Q60 128 150 120Q244 126 230 196Q150 168 72 196Z', '#5d6b3a', 15); line(X, 'M92 160Q100 142 132 138', '#8f9f5c', 12);
-  ink(X, 'M78 238L74 194Q150 164 228 194L222 238Q150 212 78 238Z', '#e8402a', 14); line(X, 'M92 214Q150 190 208 214', '#ffc233', 9); ink(X, 'M42 262Q50 226 152 226Q136 252 42 262Z', '#2b1a12', 8);
-  ink(X, 'M150 140L157 156L174 158L161 169L165 186L150 177L135 186L139 169L126 158L143 156Z', '#ffc233', 8);
-};
-// Helm der Schnägge: eine halbe Nussschale
-const nut = (X, hit) => { ink(X, 'M66 252Q64 164 150 164Q236 164 236 250Q150 222 66 252Z', hit ? '#fff' : '#b98a52', 16); if (!hit) { line(X, 'M150 176V222M108 190Q116 208 110 226M192 190Q184 208 190 224', '#7a5228', 9); line(X, 'M88 206Q96 188 112 182', '#e2bd8a', 9); } };
-const NUTS = ['nackt', 'weinberg', 'turbo', 'schleim', 'panzer', 'schild', 'blase'];
-export const hasNut = type => NUTS.includes(type);
-function skateboard(X) {
-  dot(X, -16, 2, 4, '#fff3cf'); dot(X, 18, 2, 4, '#fff3cf');
-  const b = 'M-32 -7Q-28 -3 -24 -3H26Q31 -3 34 -8'; line(X, b, INK, 8); line(X, b, '#e8402a', 3.4);
-}
-// Wegfliegende Teile: Häuser, Panzer, Krone, Skateboard
-export function debris(X, kind, x, y, S, a) {
-  X.save(); X.translate(x, y); X.scale(S / 60, S / 60); X.rotate(a);
-  if (kind === 'brett') skateboard(X);
-  else {
-    X.scale(0.135, 0.135);
-    if (kind === 'krone') { X.translate(-148, -206); crown(X); }
-    else if (kind === 'muetze') { X.translate(-148, -200); cap(X); }
-    else if (kind === 'nuss') { X.translate(-150, -208); nut(X, false); }
-    else if (kind === 'panzer') { X.translate(-326, -310); dome(X, false); }
-    else house(X, SNAIL_COLORS[kind], false);
-  }
-  X.restore();
-}
-
-// sn.bare: ohne Haus, Panzer und Brett (die sind beim Besiegen weggeflogen)
-export function snail(X, sn, x, y, S) {
-  const q = sn.type === 'koenigin', k = S / 60 * (q ? 1.4 : 1), T = SNAIL_COLORS[sn.skin || sn.type], LW = 19;
-  const hit = sn.hit > 0, bare = !!sn.bare, inShell = sn.shellT > 0 && !bare, shell = !!T.sh, crawl = Math.sin(sn.wob * (sn.eat ? 14 : 5));
-  const col = hit ? '#fff' : T.c, w = crawl * 8, form = shell ? BODY : SLUG;
-  X.save(); X.translate(x, y + (q ? 16 : 20) * S / 60); X.scale(k, k);
-  const board = sn.board && !bare;
-  shadow(X, 1, board ? 4 : 0.5, 29, 4.5);
-  if (board) { skateboard(X); X.translate(0, -5); }
-  // Kriechen: Der Körper streckt und staucht sich vom Boden aus
-  X.scale(0.135 * (1 + crawl * 0.025), 0.135 * (1 - crawl * 0.03)); X.translate(-268, -430);
-  if (!inShell) {
-    X.save(); X.translate(w * 0.6, 0); line(X, 'M118 276L98 150M182 268L204 138', INK, 50); line(X, 'M118 276L98 150M182 268L204 138', col, 20); X.restore();
-    ink(X, form, col, 0);
-    if (!hit) { line(X, 'M98 408C150 418 340 418 446 412', T.d, 16); line(X, 'M86 304C92 264 118 250 148 252', T.l, 13); }
-    ink(X, form, null, LW);
-    if (!hit && (sn.type === 'nackt' || sn.type === 'turbo')) { X.fillStyle = T.d; ell(X, 262, 336, 18, 13); ell(X, 322, 352, 15, 11); ell(X, 376, 376, 12, 9); ell(X, 222, 372, 12, 9); }
-  }
-  if (sn.type === 'turbo' && !inShell) { // Stirnband
-    line(X, 'M70 290Q140 262 212 280', INK, 44); ink(X, 'M206 276L266 240L262 292Z', '#e8402a', 14); line(X, 'M70 290Q140 262 212 280', '#e8402a', 20);
-  }
-  if (sn.type === 'schleim' && !inShell) {
-    X.fillStyle = 'rgba(225,255,246,.85)'; circ(X, 250, 326, 15); circ(X, 306, 344, 10); circ(X, 352, 366, 13);
-  }
-  if (sn.type === 'panzer' && !bare) dome(X, hit);
-  if (sn.type === 'berg' && !inShell) { // Rucksack mit Schlafrolle
-    ink(X, 'M262 300Q258 206 330 204Q400 206 398 330Q330 344 262 300Z', hit ? '#fff' : '#3f78b8', LW); line(X, 'M286 268H376', INK, 13);
-    ink(X, 'M256 206Q256 178 284 178H376Q402 178 402 206Q402 232 376 232H284Q256 232 256 206Z', hit ? '#fff' : '#f2b23a', 16);
-  }
-  if (sn.type === 'blase' && !bare) { // grosse Schleimblase auf dem Rücken, wabbelt
-    const g = 1 + crawl * 0.05; X.save(); X.translate(322, 270); X.scale(g, 2 - g); dot(X, 0, 0, 104, hit ? '#fff' : 'rgba(95,208,180,.92)', 17);
-    if (!hit) { X.fillStyle = 'rgba(225,255,246,.9)'; ell(X, -38, -44, 26, 18); circ(X, 34, 30, 16); circ(X, -14, 48, 11); circ(X, 48, -18, 9); } X.restore();
-  }
-  if (sn.type === 'wuehl') { // Grabkrallen, beim Buddeln in Bewegung
-    const g = sn.dug ? Math.sin(sn.wob * 22) * 22 : 0; X.save(); X.translate(0, g);
-    ink(X, 'M60 372Q20 372 8 402Q30 400 34 410Q52 402 60 416Q84 412 92 392Q84 372 60 372Z', hit ? '#fff' : '#f0c7b4', 14); X.restore();
-  }
-  if (shell && !bare) { X.save(); X.translate(inShell ? 268 : 326, inShell ? 296 : 262); house(X, T, hit); X.restore(); }
-  if (!inShell) {
-    X.save(); X.translate(w, 0);
-    const stun = sn.stun > 0;
-    for (const [ex, ey] of [[98, 136], [206, 124]]) {
-      dot(X, ex, ey, 41, '#fff', 16); X.fillStyle = INK;
-      if (stun) { X.save(); X.translate(ex, ey); line(X, 'M-15 -15L15 15M15 -15L-15 15', INK, 12); X.restore(); }
-      else { circ(X, ex - 11, ey + 7, 20); X.fillStyle = '#fff'; circ(X, ex - 17, ey, 7); }
-    }
-    if (!stun) line(X, 'M58 90L124 108M250 76L182 98', INK, 20);
-    X.restore();
-    if (sn.eat) { // kauen
-      const o = Math.abs(crawl); X.beginPath(); X.ellipse(116, 346, 34, 14 + o * 24, 0, 0, Math.PI * 2);
-      X.fillStyle = '#7a1f1a'; X.fill(); X.strokeStyle = INK; X.lineWidth = 15; X.stroke(); X.fillStyle = '#fff'; X.fillRect(102, 334 - o * 18, 28, 12);
-    } else { ink(X, 'M86 326Q118 366 162 330Z', '#7a1f1a', 14); X.fillStyle = '#fff'; X.fillRect(108, 332, 28, 12); }
-    if (hasNut(sn.type) && !bare) nut(X, hit);
-    if (sn.type === 'berg') { // Filzhut mit Feder
-      line(X, 'M186 200Q206 166 236 166', INK, 26); line(X, 'M186 200Q206 166 236 166', '#e8402a', 11);
-      ink(X, 'M106 230Q114 184 150 188Q188 184 196 230Z', hit ? '#fff' : '#3c9456', 15); ink(X, 'M74 236Q150 206 228 236Q150 262 74 236Z', hit ? '#fff' : '#2f7a44', 15);
-    }
-    if (sn.skin === 'general' && !inShell && !hit) { for (const [a, c2] of [[0, '#e8402a'], [34, '#1f4fa8'], [68, '#ffc233']]) { line(X, `M${128 + a} 378V392`, c2, 18); dot(X, 128 + a, 404, 11, '#ffc233', 7); } line(X, 'M88 316Q106 298 124 312Q142 298 162 314', INK, 17); } // Orden und Schnauz
-    if (q && !bare) (sn.skin === 'general' ? cap : crown)(X);
-    if (q && !bare && sn.rage) { line(X, 'M60 70L130 112M250 58L176 104', '#e8402a', 22); line(X, 'M20 190Q-6 172 8 148M8 240Q-22 232 -20 206', '#fff', 14); }
-    if (sn.type === 'wuehl') { // Grubenhelm mit Lampe
-      ink(X, 'M78 236Q80 176 150 176Q220 176 224 236Z', hit ? '#fff' : '#ffc233', 15); dot(X, 120, 206, 21, '#fff6d0', 12);
-    }
-    if (sn.type === 'schild' && !bare) { // Topfdeckel als Schild
-      X.save(); X.translate(sn.stun > 0 ? -10 : 0, sn.stun > 0 ? 70 : 0); X.beginPath(); X.ellipse(18, 318, 46, 116, 0, 0, Math.PI * 2); X.fillStyle = hit ? '#fff' : '#c9d3da'; X.fill(); X.strokeStyle = INK; X.lineWidth = LW; X.stroke();
-      X.beginPath(); X.ellipse(14, 318, 26, 82, 0, 0, Math.PI * 2); X.strokeStyle = '#8d99a3'; X.lineWidth = 9; X.stroke(); dot(X, 4, 318, 20, '#e8402a', 12); line(X, 'M30 238Q44 270 46 302', '#fff', 10); X.restore();
-    }
-  }
-  X.restore();
-  if (sn.hp < sn.max && sn.boss !== 'bunker') bar(X, x - S * 0.3, y - S * (q ? 0.74 : 0.52), S * 0.6, sn.hp / sn.max, '#ee4530');
 }
 
 // Der General: breiter Balken mit Kerben für die drei Phasen. render.js zeichnet ihn über alle Schnecken
@@ -561,7 +511,7 @@ export function bossBar(X, sn, x, y, S) {
 // Icon für Shop und Menüs
 export function icon(X, k, size) {
   const m = size / 2;
-  if (k === 'zwerg') zwerg(X, m, m + size * 0.03, size * 0.88, 0, false);
+  if (k === 'zwerg') zwerg(X, m, m + size * 0.07, size * 0.82, 0, false); // die Mützenspitze braucht Platz
   else if (k === 'nessel') nessel(X, m, m + size * 0.04, size * 0.92, 0);
   else if (k === 'igel') igel(X, m - size * 0.02, m - size * 0.02, size * 0.88, false);
   else if (k === 'salz') salz(X, m, m, size * 0.86);

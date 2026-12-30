@@ -8,17 +8,19 @@ import { draw } from './render.js';
 import * as J from './juice.js';
 import * as CH from './chatter.js';
 import * as IDLE from './idle.js';
+import * as QUIRKS from './quirks.js';
 import { createStore } from './store.js';
 import * as INTRO from './intro.js';
-import { icon, snail, circ, helper } from './sprites.js';
-import { ico, calendar, starRow, sticker, freeCanvases } from './ui.js';
-import { BACKDROP, GNOME, SNAIL, GENERAL, mapLayout, mapSvg } from './scene.js';
+import { icon, circ, helper } from './sprites.js';
+import { portrait } from './snails.js';
+import { ico, starRow, sticker, freeCanvases } from './ui.js';
+import { BACKDROP, DOCK, GNOME, SNAIL, GENERAL, mapLayout, mapSvg } from './scene.js';
 import { LOGO } from './logo.js';
 import { UPGRADES, UP_COST, UP_MAX, levelReward, endlessReward } from './meta.js';
 import { drawGarden } from './garden.js';
 import { tutorialHint } from './tutorial.js';
 import { ACHIEVEMENTS, progress, emptyStats, roundStats, merge, check } from './achievements.js';
-import { dailyLevel, weeklyLevel, todayKey, weekKey, mulberry32 } from './daily.js';
+import { weeklyLevel, weekKey, mulberry32 } from './weekly.js';
 import { renderAlmanac, renderFilms, formula, paintFormula } from './almanac.js';
 import * as ED from './editor.js';
 import { CARDS } from './cards.js';
@@ -38,7 +40,7 @@ const $ = id => document.getElementById(id);
 // Eigene Verlaufs-IDs pro Kopie: Verläufe aus ausgeblendeten SVGs werden nicht gezeichnet
 const ownIds = (svg, pre) => svg.replace(/(id="|url\(#)/g, '$1' + pre);
 // Feste Bilder und Icons einsetzen
-const ART = { backdrop: BACKDROP, logo: LOGO, gnome: GNOME, snail: SNAIL };
+const ART = { backdrop: BACKDROP, logo: LOGO, gnome: GNOME, snail: SNAIL, ...DOCK };
 for (const el of document.querySelectorAll('[data-art]')) el.innerHTML = ART[el.dataset.art];
 for (const el of document.querySelectorAll('[data-ico]')) el.insertAdjacentHTML('afterbegin', ico(el.dataset.ico));
 $('zwickArt').innerHTML = ZWICK() + ownIds(GENERAL, 'funk-');
@@ -60,7 +62,7 @@ let up = store.get('up', {});
 let sound = store.get('sound', true);
 let stats = { ...emptyStats(), ...store.get('stats', {}) };
 let achDone = store.get('ach', {});
-let daily = store.get('daily', { key: 0, done: false }), weekly = store.get('weekly', { key: 0, done: false });
+let weekly = store.get('weekly', { key: 0, done: false });
 let talks = store.get('talks', store.get('story', false) ? { start: true } : {}); // schon gehörte Funksprüche
 const score = () => points({ stars, tasks, stats });
 // Wer schon gespielt hat, bekommt seinen Dienstgrad ohne Auftritt
@@ -249,11 +251,8 @@ function menu() {
   ui.running = false; G.sel = null;
   const ok = unlocked(ENDLESS_UNLOCK);
   $('endless').disabled = !ok;
-  $('endless').innerHTML = ico(ok ? 'endless' : 'lock') + '<span>' + (ok ? 'Endlos' : 'Ab ' + dayName(ENDLESS_UNLOCK)) + '</span>';
+  $('endless').innerHTML = '<i>' + (ok ? DOCK.gateOpen : DOCK.gateShut) + '</i><span>' + (ok ? 'Endlos' : 'Ab ' + dayName(ENDLESS_UNLOCK)) + '</span>';
   $('endless').setAttribute('aria-label', ok ? 'Endlos-Modus' : 'Endlos-Modus, ab ' + dayName(ENDLESS_UNLOCK));
-  $('dailyBtn').innerHTML = calendar(new Date().getDate(), dailyDone()) + '<span>Tagesaufgabe</span>';
-  $('dailyBtn').classList.toggle('fresh', !dailyDone());
-  $('dailyBtn').setAttribute('aria-label', 'Tagesaufgabe' + (dailyDone() ? ', heute geschafft' : ''));
   const next = nextLevel();
   $('playSub').textContent = next < 0 ? 'Alle Diensttage geleistet' : dayName(next) + ': ' + LEVELS[next].name;
   purse();
@@ -276,7 +275,6 @@ async function syncCloud() {
   if (await store.sync()) { if (ui.running) reloadDue = true; else location.reload(); }
 }
 const nextLevel = () => LEVELS.findIndex((_, i) => !stars[i]);
-const drawSnail = (X, k, s) => snail(X, { type: k, hp: 1, max: 1, wob: 0, hit: 0, eat: false, shellT: 0, board: k === 'turbo' }, s * 0.5, s * (k === 'koenigin' ? 0.52 : 0.46), s * (k === 'koenigin' ? 0.6 : 0.8));
 const MAP = mapLayout(LEVELS);
 function levels() {
   const next = nextLevel(), at = next < 0 ? LEVELS.length - 1 : next;
@@ -332,7 +330,7 @@ function brief(i) {
   const prev = i > 0 ? LEVELS[i - 1].plants : [];
   const newPlant = L.plants.find(k => !prev.includes(k));
   const what = L.newSnail || newPlant || L.recipe || L.plants[L.plants.length - 1] || L.preset[0][2];
-  sticker($('inIcon'), 180, X => (L.newSnail ? drawSnail(X, what, 180) : icon(X, what, 180)));
+  sticker($('inIcon'), 180, X => (L.newSnail ? portrait(X, what, 180) : icon(X, what, 180)));
   $('ovIntro').dataset.w = L.night ? 'nacht' : L.bunker ? 'berg' : L.alp ? 'alp' : 'tag';
   stamp(L.newSnail ? 'Feind erkannt' : newPlant ? 'Diensttauglich' : L.recipe ? 'Geheimrezept' : 'Streng geheim', !newPlant || !!L.newSnail);
   $('inNew').hidden = !(L.newSnail || newPlant || L.recipe || L.teach);
@@ -350,18 +348,18 @@ function taskLine(el, L, done, extra = '') {
   el.classList.toggle('open', !done); el.innerHTML = ico('flower') + `<span>${done ? 'Auftrag erfüllt' : 'Auftrag'}: ${taskText(L.task)}${extra}</span>`;
 }
 /* ---------- Helferauswahl vor der Runde ---------- */
-const event = () => (current === 'daily' ? dailyLevel() : current === 'weekly' ? weeklyLevel() : null);
+const event = () => (current === 'weekly' ? weeklyLevel() : null);
 const roundLevel = () => (event() ? event().level : typeof current === 'number' ? LEVELS[current] : null);
 // Im Endlos-Modus stehen alle freigeschalteten Helfer bereit, eigene Levels haben keine Auswahl
 const poolFor = L => (L ? L.plants : Object.keys(PLANTS).filter(k => ALL.includes(k) || helperUnlocked(k)));
-let loads = store.get('loads', {}); // letzte Auswahl je Level, Tagesaufgabe und Endlos-Modus
+let loads = store.get('loads', {}); // letzte Auswahl je Level, Inspektion und Endlos-Modus
 const chosen = L => loadout(poolFor(L), fixedFor(L), loads[current]);
 function prepare() {
   const L = roundLevel();
   if (current === 'custom' || poolFor(L).length <= SLOTS) { start(); return; }
   const types = L ? Object.keys(SNAILS_ALL).filter(k => L.waves.some(w => w.s.some(([t]) => t === k))) : [];
   freeCanvases($('ldFoes')); $('ldFoes').innerHTML = L ? '<span>Feind im Anmarsch:</span>' + types.map(k => `<canvas data-foe="${k}" role="img" aria-label="${SNAILS_ALL[k].name}"></canvas>`).join('') : '<span>Im Endlos-Modus kommen nach und nach alle Schnecken.</span>';
-  for (const c of $('ldFoes').querySelectorAll('canvas')) sticker(c, 40, X => drawSnail(X, c.dataset.foe, 40));
+  for (const c of $('ldFoes').querySelectorAll('canvas')) sticker(c, 40, X => portrait(X, c.dataset.foe, 40));
   renderLoad(L); show('ovLoad');
 }
 function renderLoad(L) {
@@ -379,7 +377,7 @@ $('ldPicks').addEventListener('click', e => {
   loads[current] = sel.includes(k) ? sel.filter(x => x !== k) : [...sel, k]; store.set('loads', loads); renderLoad(L);
 });
 $('ldGo').addEventListener('click', () => start());
-$('ldBack').addEventListener('click', () => (current === 'daily' || current === 'weekly' ? introEvent(current) : current === 'endless' ? menu() : intro(current)));
+$('ldBack').addEventListener('click', () => (current === 'weekly' ? introWeek() : current === 'endless' ? menu() : intro(current)));
 
 // Auf Stufe 3 eine von zwei Varianten wählen
 function forkCards() {
@@ -414,18 +412,18 @@ function start() {
   short = false;
   R.step(`Start ${roundName()}, Helfer ${plants.join('/')}`);
   buildShop(plants); forkWait = 0.5;
-  J.reset(); CH.reset(); IDLE.reset(); CH.resetZwick(); shownDrops = G.drops;
+  J.reset(); CH.reset(); IDLE.reset(); QUIRKS.reset(); CH.resetZwick(); shownDrops = G.drops;
   ui.running = true; ui.paused = false; show(null);
   A.music(baseSong());
 }
 const roundName = () => (typeof current === 'number' ? 'Level ' + (current + 1) : current);
 function finish() {
   if (typeof current === 'number' && LEVELS[current].shortcut && !G.won) { const n = store.get('losses', {}); store.set('losses', { ...n, [current]: (n[current] || 0) + 1 }); }
-  const isLevel = typeof current === 'number', week = current === 'weekly', isDaily = current === 'daily' || week, isCustom = current === 'custom';
-  const firstDaily = isDaily && G.won && !(week ? weeklyDone() : dailyDone());
+  const isLevel = typeof current === 'number', week = current === 'weekly', isCustom = current === 'custom';
+  const firstWeek = week && G.won && !weeklyDone();
   R.step(`Ende ${roundName()}, ${G.won ? 'gewonnen' : 'verloren'}, Welle ${G.wave}`);
-  if (isDaily) N.submit(week ? 'woche' : 'tag', roundPoints(G)); else if (current === 'endless') N.submit('endlos', G.wave);
-  const gain = isCustom ? 0 : isLevel ? levelReward(stars[current], G.stars, G.won) : isDaily ? (firstDaily ? (week ? WEEK_REWARD : 25) : 2) : endlessReward(G.wave);
+  if (week) N.submit('woche', roundPoints(G)); else if (current === 'endless') N.submit('endlos', G.wave);
+  const gain = isCustom ? 0 : isLevel ? levelReward(stars[current], G.stars, G.won) : week ? (firstWeek ? WEEK_REWARD : 2) : endlessReward(G.wave);
   const did = isLevel && G.won && !G.short && taskDone(G, LEVELS[current].task), freshTask = did && !tasks[current], total = gain + (freshTask ? TASK_REWARD : 0);
   if (freshTask) { tasks[current] = true; store.set('tasks', tasks); }
   if (isLevel) taskLine($('overTask'), LEVELS[current], did || !!tasks[current], did || tasks[current] ? '' : ` (${taskNow(G, LEVELS[current].task)})`); else $('overTask').hidden = true;
@@ -437,13 +435,12 @@ function finish() {
   $('overArt').insertAdjacentHTML('beforeend', `<q>${rep.text}</q>`); $('overStamp').textContent = rep.stamp; $('overStamp').className = 'stamp' + (rep.who === 'gen' ? ' red' : '');
   if (isLevel && G.won) { stars[current] = Math.max(stars[current] || 0, G.stars); store.set('stars', stars); }
   if (current === 'endless' && G.wave > best) { best = G.wave; store.set('best', best); }
-  if (firstDaily && week) { weekly = { key: weekKey(), done: true }; store.set('weekly', weekly); }
-  else if (firstDaily) { daily = { key: todayKey(), done: true }; store.set('daily', daily); }
+  if (firstWeek) { weekly = { key: weekKey(), done: true }; store.set('weekly', weekly); }
   // Statistik und Erfolge
   stats = merge(stats, roundStats(G));
   stats.perfect = Object.values(stars).filter(n => n === 3).length;
   stats.nightWins += isLevel && G.won && LEVELS[current].night ? 1 : 0;
-  stats.tasks = Object.keys(tasks).length; stats.bestWave = best; stats.daily += firstDaily && !week ? 1 : 0; stats.weekly += firstDaily && week ? 1 : 0;
+  stats.tasks = Object.keys(tasks).length; stats.bestWave = best; stats.weekly += firstWeek ? 1 : 0;
   if (current === LEVELS.length - 1 && G.won) stats.reduit = 1;
   store.set('stats', stats); unlockAch(stats); store.flush();
   if (G.won) navigator.storage?.persist?.().catch(() => {}); // Browser: Speicher möglichst dauerhaft behalten
@@ -454,19 +451,18 @@ function finish() {
   $('overTitle').textContent = G.won ? 'Beet gehalten!' : 'Ade Salat ...';
   $('overTxt').textContent = current === 'endless'
     ? 'Du hast bis Welle ' + G.wave + ' durchgehalten und ' + G.kills + ' Schnecken erwischt. Rekord: Welle ' + best + '.'
-    : isDaily ? (week ? (!G.won ? 'Nicht bestanden. Feldweibel Zwick drückt ein Auge zu: nochmal!' : firstDaily ? 'Inspektion bestanden! Am Montag kommt die nächste.' : 'Bestanden! Die Belohnung gab es diese Woche schon.')
-      : !G.won ? 'Die Schnecken waren heute stärker. Versuch es nochmal.' : firstDaily ? 'Tagesaufgabe geschafft! Morgen gibt es eine neue.' : 'Geschafft! Die Belohnung gab es heute schon.') + ' Punkte: ' + roundPoints(G) + '.'
+    : week ? (!G.won ? 'Nicht bestanden. Feldweibel Zwick drückt ein Auge zu: nochmal!' : firstWeek ? 'Inspektion bestanden! Am Montag kommt die nächste.' : 'Bestanden! Die Belohnung gab es diese Woche schon.') + ' Punkte: ' + roundPoints(G) + '.'
     : G.won ? (G.short ? 'Über die Abkürzung gibt es einen Stern. Für mehr spielst du alle drei Wellen.' : G.stars === 3 ? 'Ohne Verluste. Perfekt!' : 'Für 3 Sterne darf keine Schnecke durchkommen.')
     : 'Die Schnecken haben es in Welle ' + G.wave + ' von ' + G.totalWaves + ' geschafft.';
   rapport = {
-    where: isLevel ? `${dayName(current)}: ${LEVELS[current].name}` : week ? 'Inspektion der Woche' : isDaily ? 'Tagesaufgabe' : isCustom ? 'Eigenes Level' : 'Endlos-Modus',
+    where: isLevel ? `${dayName(current)}: ${LEVELS[current].name}` : week ? 'Inspektion der Woche' : isCustom ? 'Eigenes Level' : 'Endlos-Modus',
     title: current === 'endless' ? `Bis Welle ${G.wave} gehalten` : $('overTitle').textContent, stars: isLevel && G.won ? G.stars : null,
     rows: lines(G), quote: rep.text, stamp: rep.stamp, bad: rep.who === 'gen', flip: rep.who === 'gen', figure: rep.who === 'gen' ? GENERAL : ZWICK(rep),
   };
   const review = wantsReview({ asked: store.get('review', false), won: G.won, level: isLevel, queens: G.killsBy.koenigin || 0 });
   const hasNext = isLevel && G.won && current + 1 < LEVELS.length;
-  $('overMain').textContent = hasNext ? 'Nächster Tag' : isLevel && G.won ? 'Zum Dienstplan' : isDaily && G.won ? 'Zum Menü' : 'Nochmal';
-  $('overMain').onclick = hasNext ? () => intro(current + 1) : isLevel && G.won ? levels : isDaily && G.won ? menu : () => { short = false; prepare(); };
+  $('overMain').textContent = hasNext ? 'Nächster Tag' : isLevel && G.won ? 'Zum Dienstplan' : week && G.won ? 'Zum Menü' : 'Nochmal';
+  $('overMain').onclick = hasNext ? () => intro(current + 1) : isLevel && G.won ? levels : week && G.won ? menu : () => { short = false; prepare(); };
   $('again').hidden = !(isLevel && G.won); $('overShort').hidden = !shortOk();
   if (isCustom) { $('overMain').textContent = 'Zum Editor'; $('overMain').onclick = editor; $('again').hidden = false; }
   // Nach dem Sieg: Funkspruch, Schlussbild, Beförderung, dann das Ergebnis
@@ -530,7 +526,7 @@ function achList() {
     const done = achDone[a.id], [n, of] = progress(a, st);
     return `<div class="ach${done ? ' done' : ''}"><div class="medal">${ico(done ? 'cup' : 'lock')}</div><div><b>${a.name}</b><small>${a.desc}</small>${done ? '' : `<span class="prog"><i style="width:${n / of * 100}%"></i></span><em>${n}/${of}</em>`}</div><span class="gain">${done ? ico('check') : vegSvg + a.reward}</span></div>`;
   }).join('');
-  $('achN').textContent = Object.keys(achDone).length + ' von ' + ACHIEVEMENTS.length + ' erreicht';
+  $('achN').textContent = ACHIEVEMENTS.filter(a => achDone[a.id]).length + ' von ' + ACHIEVEMENTS.length + ' erreicht';
   show('ovAch'); N.services().then(ok => { $('gcBtn').hidden = !ok; });
 }
 $('rankBtn').addEventListener('click', achList);
@@ -540,16 +536,17 @@ $('gcBtn').addEventListener('click', async () => {
   N.showBoards();
 });
 
-/* ---------- Almanach ---------- */
+/* ---------- Dienstbüchlein ---------- */
+const ALL_OPEN = true; // vorläufig: alle Einträge offen, auch ohne Fortschritt. Mit false zählt wieder, was freigespielt ist
 let almTab = 'plants', almSel = null;
 // Auch wer ein Level schon vor dem neuen Funkspruch geschafft hat, darf ihn ansehen
-const filmKnown = id => !!talks[id] || stars[levelOf(id)] > 0;
+const filmKnown = id => ALL_OPEN || !!talks[id] || stars[levelOf(id)] > 0;
 $('alms').addEventListener('click', e => { const b = e.target.closest('[data-film]'); if (b) { almSel = b.dataset.film; film(TALKS[almSel], 'Ende', almanac); } });
 const seenSnail = k => LEVELS.some((L, i) => unlocked(i) && L.waves.some(w => w.s.some(([t]) => t === k)));
 function almanac() {
   for (const b of document.querySelectorAll('[data-alt]')) b.setAttribute('aria-pressed', String(b.dataset.alt === almTab));
   if (almTab === 'films') renderFilms($('alms'), filmKnown, almSel);
-  else renderAlmanac($('alms'), almTab, k => (almTab === 'snails' ? seenSnail(k) : almTab === 'recipes' ? RECIPES.find(r => r.makes === k).of.every(helperUnlocked) : helperUnlocked(k)), almSel);
+  else renderAlmanac($('alms'), almTab, k => ALL_OPEN || (almTab === 'snails' ? seenSnail(k) : almTab === 'recipes' ? RECIPES.find(r => r.makes === k).of.every(helperUnlocked) : helperUnlocked(k)), almSel);
   show('ovAlm');
 }
 $('almTabs').addEventListener('click', e => { const b = e.target.closest('[data-alt]'); if (b) { almTab = b.dataset.alt; almSel = null; almanac(); } });
@@ -616,19 +613,17 @@ $('edPlay').addEventListener('click', () => {
   current = 'custom'; start();
 });
 
-/* ---------- Tagesaufgabe ---------- */
+/* ---------- Inspektion der Woche ---------- */
 const WEEK_REWARD = 75;
-function dailyDone() { return daily.key === todayKey() && daily.done; }
 function weeklyDone() { return weekly.key === weekKey() && weekly.done; }
-function introEvent(kind) {
-  current = kind; const { level: L, seed } = event(), week = kind === 'weekly', done = week ? weeklyDone() : dailyDone();
-  const d = new Date();
-  $('inNum').textContent = week ? 'W' : d.getDate(); $('inNum').className = 'plate daily'; $('inNum').setAttribute('aria-label', week ? 'Inspektion der Woche' : 'Tagesaufgabe vom ' + d.toLocaleDateString('de-CH')); $('inDay').textContent = week ? 'Inspektion der Woche' : 'Tagesaufgabe';
-  $('inName').textContent = L.mod; $('inText').textContent = L.intro + (done ? (week ? ' (Diese Woche schon bestanden.)' : ' (Heute schon geschafft.)') : ` Belohnung: ${week ? WEEK_REWARD : 25} Gemüse.`);
+function introWeek() {
+  current = 'weekly'; const { level: L, seed } = event();
+  $('inNum').textContent = 'W'; $('inNum').className = 'plate week'; $('inNum').setAttribute('aria-label', 'Inspektion der Woche'); $('inDay').textContent = 'Inspektion der Woche';
+  $('inName').textContent = L.mod; $('inText').textContent = L.intro + (weeklyDone() ? ' (Diese Woche schon bestanden.)' : ` Belohnung: ${WEEK_REWARD} Gemüse.`);
   const star = L.night ? 'laterne' : L.extra || (L.rain ? 'weinberg' : 'zwerg');
   $('ovIntro').dataset.w = L.night ? 'nacht' : L.bunker ? 'berg' : L.alp ? 'alp' : 'tag'; stamp('Tagesbefehl', true);
-  sticker($('inIcon'), 180, X => (SNAILS_ALL[star] ? drawSnail(X, star, 180) : icon(X, star, 180)));
-  $('inNew').hidden = false; $('inNew').textContent = week ? 'Inspektion' : 'Tagesaufgabe'; $('inRec').hidden = $('inTask').hidden = true;
+  sticker($('inIcon'), 180, X => (SNAILS_ALL[star] ? portrait(X, star, 180) : icon(X, star, 180)));
+  $('inNew').hidden = false; $('inNew').textContent = 'Inspektion'; $('inRec').hidden = $('inTask').hidden = true;
   G = E.createGame({ freeShift: opts.relax, level: L, up, rng: mulberry32(seed) }); buildShop(L.plants);
   show('ovIntro');
 }
@@ -706,9 +701,8 @@ $('play').addEventListener('click', () => talk('start', levels));
 $('endless').addEventListener('click', () => { short = false; current = 'endless'; prepare(); });
 $('lvgrid').addEventListener('click', e => { const b = e.target.closest('[data-lv]'); if (b && !b.disabled) intro(+b.dataset.lv); });
 $('inGo').addEventListener('click', () => { short = false; prepare(); });
-$('inBack').addEventListener('click', () => (current === 'daily' ? menu() : levels())); // die Inspektion wird im Dienstplan gestartet
-$('weekBtn').addEventListener('click', () => introEvent('weekly'));
-$('dailyBtn').addEventListener('click', () => introEvent('daily'));
+$('inBack').addEventListener('click', levels); // auch die Inspektion wird im Dienstplan gestartet
+$('weekBtn').addEventListener('click', () => introWeek());
 $('achBtn').addEventListener('click', achList);
 $('achBack').addEventListener('click', menu);
 for (const b of document.querySelectorAll('[data-back]')) b.addEventListener('click', menu);
@@ -813,7 +807,7 @@ function loop(t) {
   if (J.knocks()) A.play(['clonk']);
   for (const k of G.fx) if (['place', 'shift', 'lost', 'march', 'wave', 'alarm'].includes(k)) chat({ k });
   if (ui.running && !ui.paused && !covered && !ui.tut) { const z = CH.zwickUpdate(G, dt); if (z) A.babble(z.side, z.text, { radio: true, max: 16 }); else speak(CH.update(G, dt)); }
-  if (ui.running && !ui.paused && !covered) IDLE.update(G, dt, ui.calm);
+  if (ui.running && !ui.paused && !covered) { IDLE.update(G, dt, ui.calm); QUIRKS.update(G, dt, ui.calm); }
   showZwick();
   if (G.fx.length) { A.play(G.fx); G.fx.length = 0; }
   for (let c = 0; c < COLS; c++) if (!ui.drag || !E.linked(G, c).includes(ui.drag.col)) G.anim[c] += (0 - G.anim[c]) * Math.min(1, dt * 14);
@@ -839,4 +833,4 @@ if ('serviceWorker' in navigator && !window.Capacitor && location.protocol === '
 }
 
 // Für automatische Tests
-window.__game = { get G() { return G; }, E, IDLE, start, intro, brief, introEvent, finale, ui, V, LEVELS };
+window.__game = { get G() { return G; }, E, IDLE, QUIRKS, start, intro, brief, introWeek, finale, ui, V, LEVELS };

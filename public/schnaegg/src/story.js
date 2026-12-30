@@ -1,6 +1,6 @@
 // Die Geschichte: kurze Funksprüche vor und nach wichtigen Levels. Jeder erscheint nur einmal.
 // Schlüssel: start (erster Tipp auf «Spielen»), vorN und nachN (Levelindex). fw = Feldweibel Zwick, gen = General Schlarpi.
-// titel: Name im Filmarchiv (Almanach). bild: Szene aus scenes.js, ort: Einblendung oben links.
+// titel: Name im Filmarchiv (Dienstbüchlein). bild: Szene aus scenes.js, ort: Einblendung oben links.
 export const WHO = {
   fw: { name: 'Feldweibel Zwick', kick: 'Réduit-Funk' },
   gen: { name: 'General Schlarpi', kick: 'Abgehörter Funkspruch' },

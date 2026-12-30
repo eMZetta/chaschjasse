@@ -16,7 +16,7 @@ export const cloud = {
   get: async () => ((await services()) ? (await call('cloudGet', { key: SAVE }))?.value ?? null : null),
   set: async value => { if (await services()) await call('cloudSet', { key: SAVE, value }); },
 };
-export const BOARDS = { endlos: 'ch.schnaeggeplag.endlos', tag: 'ch.schnaeggeplag.tag', woche: 'ch.schnaeggeplag.woche' };
+export const BOARDS = { endlos: 'ch.schnaeggeplag.endlos', woche: 'ch.schnaeggeplag.woche' };
 export const login = async () => (await services()) && (await call('login'))?.ok === true;
 export const submit = async (board, score) => { if (await services()) await call('submit', { board: BOARDS[board], score: Math.round(score) }); };
 export const showBoards = () => call('showBoards');
