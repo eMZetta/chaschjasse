@@ -1,0 +1,1 @@
+import{r as e}from"./effects-Dfd2MwSK.js";function t(){return e().calm}export{t};
