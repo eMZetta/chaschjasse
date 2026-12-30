@@ -5,6 +5,7 @@ import { portrait } from './snails.js';
 import { ico, sticker, freeCanvases } from './ui.js';
 import { TALKS, WHO } from './story.js';
 import { scene } from './scenes.js';
+import * as STAGE from './stage.js';
 
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -35,12 +36,13 @@ export function renderAlmanac(el, tab, known, sel) {
   if (!all[sel]) sel = list[0];
   const d = all[sel], ok = known(sel), stats = ok ? (tab === 'snails' ? snailStats(sel) : plantStats(sel)) : [];
   freeCanvases(el); el.innerHTML = `<div class="tiles">${list.map(k => `<button class="tile" data-entry="${k}" aria-pressed="${k === sel}"><canvas></canvas><span>${known(k) ? esc(all[k].short || all[k].name).replace(/(?<=[a-zäöü])schnecke/, '&shy;schnecke') : '???'}</span></button>`).join('')}</div>
-    <div class="sheet ${tab}"><div class="pic"><canvas></canvas></div><h3>${ok ? esc(d.name) : 'Unbekannt'}</h3>
+    <div class="sheet ${tab}"><div class="pic${ok ? ' live' : ''}"><canvas></canvas></div><h3>${ok ? esc(d.name) : 'Unbekannt'}</h3>
     ${ok && tab === 'recipes' ? formula(sel) : ''}<p>${ok ? esc(d.info || '') : 'Spiele weiter, um diesen Eintrag zu entdecken.'}</p>
     <dl>${stats.map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl></div>`;
   for (const b of el.querySelectorAll('[data-entry]')) sticker(b.querySelector('canvas'), 64, paint(tab, b.dataset.entry, 64), { locked: !known(b.dataset.entry) });
   paintFormula(el);
-  sticker(el.querySelector('.pic canvas'), 130, paint(tab, sel, 130), { locked: !ok });
+  const cv = el.querySelector('.pic canvas'); // gross und in Bewegung, Antippen zeigt die nächste Geste
+  if (ok) STAGE.enter(cv, tab, sel); else { STAGE.enter(null); sticker(cv, 130, paint(tab, sel, 130), { locked: true }); }
 }
 
 // Filmarchiv: links die Rollen, rechts das erste Bild gross. Nur ein Bild aufs Mal, um unter iOS Speicher zu sparen

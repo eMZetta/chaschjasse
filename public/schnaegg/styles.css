@@ -288,7 +288,7 @@ button.coin{border:0}#rankBtn .i{height:30px;width:28px}
 .sheet{background:var(--white);border:3px solid var(--ink);border-radius:18px;overflow:auto;display:flex;flex-direction:column;gap:6px;padding-bottom:14px;align-self:start;max-height:100%}
 .sheet>:not(.pic){margin:0 16px}
 .sheet .pic{flex:none;display:grid;place-items:center;height:clamp(104px,30vh,260px);background:linear-gradient(#8fd4f2 0 66%,#7fc04b 66%);border-bottom:3px solid var(--ink)}
-.sheet .pic canvas{height:clamp(94px,27vh,236px);width:auto}
+.sheet .pic canvas{height:clamp(94px,27vh,236px);width:auto}.sheet .pic.live{cursor:pointer;overflow:hidden}.sheet .pic.live canvas{height:100%;max-width:100%;min-height:0;object-fit:contain;aspect-ratio:260/144}
 .sheet h3{font-size:23px;margin-top:5px}.sheet p{color:var(--mute);font-size:15px;line-height:1.35}
 /* Lange Werte bekommen eine eigene Zeile */
 .sheet dl{display:flex;flex-wrap:wrap;gap:2px 18px;margin-top:2px}

@@ -236,9 +236,9 @@ function signs(X, [k, t]) {
   }
 }
 
-// Porträt für Menüs, s: Kantenlänge des Bilds
-export function portrait(X, k, s) {
-  const q = k === 'koenigin'; snail(X, { type: k, hp: 1, max: 1, wob: 0, hit: 0, eat: false, shellT: 0, board: k === 'turbo' }, s * (k === 'schild' ? 0.56 : 0.5), s * (q ? 0.55 : 0.52), s * (q ? 0.6 : 0.8));
+// Porträt für Menüs, s: Kantenlänge des Bilds. o, Q: Zustand und Haltung für die bewegte Figur im Dienstbüchlein
+export function portrait(X, k, s, o, Q) {
+  const q = k === 'koenigin'; snail(X, { type: k, hp: 1, max: 1, wob: 0, hit: 0, eat: false, shellT: 0, board: k === 'turbo', ...o }, s * (k === 'schild' ? 0.56 : 0.5), s * (q ? 0.55 : 0.52), s * (q ? 0.6 : 0.8), Q);
 }
 
 /* ---------- Die ganze Schnecke ---------- */

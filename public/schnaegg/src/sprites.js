@@ -312,9 +312,11 @@ export function igel(X, x, y, s, sl, dorn, t = 0, Q) {
   X.restore();
 }
 
-export function salz(X, x, y, s) {
+export function salz(X, x, y, s, t = 0, q = NO) {
   const k = s / 60, body = 'M-11 -8H11L14 18Q14 24 8 24H-8Q-14 24 -14 18Z'; X.save(); X.translate(x, y); X.scale(k, k);
-  shadow(X, 0, 24, 17, 4); X.rotate(0.08);
+  shadow(X, 0, 24, 17, 4);
+  if (q.grains > 0) for (let i = 0; i < 12; i++) { const f = (q.grains - i * 0.11) / 0.7; if (f <= 0 || f >= 1) continue; X.fillStyle = INK; circ(X, 26 + i % 4 * 3 + f * 9, -6 + 30 * f * f, 2.3); X.fillStyle = '#fff'; circ(X, 26 + i % 4 * 3 + f * 9, -6 + 30 * f * f, 1.4); }
+  X.translate(0, (q.shake || 0) * 2.5 - (q.hop || 0) - 5 * (q.tip || 0)); X.rotate(0.08 + 1.1 * (q.tip || 0));
   ink(X, body, '#fffdf6', 0); ink(X, 'M-12.5 4H12.5L13.5 14H-13.5Z', '#2f6bd0', 0); ink(X, body, null);
   ink(X, 'M-12 -8Q-14 -24 0 -24Q14 -24 12 -8Z', '#aab6bf');
   line(X, 'M-7 -13Q-7 -19 -2 -20', '#e8eff3', 2.2);
@@ -371,13 +373,14 @@ export function bier(X, x, y, s, uses, t = 0, Q) {
   X.restore();
 }
 
-export function amsel(X, x, y, s, t) {
+export function amsel(X, x, y, s, t, q = NO) {
   const k = s / 60; X.save(); X.translate(x, y); X.scale(k, k);
   shadow(X, 0, 27, 18, 4);
   ink(X, 'M17 -4L34 -10L32 -2L35 4L18 5Z', '#34323c');
   ink(X, 'M-20 -3Q-18 -15 -7 -13Q4 -11 14 -8Q24 -4 21 3Q15 11 0 10Q-17 9 -20 -3Z', '#45434f');
   ink(X, 'M-16 4Q-6 10 8 9Q0 4 -10 3Z', '#6a6778', 0);
-  ink(X, 'M-19 -6L-31 -2L-19 1Z', '#ff9f1c', 2.2);
+  if (q.beak > 0.1) { ink(X, 'M-18 -7L-30 -9L-20 -2Z', '#ff9f1c', 2.2); ink(X, 'M-20 -3L-28 3L-17 2Z', '#ff9f1c', 2.2); } else ink(X, 'M-19 -6L-31 -2L-19 1Z', '#ff9f1c', 2.2);
+  if (q.note > 0) for (let i = 0; i < 3; i++) { const f = q.note * 1.8 - i * 0.4; if (f <= 0 || f >= 1) continue; X.save(); X.globalAlpha *= Math.min(1, (1 - f) * 2.5); X.translate(-32 - f * 14, -8 - f * 16 + i * 3); line(X, 'M-1 5V-6L6 -8V2', INK, 5); line(X, 'M-1 5V-6L6 -8V2', '#fffdf6', 2); dot(X, -3, 5, 2.6, '#fffdf6', 1.8); dot(X, 4, 2.5, 2.6, '#fffdf6', 1.8); X.restore(); }
   dot(X, -12, -6, 3.6, '#ffd56e', 1.8); X.fillStyle = INK; circ(X, -12.8, -6, 1.7);
   X.translate(0, -4); X.scale(1, 0.35 + 0.65 * Math.cos(t * 30)); // Flügelschlag
   ink(X, 'M-4 0Q2 -24 18 -27Q16 -20 21 -18Q16 -14 20 -9Q16 -6 15 1Z', '#5a5766');
@@ -509,20 +512,17 @@ export function bossBar(X, sn, x, y, S) {
 }
 
 // Icon für Shop und Menüs
-export function icon(X, k, size) {
-  const m = size / 2;
-  if (k === 'zwerg') zwerg(X, m, m + size * 0.07, size * 0.82, 0, false); // die Mützenspitze braucht Platz
-  else if (k === 'nessel') nessel(X, m, m + size * 0.04, size * 0.92, 0);
-  else if (k === 'igel') igel(X, m - size * 0.02, m - size * 0.02, size * 0.88, false);
-  else if (k === 'salz') salz(X, m, m, size * 0.86);
-  else if (k === 'bier') bier(X, m - size * 0.03, m - size * 0.02, size * 0.84, 3);
-  else if (k === 'murmeli') murmeli(X, m + size * 0.02, m + size * 0.02, size * 0.88, false);
-  else if (k === 'laterne') laterne(X, m, m + size * 0.05, size * 0.85, 0);
-  else if (k === 'amsel') amsel(X, m - size * 0.03, m + size * 0.08, size * 0.82, 0);
-  else if (k === 'dornigel') igel(X, m, m, size * 0.84, false, true);
-  else if (k === 'kanone') kanone(X, m, m + size * 0.07, size * 0.84, 0.4);
-  else if (k === 'velo') velo(X, m, m + size * 0.05, size * 0.86, 0, false);
-  else if (LOOK[k]) zwerg(X, m - size * (k === 'alphorn' ? 0.08 : 0), m + size * (k === 'feuerzwerg' ? 0.14 : 0.04), size * (k === 'feuerzwerg' ? 0.74 : 0.84), LOOK[k], false);
+// Platz im Quadrat: [x, y, Grösse], je Anteil der Kantenlänge
+const SPOT = {
+  zwerg: [0, 0.07, 0.82], nessel: [0, 0.04, 0.92], igel: [-0.02, -0.02, 0.88], salz: [0, 0, 0.86], bier: [-0.03, -0.02, 0.84], murmeli: [0.02, 0.02, 0.88], laterne: [0, 0.05, 0.85], amsel: [-0.03, 0.08, 0.82],
+  dornigel: [0.02, 0.02, 0.76], kanone: [0, 0.07, 0.84], velo: [0, 0.05, 0.86], alphorn: [-0.08, 0.07, 0.8], feuerzwerg: [0, 0.14, 0.74],
+};
+// live: { t, p, ammo, pose } für die bewegte Figur im Dienstbüchlein, sonst ein Standbild
+export function icon(X, k, size, live) {
+  const [a, b, f] = SPOT[k] || [0, 0.07, 0.8], x = size * (0.5 + a), y = size * (0.5 + b), s = size * f, q = live?.pose || NO;
+  if (k === 'salz') salz(X, x, y, s, live?.t, q);
+  else if (k === 'amsel') amsel(X, x, y + (live ? Math.sin(live.t * 2.4) * size * 0.03 : 0), s, live ? live.t * 0.4 : 0, q);
+  else helper(X, k, x, y, s, live ? live.t : k === 'kanone' ? 0.4 : 0, live?.p, live?.ammo, live?.pose);
 }
 
 /* ---------- Boden, Wasser, Geschosse ---------- */

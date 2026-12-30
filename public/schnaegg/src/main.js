@@ -9,6 +9,7 @@ import * as J from './juice.js';
 import * as CH from './chatter.js';
 import * as IDLE from './idle.js';
 import * as QUIRKS from './quirks.js';
+import * as STAGE from './stage.js';
 import { createStore } from './store.js';
 import * as INTRO from './intro.js';
 import { icon, circ, helper } from './sprites.js';
@@ -815,6 +816,7 @@ function loop(t) {
   achT -= dt;
   if (ui.running && achT <= 0) { achT = 1; A.music(G.snails.some(s => s.type === 'koenigin') ? 'boss' : baseSong()); unlockAch(merge(stats, roundStats(G))); }
   ui.tut = ui.running && typeof current === 'number' ? tutorialHint(G, current) : null;
+  if (shown === 'ovAlm') STAGE.tick(dt, ui.calm);
   if (!covered) { draw(ctx, G, V, ui); hud(); }
   requestAnimationFrame(loop);
 }
@@ -833,4 +835,4 @@ if ('serviceWorker' in navigator && !window.Capacitor && location.protocol === '
 }
 
 // Für automatische Tests
-window.__game = { get G() { return G; }, E, IDLE, QUIRKS, start, intro, brief, introWeek, finale, ui, V, LEVELS };
+window.__game = { get G() { return G; }, E, IDLE, QUIRKS, STAGE, start, intro, brief, introWeek, finale, ui, V, LEVELS };
