@@ -1,0 +1,1 @@
+var e=`/spiel/assets/panel-main-i-QYg1Wm.webp`,t=`/spiel/assets/panel-wide-BpXqbkyo.webp`,n=`/spiel/assets/panel-tall-Hcr30DIm.webp`,r=`/spiel/assets/crest-axV3FudL.webp`;export{e as i,n,t as r,r as t};

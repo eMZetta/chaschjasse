@@ -1,1 +1,0 @@
-import{r as e}from"./effects-CEJVeiHm.js";function t(){return e().calm}export{t};
