@@ -2,7 +2,7 @@
 import * as R from './report.js';
 import { ROWS, COLS, HOUSE, PLANTS, SPECIALS, RECIPES, FORKS, SNAILS as SNAILS_ALL } from './config.js';
 import * as A from './audio.js';
-import { LEVELS, ENDLESS_UNLOCK, WORLDS, REDUIT } from './levels.js';
+import { LEVELS, BUILD, ENDLESS_UNLOCK, WORLDS, REDUIT } from './levels.js';
 import * as E from './engine.js';
 import { draw } from './render.js';
 import * as J from './juice.js';
@@ -14,10 +14,11 @@ import { createStore } from './store.js';
 import * as INTRO from './intro.js';
 import { icon, circ, helper } from './sprites.js';
 import { portrait } from './snails.js';
-import { ico, starRow, sticker, freeCanvases } from './ui.js';
-import { BACKDROP, DOCK, GNOME, SNAIL, GENERAL, mapLayout, mapSvg } from './scene.js';
+import { ico, sticker, freeCanvases } from './ui.js';
+import { BACKDROP, DOCK, GNOME, SNAIL, GENERAL } from './scene.js';
+import * as MAP from './map.js';
 import { LOGO } from './logo.js';
-import { UPGRADES, UP_COST, UP_MAX, levelReward, endlessReward } from './meta.js';
+import { UPGRADES, UP_COST, UP_MAX, upgradeOpen, levelReward, endlessReward } from './meta.js';
 import { drawGarden } from './garden.js';
 import { tutorialHint } from './tutorial.js';
 import { ACHIEVEMENTS, progress, emptyStats, roundStats, merge, check } from './achievements.js';
@@ -31,7 +32,8 @@ import { uniform } from './uniform.js';
 import { postcard, lines } from './postcard.js';
 import { wantsReview } from './review.js';
 import { PRIVACY, LICENSES, CONTACT, contactHtml, sections } from './legal.js';
-import { scene, FINALE, ZWICK, mapDeko } from './scenes.js';
+import { scene, ebenen, FINALE, ZWICK } from './scenes.js';
+import * as FILM from './film.js';
 import { RANKS, RANK_REWARD, points, rankOf, rankInfo, badge, insignia, roundPoints } from './ranks.js';
 import { SLOTS, fixedFor, loadout } from './loadout.js';
 import { TASK_REWARD, taskText, taskNow, taskDone } from './tasks.js';
@@ -98,7 +100,7 @@ function resize() {
 
   const room = (W - sl - sr - 16 + GAP) / n - GAP, flat = H < LOW && room >= 68;
   const max = flat ? 128 : W >= 1000 && H >= 700 ? 108 : 88, cw = Math.min(max, room), ch = flat ? 46 : H < LOW ? 54 : Math.min(max, Math.max(62, cw));
-  const top = y0 + ch + GAP;
+  const top = y0 + (shopKeys.length ? ch + GAP : 0); // ohne Karten (nur wischen) gehört der Platz dem Spielfeld
   const wide = Math.min((W - sl) / (COLS + HOUSE + EDGE), (W - sl - sr) / (COLS + HOUSE)); // die letzte Spalte bleibt neben der Notch
   V.S = Math.max(20, Math.min(wide, (H - bot - top) / ROWS)); V.SX = Math.max(V.S, Math.min(wide, V.S * WIDE)); V.W = W; V.H = H; V.low = H < LOW;
   V.OX = Math.round(sl + Math.max(0, W - sl - (COLS + HOUSE + EDGE) * V.SX) * 0.5);
@@ -141,9 +143,9 @@ cv.addEventListener('pointerleave', () => { if (!ui.drag) ui.hover = null; });
 cv.addEventListener('pointerdown', e => {
   if (!ui.running || G.over || ui.paused) return;
   const p = pos(e);
-  if (E.collect(G, p.x / V.SX - HOUSE, p.y / V.S)) return; // Tropfen hat Vorrang
+  const got = E.collect(G, p.x / V.SX - HOUSE, p.y / V.S); // Tropfen hat Vorrang vor dem Aufstellen, wischen darf man von dort aus trotzdem
   cv.setPointerCapture(e.pointerId); ui.hover = cellAt(p);
-  ui.drag = { x0: p.x, y0: p.y, col: Math.floor(p.x / V.SX - HOUSE), mode: null, dy: 0, preview: null };
+  ui.drag = { x0: p.x, y0: p.y, col: Math.floor(p.x / V.SX - HOUSE), mode: null, dy: 0, preview: null, got };
 });
 cv.addEventListener('pointermove', e => {
   const d = ui.drag;
@@ -168,7 +170,7 @@ cv.addEventListener('pointerup', e => {
     } else if (d.preview && d.preview.why) hint(d.preview.why);
     return;
   }
-  if (!d.mode) tap(d.x0, d.y0);
+  if (!d.mode && !d.got) tap(d.x0, d.y0);
 });
 cv.addEventListener('pointercancel', () => { ui.drag = null; });
 
@@ -178,7 +180,7 @@ function tap(x, y) {
   if (!G.sel) {
     const p = G.grid[r][c];
     if (p) E.float(G, p.type === 'stein' ? 'Stein' : E.nameOf(p) + (p.lvl ? ' Stufe ' + (p.lvl + 1) : ''), c + 0.5, r, '#fff');
-    else hint('Wähle zuerst einen Helfer.');
+    else hint(G.swipe ? 'Wische hoch oder runter.' : 'Wähle zuerst einen Helfer.');
     return;
   }
   const why = E.place(G, G.sel, r, c);
@@ -264,9 +266,9 @@ function menu() {
 // Der Zwerg trägt Abzeichen und Ausrüstung deines Dienstgrads
 function pinBadge(svg) {
   for (const e of svg.querySelectorAll('.grad')) e.remove(); if (!rank) return;
-  const { back, front } = uniform(rank), body = svg.querySelector('.breathe');
-  for (const [html, put] of [[back, 'prepend'], [front, 'append']]) {
-    const g = document.createElementNS('http://www.w3.org/2000/svg', 'g'); g.setAttribute('class', 'grad'); g.innerHTML = html; body[put](g);
+  const { back, front, head } = uniform(rank), body = svg.querySelector('.breathe'), kopf = svg.querySelector('[data-g="head"]');
+  for (const [html, put, into] of [[back, 'prepend', body], [front, 'append', body], [head, 'append', kopf]]) {
+    const g = document.createElementNS('http://www.w3.org/2000/svg', 'g'); g.setAttribute('class', 'grad'); g.innerHTML = html; into[put](g);
   }
 }
 // iCloud: im Menü nachsehen, ob ein anderes Gerät weiter ist
@@ -276,32 +278,23 @@ async function syncCloud() {
   if (await store.sync()) { if (ui.running) reloadDue = true; else location.reload(); }
 }
 const nextLevel = () => LEVELS.findIndex((_, i) => !stars[i]);
-const MAP = mapLayout(LEVELS);
+const PLAN = MAP.plan(LEVELS);
+let siege = null; // eben gewonnenes Level { i, had }: Die Karte spielt den Vormarsch ab, sobald sie aufgeht
 function levels() {
-  const next = nextLevel(), at = next < 0 ? LEVELS.length - 1 : next;
-  const pos = (x, y) => `left:${x / MAP.W * 100}%;top:${y / MAP.H * 100}%`;
-  const signs = MAP.worlds.map(({ w, x0, idx }) => {
-    const got = idx.reduce((a, i) => a + (stars[i] || 0), 0);
-    return `<div class="sign w${w}" style="${pos(x0 + 94, 226)}"><b>${WORLDS[w]}</b><span>${ico('star')}${got}/${idx.length * 3}</span></div>`;
-  }).join('');
-  const nodes = LEVELS.map((L, i) => {
-    const ok = unlocked(i), n = MAP.nodes[i];
-    return `<button class="node w${L.world}${i === next ? ' cur' : ''}" data-lv="${i}" style="${pos(n.x, n.y)}" ${ok ? '' : 'disabled'} aria-label="${dayName(i)}: ${L.name}${ok ? ', ' + (stars[i] || 0) + ' von 3 Sternen' + (tasks[i] ? ', Aufgabe erfüllt' : '') : ', gesperrt'}"><span class="plate w${L.world}">${ok ? i + 1 : ico('lock')}</span>${stars[i] ? starRow(stars[i]) : ''}${tasks[i] ? ico('flower', 'fl') : ''}</button>`;
-  }).join('');
-  const pin = `<div class="pin" style="${pos(MAP.nodes[at].x, MAP.nodes[at].y)}">${ownIds(GNOME, 'pin-')}</div>`;
-  $('lvgrid').innerHTML = `<div class="mapin" style="aspect-ratio:${MAP.W}/${MAP.H}">${mapSvg(MAP, at, mapDeko(MAP))}${signs}${nodes}${pin}</div>`;
+  const el = $('lvgrid'), v = siege; siege = null;
+  MAP.open(el, PLAN, { levels: LEVELS, stars, tasks, next: nextLevel(), from: v?.i, had: v?.had, day: dayName, calm: ui.calm, play: A.play, babble: (who, t) => A.babble(who, t, { max: 9 }) });
   $('weekBtn').hidden = !unlocked(ENDLESS_UNLOCK); $('weekBtn').classList.toggle('fresh', !weeklyDone()); $('weekBtn').setAttribute('aria-label', 'Inspektion der Woche' + (weeklyDone() ? ', bestanden' : ''));
-  pinBadge($('lvgrid').querySelector('.fig-gnome')); purse(); show('ovLevels');
-  const el = $('lvgrid'); el.scrollLeft = MAP.nodes[at].x / MAP.W * el.scrollWidth - el.clientWidth / 2;
+  pinBadge(el.querySelector('.fig-gnome')); purse(); A.music('menu'); show('ovLevels'); MAP.center();
 }
 // Karte mit Mausrad und Ziehen bewegen (Touch scrollt von selbst)
 {
   const el = $('lvgrid'); let drag = null, moved = false;
-  el.addEventListener('wheel', e => { if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) { el.scrollLeft += e.deltaY; e.preventDefault(); } }, { passive: false });
-  el.addEventListener('pointerdown', e => { moved = false; if (e.pointerType === 'mouse') drag = { x: e.clientX, s: el.scrollLeft }; });
+  el.addEventListener('wheel', e => { if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) { MAP.hands(); el.scrollLeft += e.deltaY; e.preventDefault(); } }, { passive: false });
+  el.addEventListener('pointerdown', e => { moved = false; MAP.hands(); if (e.pointerType === 'mouse') drag = { x: e.clientX, s: el.scrollLeft }; });
   window.addEventListener('pointermove', e => { if (!drag) return; const d = e.clientX - drag.x; if (Math.abs(d) > 6) moved = true; if (moved) el.scrollLeft = drag.s - d; });
   window.addEventListener('pointerup', () => { drag = null; });
-  el.addEventListener('click', e => { if (moved) { e.stopPropagation(); e.preventDefault(); } }, true);
+  // Während des Vormarschs bringt ein Tipp den Zwerg sofort ans Ziel, erst der nächste wählt ein Level
+  el.addEventListener('click', e => { if (moved || MAP.skip() || MAP.tap(e)) { e.stopPropagation(); e.preventDefault(); } }, true);
 }
 /* ---------- Funksprüche ---------- */
 // Zeigt die Szene, falls es sie gibt und sie neu ist, und macht danach mit then weiter
@@ -313,13 +306,16 @@ function film(T, go, then) {
   let n = 0;
   const line = () => {
     const l = T.lines[n], w = WHO[l.who], end = n === T.lines.length - 1;
-    $('stScene').innerHTML = ownIds(scene(l.bild), 'story-'); $('ovStory').className = 'ov screen story ' + l.who; $('stOrt').textContent = l.ort;
+    const E = !ui.calm && ebenen(l.bild); FILM.stop(); $('stScene').innerHTML = ownIds(E || scene(l.bild), 'story-'); $('ovStory').className = 'ov screen story ' + l.who; $('stOrt').textContent = l.ort;
     $('stKick').textContent = w.kick; $('stKick').className = l.who; $('stWho').textContent = l.title || w.name; $('stText').textContent = l.text;
     $('stGo').innerHTML = end ? ico('play') + go : 'Weiter';
     A.babble(l.who, l.text, { radio: true });
+    show('ovStory'); FILM.play($('stScene'), l.bild, ui.calm);
   };
-  $('stGo').onclick = () => { if (++n < T.lines.length) { line(); return; } A.hush(); then(); $('stScene').innerHTML = ''; };
-  line(); show('ovStory');
+  // Läuft das Bild noch, beendet der erste Tipp die Bewegung, der zweite blättert weiter
+  $('stScene').onclick = FILM.finish;
+  $('stGo').onclick = () => { if (FILM.busy()) { FILM.finish(); return; } if (++n < T.lines.length) { line(); return; } A.hush(); then(); FILM.stop(); $('stScene').innerHTML = ''; };
+  line();
 }
 const stamp = (t, red) => { $('inStamp').textContent = t; $('inStamp').className = 'stamp' + (red ? ' red' : ''); };
 const intro = i => talk('vor' + i, () => brief(i));
@@ -328,14 +324,13 @@ function brief(i) {
   $('inNum').textContent = i + 1; $('inNum').className = 'plate w' + L.world; $('inNum').setAttribute('aria-label', dayName(i)); $('inDay').textContent = i < RS_DAYS ? `Gartezwärg-RS, Tag ${i + 1} von ${RS_DAYS}` : dayName(i);
   $('inName').textContent = L.name; $('inText').textContent = L.intro;
   // Neues zeigen: neuer Helfer oder neue Schnecke
-  const prev = i > 0 ? LEVELS[i - 1].plants : [];
-  const newPlant = L.plants.find(k => !prev.includes(k));
-  const what = L.newSnail || newPlant || L.recipe || L.plants[L.plants.length - 1] || L.preset[0][2];
+  const newPlant = i > 0 && L.helpers.find(k => !LEVELS.slice(0, i).some(p => p.helpers.includes(k)));
+  const what = L.newSnail || newPlant || L.recipe || (L.teach === 'Steine' ? 'stein' : L.helpers[0]);
   sticker($('inIcon'), 180, X => (L.newSnail ? portrait(X, what, 180) : icon(X, what, 180)));
   $('ovIntro').dataset.w = L.night ? 'nacht' : L.bunker ? 'berg' : L.alp ? 'alp' : 'tag';
   stamp(L.newSnail ? 'Feind erkannt' : newPlant ? 'Diensttauglich' : L.recipe ? 'Geheimrezept' : 'Streng geheim', !newPlant || !!L.newSnail);
   $('inNew').hidden = !(L.newSnail || newPlant || L.recipe || L.teach);
-  $('inNew').textContent = 'Neu: ' + (L.teach || (SNAILS_ALL[what] || E.defOf(what)).name);
+  $('inNew').textContent = 'Neu: ' + (L.teach || (SNAILS_ALL[what] || E.defOf(what))?.name);
   $('inRec').hidden = !L.recipe;
   freeCanvases($('inRec')); if (L.recipe) { $('inRec').innerHTML = formula(L.recipe) + `<span>Rezept: ergibt ${SPECIALS[L.recipe].name}</span>`; paintFormula($('inRec')); }
   taskLine($('inTask'), L, !!tasks[i]); $('inShort').hidden = !shortOk();
@@ -434,6 +429,7 @@ function finish() {
   $('ovOver').classList.toggle('won', !!G.won); $('overArt').className = 'cheer ' + rep.who;
   $('overArt').innerHTML = rep.who === 'gen' ? ownIds(GENERAL, 'over-') : ZWICK(rep);
   $('overArt').insertAdjacentHTML('beforeend', `<q>${rep.text}</q>`); $('overStamp').textContent = rep.stamp; $('overStamp').className = 'stamp' + (rep.who === 'gen' ? ' red' : '');
+  if (isLevel && G.won) siege = { i: current, had: siege?.i === current ? siege.had : stars[current] || 0 };
   if (isLevel && G.won) { stars[current] = Math.max(stars[current] || 0, G.stars); store.set('stars', stars); }
   if (current === 'endless' && G.wave > best) { best = G.wave; store.set('best', best); }
   if (firstWeek) { weekly = { key: weekKey(), done: true }; store.set('weekly', weekly); }
@@ -461,9 +457,8 @@ function finish() {
     rows: lines(G), quote: rep.text, stamp: rep.stamp, bad: rep.who === 'gen', flip: rep.who === 'gen', figure: rep.who === 'gen' ? GENERAL : ZWICK(rep),
   };
   const review = wantsReview({ asked: store.get('review', false), won: G.won, level: isLevel, queens: G.killsBy.koenigin || 0 });
-  const hasNext = isLevel && G.won && current + 1 < LEVELS.length;
-  $('overMain').textContent = hasNext ? 'Nächster Tag' : isLevel && G.won ? 'Zum Dienstplan' : week && G.won ? 'Zum Menü' : 'Nochmal';
-  $('overMain').onclick = hasNext ? () => intro(current + 1) : isLevel && G.won ? levels : week && G.won ? menu : () => { short = false; prepare(); };
+  $('overMain').textContent = isLevel && G.won ? 'Weiter' : week && G.won ? 'Zum Menü' : 'Nochmal';
+  $('overMain').onclick = isLevel && G.won ? levels : week && G.won ? menu : () => { short = false; prepare(); };
   $('again').hidden = !(isLevel && G.won); $('overShort').hidden = !shortOk();
   if (isCustom) { $('overMain').textContent = 'Zum Editor'; $('overMain').onclick = editor; $('again').hidden = false; }
   // Nach dem Sieg: Funkspruch, Schlussbild, Beförderung, dann das Ergebnis
@@ -632,7 +627,7 @@ function introWeek() {
 /* ---------- Garten ---------- */
 const vegSvg = ico('veg');
 let gardenFrom = 'ovMenu';
-function helperUnlocked(k) { return !k || LEVELS.some((L, i) => unlocked(i) && (L.plants.includes(k) || L.preset?.some(p => p[2] === k))); }
+function helperUnlocked(k) { return !k || LEVELS.some((L, i) => unlocked(i) && L.helpers.includes(k)); }
 function upIcon(X, key) {
   if (key === 'wasser') {
     X.fillStyle = '#5ab8ff'; X.beginPath(); X.moveTo(22, 6); X.quadraticCurveTo(10, 22, 12, 28); X.arc(22, 28, 10, Math.PI, 0, true); X.quadraticCurveTo(34, 22, 22, 6); X.fill();
@@ -652,8 +647,8 @@ function garden(from) {
   const total = totalStars(), max = LEVELS.length * 3;
   $('gardenTxt').textContent = 'Für jeden Stern wächst ein Gemüse: ' + total + ' von ' + max + '.';
   freeCanvases($('ups')); $('ups').innerHTML = UPGRADES.map(u => {
-    const lv = up[u.key] || 0, ok = helperUnlocked(u.needs), cost = UP_COST[lv];
-    const btn = !ok ? '<button class="buy" disabled>Gesperrt</button>'
+    const lv = up[u.key] || 0, open = upgradeOpen(u.key, unlocked(BUILD)), ok = open && helperUnlocked(u.needs), cost = UP_COST[lv];
+    const btn = !ok ? `<button class="buy" disabled>${open ? 'Gesperrt' : 'Ab Level ' + (BUILD + 1)}</button>`
       : lv >= UP_MAX ? '<button class="buy" disabled>Max</button>'
       : `<button class="buy" data-up="${u.key}" ${veg < cost ? 'disabled' : ''}>${vegSvg}${cost}</button>`;
     return `<div class="up${ok ? '' : ' locked'}"><canvas data-upic="${u.key}"></canvas><div><b>${u.name}</b><small>${u.desc}</small><span class="pips">${[1, 2, 3].map(i => `<i class="${i <= lv ? 'on' : ''}"></i>`).join('')}</span></div>${btn}</div>`;
@@ -759,7 +754,7 @@ function hud() {
   shownDrops = G.drops < shownDrops ? G.drops : Math.min(G.drops, shownDrops + Math.max(0.5, (G.drops - shownDrops) * 0.14));
   set('dr', Math.floor(shownDrops + 0.001));
   const k = J.counterBump(), box = $('dr').parentElement;
-  prop(box.style, 'visibility', G.plants.length ? '' : 'hidden');
+  prop(box.style, 'visibility', G.swipe ? 'hidden' : '');
   if (k !== lastBump) { lastBump = k; box.style.transform = k ? `scale(${1 + 0.16 * k})` : ''; }
   set('wv', 'Welle ' + G.wave + (G.level ? '/' + G.totalWaves : ''));
   set('wx', G.bunker ? (G.night ? 'Stromausfall' : 'Im Berg') : G.weatherOn ? (G.weather === 'rain' ? (G.alp ? 'Schnee ' : 'Regen ') : G.night ? 'Klar ' : 'Trocken ') + Math.ceil(G.wT) + 's' : G.weather === 'rain' ? 'Dauerregen' : G.night ? 'Nacht' : 'Sonnig');
@@ -815,8 +810,9 @@ function loop(t) {
   if (hintT > 0) { hintT -= dt; if (hintT <= 0) $('hint').hidden = true; }
   achT -= dt;
   if (ui.running && achT <= 0) { achT = 1; A.music(G.snails.some(s => s.type === 'koenigin') ? 'boss' : baseSong()); unlockAch(merge(stats, roundStats(G))); }
-  ui.tut = ui.running && typeof current === 'number' ? tutorialHint(G, current) : null;
+  ui.tut = ui.running && typeof current === 'number' ? tutorialHint(G) : null;
   if (shown === 'ovAlm') STAGE.tick(dt, ui.calm);
+  if (shown === 'ovLevels') MAP.tick(dt, ui.calm);
   if (!covered) { draw(ctx, G, V, ui); hud(); }
   requestAnimationFrame(loop);
 }
@@ -835,4 +831,4 @@ if ('serviceWorker' in navigator && !window.Capacitor && location.protocol === '
 }
 
 // Für automatische Tests
-window.__game = { get G() { return G; }, E, IDLE, QUIRKS, STAGE, start, intro, brief, introWeek, finale, ui, V, LEVELS };
+window.__game = { get G() { return G; }, E, IDLE, QUIRKS, STAGE, FILM, MAP, levels, film, start, intro, brief, introWeek, finale, ui, V, LEVELS };

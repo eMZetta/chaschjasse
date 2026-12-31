@@ -60,6 +60,7 @@ const SFX = {
   hit: () => tone(180, 0, 0.08, { type: 'triangle', vol: 0.18, slide: 0.6 }),
   kill: () => { noise(0, 0.18, { f: 900, q: 3, vol: 0.3, sweep: 0.3 }); tone(320, 0, 0.15, { vol: 0.15, slide: 0.4 }); },
   place: () => tone(520, 0, 0.09, { type: 'triangle', vol: 0.22, slide: 1.6 }),
+  supply: () => { noise(0, 0.7, { f: 700, q: 0.8, vol: 0.16, sweep: 0.5 }); [523, 659, 784].forEach((f, i) => tone(f, i * 0.09, 0.14, { type: 'sawtooth', vol: 0.05 })); },
   shift: () => noise(0, 0.16, { f: 400, q: 1.5, vol: 0.22, sweep: 5 }),
   denied: () => tone(110, 0, 0.18, { type: 'square', vol: 0.08 }),
   combo: () => [523, 659, 784, 1047].forEach((f, i) => tone(f, i * 0.07, 0.18, { type: 'triangle', vol: 0.2 })),

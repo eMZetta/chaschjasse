@@ -1,5 +1,5 @@
 // Ausrüstung deines Zwergs nach Dienstgrad, in den Einheiten von GNOME (scene.js, Kasten 330 × 450).
-// back liegt hinter der Figur, front darüber. Die Zipfelmütze ragt immer oben heraus.
+// back liegt hinter der Figur, front über dem Körper, head bewegt sich mit dem Kopf. Die Zipfelmütze ragt immer oben heraus.
 import { insignia } from './ranks.js';
 
 const GOLD = '#ffc233', RED = '#e8402a', OLIV = '#6f7f42';
@@ -14,9 +14,9 @@ export function uniform(rank) {
   const medals = rank >= 10 ? 7 : rank >= 7 ? 3 : rank >= 3 ? 2 : rank >= 2 ? 1 : 0, off = rank >= 5;
   const back = rank >= 9 ? `<path d="M96 238Q22 300 12 418Q84 436 160 424Q240 438 312 416Q302 300 226 238Z" fill="#c42a1c"/><path d="M20 404Q84 420 160 409Q240 422 304 402" stroke="${GOLD}" stroke-width="8" fill="none"/>` : '';
   const front = !rank ? '' : PLACES.slice(0, medals).map(([x, y], i) => medal(x, y, RIBBONS[i])).join('')
-    + (rank >= 6 ? board(88, 262, -28, rank >= 10) + board(240, 254, 18, rank >= 10) : '')
-    + (rank >= 10 ? `<path d="M262 128Q318 96 306 34Q296 6 272 26Q286 44 268 54Q284 70 262 80Q274 96 254 104Z" fill="#fffdf6"/><path d="M262 122Q290 92 290 40" stroke="#c9b89a" stroke-width="5" fill="none"/>` : '')
+    + (rank >= 6 ? board(88, 262, -28, rank >= 10) + board(240, 254, 18, rank >= 10) : '');
+  const head = !rank ? '' : (rank >= 10 ? `<path d="M262 128Q318 96 306 34Q296 6 272 26Q286 44 268 54Q284 70 262 80Q274 96 254 104Z" fill="#fffdf6"/><path d="M262 122Q290 92 290 40" stroke="#c9b89a" stroke-width="5" fill="none"/>` : '')
     + (off ? `<g transform="translate(0 -20)">${cap(rank >= 8)}</g>` : rank >= 4 ? HELM : '')
     + `<g transform="translate(${rank >= 4 ? 162 : 176} ${off ? 80 : 108}) rotate(${rank >= 4 ? 0 : 6}) scale(${off ? 1 : 1.25})">${insignia(rank)}</g>`;
-  return { back, front };
+  return { back, front, head };
 }

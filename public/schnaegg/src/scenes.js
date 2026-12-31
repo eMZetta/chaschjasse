@@ -59,7 +59,7 @@ const TOOLS = {
   spaten: '<path d="M30 -10L36 -122" stroke-width="11"/><path d="M30 -10L36 -122" stroke="#d9a35f" stroke-width="4"/><path d="M24 -122L50 -120L48 -146Q38 -164 26 -148Z" fill="#b9c4cc"/>',
   kelle: '<path d="M28 -44L46 -84" stroke-width="10"/><path d="M40 -84L58 -76Q64 -102 56 -112Q42 -104 40 -84Z" fill="#b9c4cc"/>',
 };
-const zwerg = (x, y, s, { tool = 'rechen', flip = false, gruss = false, coat = OLIV, helm = true, pack = false, muede = false } = {}) => at(x, y, s, `<ellipse cy="1" rx="36" ry="6" opacity=".2"/><g ${ink(5)}>
+export const zwerg = (x, y, s, { tool = 'rechen', flip = false, gruss = false, coat = OLIV, helm = true, pack = false, muede = false } = {}) => at(x, y, s, `<ellipse cy="1" rx="36" ry="6" opacity=".2"/><g ${ink(5)}>
 ${pack ? '<rect x="-46" y="-66" width="30" height="42" rx="8" fill="#a98a4f"/><rect x="-48" y="-80" width="34" height="15" rx="7" fill="#8f9f5c"/>' : ''}${TOOLS[tool] || ''}
 <path d="M-22 -14H-3V0H-28Q-30 -10 -22 -14ZM3 -14H22Q30 -10 28 0H3Z" fill="#3a2a20"/><path d="M-22 -62Q-32 -30 -26 -10Q0 -4 26 -10Q32 -30 22 -62Z" fill="${coat}"/><path d="M-28 -26Q0 -18 28 -26" stroke-width="9" fill="none"/>
 <path d="M-24 -84Q-26 -50 0 -50Q26 -50 24 -84Z" fill="${SKIN}"/><path d="M-25 -78Q-28 -46 0 -32Q28 -46 25 -78Q14 -62 2 -66Q-12 -62 -25 -78Z" fill="#fffdf6"/>
@@ -87,7 +87,7 @@ export const sandbags = (x, y, s, n = 4, h = 3) => at(x, y, s, `<g ${ink(5)}>${r
 const kiste = (x, y, s, label, c = '#8f9f5c') => at(x, y, s, `<g ${ink(6)}><rect x="-70" y="-84" width="140" height="84" rx="5" fill="${c}"/><path d="M-70 -58H70M-70 -26H70" opacity=".35" stroke-width="4"/><path d="M-52 -84V0M52 -84V0" stroke-width="5"/></g><rect x="-60" y="-57" width="120" height="30" rx="3" fill="#fffdf6"/>${text(0, -34, 20, label)}`);
 export const zelt = (x, y, s, c = '#7b8a4a') => at(x, y, s, `<ellipse cy="2" rx="120" ry="9" opacity=".18"/><g ${ink(6)}><path d="M-118 0L-60 -112H64L118 0Z" fill="${c}"/><path d="M-118 0L-60 -112L0 0Z" fill="#a7b56f"/><path d="M-86 0L-60 -66L-34 0Z" fill="#2f3820"/><path d="M-60 -112V-130M118 0L140 6M-118 0L-140 6"/></g><g fill="#4c582f" opacity=".6"><path d="M10 -84q26-10 34 8t-24 14-10-22ZM50 -40q24-8 30 8t-24 12Z"/></g>`);
 export const wachhaus = (x, y, s) => at(x, y, s, `<g ${ink(7)}><path d="M-46 0V-168H46V0Z" fill="#fffdf6"/><path d="M-46 -36L46 -84V-52L-46 -4ZM-46 -104L46 -152V-120L-46 -72ZM-46 -164L-20 -168H20L-46 -138Z" fill="#e8402a" stroke="none"/><path d="M-46 0V-168H46V0Z" fill="none"/><path d="M-28 0V-116Q-28 -140 0 -140Q28 -140 28 -116V0Z" fill="#3a2a20"/><path d="M-60 -164L0 -206L60 -164Z" fill="#5d6b3a"/></g>`);
-const plakat = (x, y, s, art, l1, l2, r = -4) => at(x, y, s, `<g transform="rotate(${r})"><path d="M0 110V210" stroke="#6b4426" stroke-width="16"/><rect x="-86" y="-120" width="172" height="236" rx="6" fill="#fdebc0" ${ink(7)}/><rect x="-74" y="-108" width="148" height="150" fill="#e8402a"/><path d="M0 42L-74 -108H-30ZM0 42L74 -108H30ZM0 42L-74 -30V42ZM0 42L74 -30V42Z" fill="#ffc233" opacity=".55"/>${art}${text(0, 72, 21, l1)}${text(0, 100, 21, l2, '#a52513')}</g>`);
+export const plakat = (x, y, s, art, l1, l2, r = -4) => at(x, y, s, `<g transform="rotate(${r})"><path d="M0 110V210" stroke="#6b4426" stroke-width="16"/><rect x="-86" y="-120" width="172" height="236" rx="6" fill="#fdebc0" ${ink(7)}/><rect x="-74" y="-108" width="148" height="150" fill="#e8402a"/><path d="M0 42L-74 -108H-30ZM0 42L74 -108H30ZM0 42L-74 -30V42ZM0 42L74 -30V42Z" fill="#ffc233" opacity=".55"/>${art}${text(0, 72, 21, l1)}${text(0, 100, 21, l2, '#a52513')}</g>`);
 const salat = (x, y, s) => cabbage(x, y, s);
 const fahnli = (x0, x1, y, n) => `<path d="M${x0} ${y}Q${(x0 + x1) / 2} ${y + 60} ${x1} ${y}" fill="none" stroke="${INK}" stroke-width="5"/>` + row(n, i => { const t = (i + .5) / n, x = x0 + (x1 - x0) * t, q = y + 120 * t * (1 - t); return `<path d="M${x - 17} ${q}H${x + 17}L${x} ${q + 38}Z" fill="${['#e8402a', '#fffdf6', '#ffc233', '#8ccb5e'][i % 4]}" ${ink(4)}/>`; });
 // Dornenverhau aus Brombeerranken statt Stacheldraht
@@ -115,19 +115,56 @@ const fels = (licht = true) => `<rect y="-700" width="1600" height="1440" fill="
 const tor = (x, y, s) => at(x, y, s, `<g ${ink(9)}><path d="M-190 0V-250Q-190 -330 0 -330Q190 -330 190 -250V0Z" fill="#a9aea4"/><path d="M-150 0V-236Q-150 -292 0 -292Q150 -292 150 -236V0Z" fill="#5d6b3a"/><path d="M0 -292V0M-150 -200H150M-150 -90H150" stroke-width="7"/><circle cx="-26" cy="-146" r="17" fill="#ffc233"/><circle cx="26" cy="-146" r="17" fill="#ffc233"/></g>${row(12, i => `<circle cx="${(i % 2 ? 1 : -1) * 132}" cy="${-30 - (i >> 1) * 36}" r="6" fill="#a7b56f"/>`)}`);
 const kompost = (x, y, s) => at(x, y, s, `<path d="M-150 -90Q-90 -210 10 -200Q120 -196 160 -90Z" fill="#6b4426" ${ink(7)}/>${cabbage(-60, -120, .8)}${carrotTop(20, -170, 1)}${pumpkin(86, -96, .8)}${cabbage(30, -100, .7)}<path d="M-30 -168q20 -18 36 2M70 -150q16 14 34 2" stroke="#ffc233" stroke-width="10" stroke-linecap="round" fill="none"/><g fill="#c98b4b" ${ink(6)}><rect x="-172" y="-92" width="344" height="26" rx="4"/><rect x="-172" y="-58" width="344" height="26" rx="4"/><rect x="-172" y="-24" width="344" height="26" rx="4"/><rect x="-160" y="-106" width="24" height="112" rx="4"/><rect x="136" y="-106" width="24" height="112" rx="4"/></g>`);
 
+/* ---------- Bewegliche Teile (film.js) ---------- */
+// Benannter Teil einer Szene. weg: nur während der Bewegung zu sehen, im Standbild unsichtbar
+const teil = (name, body, weg = false) => `<g data-m="${name}"${weg ? ' opacity="0"' : ''}>${body}</g>`;
+const ruf = (name, x, y, size, str, fill = '#fffdf6', r = -6) => teil(name, `<g transform="translate(${x} ${y}) rotate(${r})"><text font-family="Bagel Fat One, Fredoka, sans-serif" font-size="${size}" text-anchor="middle" fill="${fill}" ${ink(9)} paint-order="stroke">${str}</text></g>`, true);
+const staub = (name, x, y, s = 1) => teil(name, at(x, y, s, [[-92, -6, 24], [-62, -20, 30], [66, -20, 30], [96, -6, 24], [-118, 2, 14], [122, 2, 14]].map(([a, b, r]) => `<circle cx="${a}" cy="${b}" r="${r}" fill="#efe3c4" stroke="#b9a678" stroke-width="5"/>`).join('')), true);
+// Gestrichelter Pfeil aus einzelnen Strichen, damit er sich zeichnen kann. n: Anzahl Striche
+const pfeilTeile = (name, d, x, y, r, n) => row(n, i => teil(name, `<path d="${d}" fill="none" stroke="#e8402a" stroke-width="13" stroke-linecap="round" stroke-dasharray="26 2000" stroke-dashoffset="${-46 * i}"/>`)) + teil(name, `<path transform="translate(${x} ${y}) rotate(${r})" d="M-4 -22L26 0L-4 22Z" fill="#e8402a"/>`);
+// Fahne in Mast und Tuch zerlegt, damit das Tuch hochgezogen werden kann
+const mast = f => f.replace(/(<path[^>]*>).*(<\/g>)$/, '$1$2'), tuch = f => f.replace(/<path[^>]*>/, '');
+const nuss = (x, y, s, r = 0) => `<g transform="translate(${x} ${y}) rotate(${r}) scale(${s})" ${ink(5)}><path d="M-26 0Q-24 -24 0 -24Q24 -24 26 0Q0 -9 -26 0Z" fill="#b98a52"/><path d="M0 -22V-6M-15 -16Q-11 -10 -13 -5M15 -16Q11 -10 13 -5" stroke="#7a5228" stroke-width="3" fill="none"/></g>`;
+const schirm = `<path d="M-100 96L-42 196M100 96L42 196M0 86V196" stroke="${INK}" stroke-width="5"/><path d="M-104 100Q-100 -4 0 -8Q100 -4 104 100Q70 74 36 98Q0 70 -36 98Q-70 74 -104 100Z" fill="#e8402a" ${ink(7)}/><path d="M-36 98Q-40 20 0 -8Q40 20 36 98Q0 70 -36 98Z" fill="#fffdf6" ${ink(6)}/>`;
+
 /* ---------- Szenen ---------- */
+// Eine Szene ist ein Bild oder, wenn sie sich bewegt, eine Liste von drei Ebenen: hinten, Mitte, vorne
 const LIEBLING = plakat(960, 130, .92, `<g transform="translate(0 6)">${cabbage(0, 0, 1.55)}</g>`, 'DEIN SALAT', 'BRAUCHT DICH');
 const SCENES = {
   // Appell im Garten
-  appell: () => tag() + fence(0, 1600, 424, 44) + hut(170, 430, 1.1) + flag(1290, 430, 2.6) + zelt(1450, 440, 1.1) + LIEBLING + row(5, i => zwerg(735 + i * 104, 500 - i % 2 * 5, 1.08, { gruss: i !== 3, muede: i === 3 })) + zwick(440, 556, 1.06, { pose: 'trichter' }),
+  appell: () => [tag() + fence(0, 1600, 424, 44) + hut(170, 430, 1.1),
+    mast(flag(1290, 430, 2.6)) + teil('fahne', tuch(flag(1290, 430, 2.6))) + zelt(1450, 440, 1.1) + teil('plakat', '<path d="M973 318L983 470" stroke="#6b4426" stroke-width="15"/>' + LIEBLING)
+    + row(5, i => { const x = 735 + i * 104, y = 500 - i % 2 * 5, z = o => zwerg(x, y, 1.08, o);
+      return i === 3 ? teil('schlaf', teil('wach0', z({ muede: true })) + teil('wach1', z({ gruss: true }), true)) : teil('zwerg', teil('ruhe', z({}), true) + teil('gruss', z({ gruss: true }))); })
+    + ruf('zzz', 1078, 372, 44, 'Zzz', '#fffdf6', -10) + ruf('schreck', 1050, 356, 72, '!', '#ffc233', 6),
+    teil('zwick', zwick(440, 556, 1.06, { pose: 'trichter' })) + teil('schall', `<g fill="none" stroke="#fffdf6" stroke-width="13" stroke-linecap="round"><path d="M682 312Q704 348 682 384"/></g>`, true) + teil('schall', `<g fill="none" stroke="#fffdf6" stroke-width="13" stroke-linecap="round"><path d="M716 290Q750 348 716 406"/></g>`, true) + teil('schall', `<g fill="none" stroke="#fffdf6" stroke-width="13" stroke-linecap="round"><path d="M750 268Q796 348 750 428"/></g>`, true)],
   // Hindernisbahn der RS: robben unter der Wäscheleine, Zielscheibe Schnägg
-  rs: () => tag() + fence(0, 1600, 424, 44) + zelt(210, 440, 1.2) + at(1270, 470, 1, `<path d="M0 0V-70" stroke="#6b4426" stroke-width="16"/><circle cy="-128" r="78" fill="#fffdf6" ${ink(7)}/><circle cy="-128" r="52" fill="#e8402a"/><circle cy="-128" r="28" fill="#fffdf6"/>`) + schnagg(1276, 376, .72, { helm: false }) + `<path d="M1212 300l44 34M1300 268l-30 40" stroke="#8a5a35" stroke-width="13" stroke-linecap="round"/><path d="M660 486V398M1070 486V398" stroke="${INK}" stroke-width="16" stroke-linecap="round"/><path d="M660 486V398M1070 486V398" stroke="#c98b4b" stroke-width="7" stroke-linecap="round"/>` + [[780, 480], [960, 484]].map(([x, y]) => `<g transform="translate(${x - 56} ${y}) rotate(76)">${zwerg(0, 0, .86, { tool: '' })}</g>`).join('') + dornen(662, 1062, 404) + zwerg(1140, 492, 1.05, { tool: 'kelle' }) + zwick(450, 556, 1.06, { pose: 'faust' }),
+  rs: () => [tag() + fence(0, 1600, 424, 44) + zelt(210, 440, 1.2),
+    teil('ziel', at(1270, 470, 1, `<path d="M0 0V-70" stroke="#6b4426" stroke-width="16"/><circle cy="-128" r="78" fill="#fffdf6" ${ink(7)}/><circle cy="-128" r="52" fill="#e8402a"/><circle cy="-128" r="28" fill="#fffdf6"/>`) + schnagg(1276, 376, .72, { helm: false }) + `<path d="M1212 300l44 34M1300 268l-30 40" stroke="#8a5a35" stroke-width="13" stroke-linecap="round"/>`)
+    + `<path d="M660 486V398M1070 486V398" stroke="${INK}" stroke-width="16" stroke-linecap="round"/><path d="M660 486V398M1070 486V398" stroke="#c98b4b" stroke-width="7" stroke-linecap="round"/>`
+    + [[780, 480], [960, 484]].map(([x, y]) => teil('robbe', `<g transform="translate(${x - 56} ${y}) rotate(76)">${zwerg(0, 0, .86, { tool: '' })}</g>`)).join('') + teil('ranke', dornen(662, 1062, 404)) + teil('werfer', zwerg(1140, 492, 1.05, { tool: 'kelle' }))
+    + teil('klumpen', `<circle cx="1186" cy="400" r="17" fill="#8a5530" ${ink(6)}/><circle cx="1181" cy="395" r="5" fill="#b98252"/>`, true)
+    + teil('platsch', at(1270, 342, 1, `<path d="M0 -78L20 -34L66 -52L44 -8L88 14L38 24L46 72L4 42L-34 78L-34 26L-86 22L-44 -8L-70 -52L-22 -34Z" fill="#8a5530" ${ink(7)}/><circle r="24" fill="#b98252"/>`), true) + ruf('treffer', 1180, 226, 50, 'Volltreffer!', '#ffc233'),
+    teil('zwick', zwick(450, 556, 1.06, { pose: 'faust' })) + ruf('hopp', 700, 250, 56, 'Hopp, hopp!', '#fffdf6', -8)],
   // Nachschub: Brennnesseln schweben am Regenschirm ein
-  nachschub: () => tag() + zelt(230, 440, 1.2) + tree(1480, 440, 1.5) + [[760, 60, .8], [1110, 20, 1]].map(([x, y, s]) => at(x, y, s, `<path d="M-100 96L-42 196M100 96L42 196M0 86V196" stroke="${INK}" stroke-width="5"/><path d="M-104 100Q-100 -4 0 -8Q100 -4 104 100Q70 74 36 98Q0 70 -36 98Q-70 74 -104 100Z" fill="#e8402a" ${ink(7)}/><path d="M-36 98Q-40 20 0 -8Q40 20 36 98Q0 70 -36 98Z" fill="#fffdf6" ${ink(6)}/>`) + kiste(x, y + 270 * s, .82 * s, 'NESSELN')).join('') + kiste(1040, 500, 1.1, 'NESSELN') + `<g fill="#3f9a4a" ${ink(6)}><path d="M984 412L966 366L998 378L1004 340L1026 372L1048 336L1054 376L1088 362L1074 412Z"/></g>` + kiste(1210, 506, 1, 'SOCKEN', '#c9ab7c') + zwerg(850, 502, 1.15, { tool: '' }) + `<circle cx="882" cy="452" r="15" fill="#ffc233" ${ink(5)}/><circle cx="816" cy="452" r="15" fill="#ffc233" ${ink(5)}/>` + zwick(480, 556, 1.06, { pose: 'faust', hand: '#ffc233' }),
+  nachschub: () => [tag() + zelt(230, 440, 1.2) + tree(1480, 440, 1.5),
+    [[760, 60, .8], [1110, 20, 1]].map(([x, y, s]) => teil('schirm', at(x, y, s, schirm) + kiste(x, y + 270 * s, .82 * s, 'NESSELN'))).join('')
+    + teil('kraut', `<g fill="#3f9a4a" ${ink(6)}><path d="M984 412L966 366L998 378L1004 340L1026 372L1048 336L1054 376L1088 362L1074 412Z"/></g>`) + teil('kiste', kiste(1040, 500, 1.1, 'NESSELN')) + staub('staub', 1040, 500, 1.1) + teil('socken', kiste(1210, 506, 1, 'SOCKEN', '#c9ab7c')) + staub('staub', 1210, 506)
+    + teil('griff', zwerg(850, 502, 1.15, { tool: '' }) + teil('rot', `<circle cx="882" cy="452" r="13" fill="#ff5a3c" ${ink(5)}/><circle cx="816" cy="452" r="13" fill="#ff5a3c" ${ink(5)}/>`, true) + teil('handschuh', `<circle cx="882" cy="452" r="15" fill="#ffc233" ${ink(5)}/><circle cx="816" cy="452" r="15" fill="#ffc233" ${ink(5)}/>`)) + ruf('autsch', 1010, 210, 64, 'Autsch!', '#ff8a7a', -8),
+    teil('zwick', zwick(480, 556, 1.06, { pose: 'faust', hand: '#ffc233' }))],
   // Lagekarte im Hauptquartier der Schnägge
-  hq: () => hq() + karte(400, 120, 430, 260, `<g transform="translate(74 190)">${cabbage(0, 0, 1.2)}</g>${hut(120, 92, .5)}${pfeil('M390 60Q280 40 190 90', 184, 94, 150)}${pfeil('M396 200Q300 240 150 190', 144, 186, 200)}${text(300, 142, 26, 'SALAT!!', '#a52513', 'transform="rotate(-6 300 142)"')}`) + lampe(700, 70, 420) + schnagg(420, 500, .95, { flip: true }) + schnagg(600, 512, .85, { flip: true }) + general(1140, 556, 1.02),
+  hq: () => [hq(),
+    teil('karte', karte(400, 120, 430, 260, `<g transform="translate(74 190)">${cabbage(0, 0, 1.2)}</g>${hut(120, 92, .5)}${pfeilTeile('pfeilA', 'M390 60Q280 40 190 90', 184, 94, 150, 5)}${pfeilTeile('pfeilB', 'M396 200Q300 240 150 190', 144, 186, 200, 6)}${teil('salat', text(300, 142, 26, 'SALAT!!', '#a52513', 'transform="rotate(-6 300 142)"'))}`)) + teil('lampe', lampe(700, 70, 420)) + teil('adjutant', schnagg(420, 500, .95, { flip: true })) + teil('adjutant', schnagg(600, 512, .85, { flip: true })) + ruf('jawohl', 520, 430, 40, 'Jawohl!', '#ffe2ad'),
+    teil('general', general(1140, 556, 1.02)) + staub('staub', 1140, 548, 1.9)],
   // Die dritte Kompanie hat das Bier gefunden
-  bier: () => nacht() + tree(200, 440, 1.6, ['#1d4a4a', '#2a6058', '#143a3f']) + `<circle cx="690" cy="330" r="300" fill="url(#sLamp)"/>` + at(690, 500, 1.35, `<g ${ink(7)}><path d="M66 -130H104Q124 -130 124 -106V-60Q124 -34 98 -34H66" fill="none" stroke-width="20"/><path d="M-76 -170H76L68 0H-68Z" fill="#f5a623"/><path d="M-40 -130V-30M0 -130V-30M40 -130V-30" stroke="#ffd98a" stroke-width="10"/><path d="M-86 -160Q-96 -204 -52 -200Q-30 -226 4 -206Q44 -224 58 -198Q98 -196 84 -160Q50 -140 20 -156Q-20 -138 -50 -156Q-76 -144 -86 -160Z" fill="#fffdf6"/></g>`) + schnagg(660, 262, .8, { blau: true, flip: true }) + schnagg(480, 508, .95, { blau: true, flip: true }) + `<g transform="translate(884 505) rotate(168)">${schnagg(0, 70, .9, { blau: true })}</g>` + text(560, 170, 40, 'hicks!', '#fff6cf', 'transform="rotate(-10 560 170)"') + general(1170, 556, .98),
+  bier: () => [nacht() + tree(200, 440, 1.6, ['#1d4a4a', '#2a6058', '#143a3f']),
+    `<circle cx="690" cy="330" r="300" fill="url(#sLamp)"/>` + row(4, () => teil('sprung', schnagg(690, 330, .8, { flip: true }), true))
+    + teil('krug', at(690, 500, 1.35, `<g ${ink(7)}><path d="M66 -130H104Q124 -130 124 -106V-60Q124 -34 98 -34H66" fill="none" stroke-width="20"/><path d="M-76 -170H76L68 0H-68Z" fill="#f5a623"/><path d="M-40 -130V-30M0 -130V-30M40 -130V-30" stroke="#ffd98a" stroke-width="10"/></g>`)
+      + [[640, 430, 9], [700, 450, 7], [742, 436, 10], [668, 440, 6], [722, 446, 8]].map(([x, y, r]) => teil('blase', `<circle cx="${x}" cy="${y}" r="${r}" fill="#ffe9a8"/>`, true)).join('')
+      + teil('schaum', at(690, 500, 1.35, `<path d="M-86 -160Q-96 -204 -52 -200Q-30 -226 4 -206Q44 -224 58 -198Q98 -196 84 -160Q50 -140 20 -156Q-20 -138 -50 -156Q-76 -144 -86 -160Z" fill="#fffdf6" ${ink(7)}/>`)))
+    + teil('helm', nuss(762, 240, 1.15, 12)) + teil('obenauf', schnagg(660, 262, .8, { blau: true, flip: true })) + teil('torkel', schnagg(480, 508, .95, { blau: true, flip: true })) + teil('ruecken', `<g transform="translate(884 505) rotate(168)">${schnagg(0, 70, .9, { blau: true })}</g>`)
+    + teil('hicks', text(560, 170, 40, 'hicks!', '#fff6cf', 'transform="rotate(-10 560 170)"')) + ruf('blubb', 830, 210, 48, 'Blubb!', '#ffc233', 8),
+    teil('general', general(1170, 556, .98)) + ruf('stutz', 985, 200, 84, '?!', '#ffc233', 6)],
   // Die Königin wirft ihren Schatten voraus
   schatten: () => hq() + `<path d="M330 452V110Q330 60 380 60H840Q890 60 890 110V452Z" fill="#ffcf7a"/><g fill="#33201a"><path d="M430 452Q400 250 500 240Q560 240 580 330Q620 200 730 214Q850 236 850 380L880 452Z"/><path d="M462 262L440 150M530 250L552 146" stroke="#33201a" stroke-width="26"/><circle cx="438" cy="140" r="34"/><circle cx="556" cy="136" r="34"/><path d="M458 236L446 172L478 200L498 158L520 200L550 170L540 236Z"/></g>` + `<path d="M300 40H920" stroke="${INK}" stroke-width="22" stroke-linecap="round"/><path d="M310 46H400Q392 250 330 456H300ZM910 46H820Q828 250 890 456H920Z" fill="#a52513" ${ink(7)}/>` + schnagg(400, 516, .9, { flip: true }) + general(1170, 556, 1),
   // Lagebesprechung im Geräteschuppen
@@ -176,21 +213,12 @@ const SCENES = {
   freude: () => tag() + fence(0, 1600, 424, 44) + kompost(590, 500, 1.4) + schnagg(390, 520, 1.1, { helm: false, flip: true, blau: false }) + zwerg(800, 516, 1.12, { tool: '', helm: false }) + [[880, 150, 1.2], [960, 90, .8], [820, 90, .7]].map(([x, y, s]) => at(x, y, s, `<path d="M0 30C-28 10 -36 -4 -30 -18Q-14 -34 0 -14Q14 -34 30 -18C36 -4 28 10 0 30Z" fill="#ee4530" ${ink(6)}/>`)).join('') + general(1140, 556, 1.06, { froh: true, extra: `<path d="M52 176Q30 214 46 226Q64 226 62 178ZM196 176Q184 224 202 232Q220 226 212 180Z" fill="#8fd4f2" stroke-width="6"/>` }),
 };
 export const SCENE_NAMES = Object.keys(SCENES);
-const wrap = (body, fit) => `<svg class="backdrop" viewBox="0 0 1600 740" preserveAspectRatio="${fit} slice" aria-hidden="true">${DEFS}${body}</svg>`;
-export const scene = k => wrap(SCENES[k](), 'xMidYMax');
+const wrap = (body, fit, cls = '', defs = DEFS) => `<svg class="backdrop${cls}" viewBox="0 0 1600 740" preserveAspectRatio="${fit} slice" aria-hidden="true">${defs}${body}</svg>`;
+export const scene = k => wrap([].concat(SCENES[k]()).join(''), 'xMidYMax');
+// Dieselbe Szene in drei Ebenen übereinander, jede so gross wie der Bildschirm. null, wenn sie sich nicht bewegt (film.js)
+export const ebenen = k => { const E = SCENES[k](); return Array.isArray(E) ? E.map((e, i) => wrap(e, 'xMidYMax', ' ebene', i ? '' : DEFS)).join('') : null; };
 // Schlussbild: rechts die Figuren, links liegt die Tafel. Die Helme sind jetzt Blumentöpfe.
 export const FINALE = () => wrap(tag() + fence(0, 1600, 424, 44) + hut(790, 430, 1) + flag(1130, 430, 2.4) + fahnli(780, 1640, 40, 14) + kompost(1300, 470, 1.05)
   + bed(60, 560, 500, cabbage, 6, 1) + zwick(985, 640, .95, { pose: 'schoggi', helm: false, froh: true }) + general(1370, 650, .9, { froh: true })
   + [[800, 706, '#ff8fb8'], [1190, 712, '#ffc233'], [1530, 706, '#ff6f5e']].map(([x, y, c]) => at(x, y, 1.25, `<g ${ink(5)}><path d="M0 -36V-78M0 -50Q-24 -58 -28 -76M0 -50Q24 -58 28 -76" stroke="#4f9d36" stroke-width="7" fill="none"/>${[[0, -84], [-30, -80], [30, -80]].map(([a, b]) => `<circle cx="${a}" cy="${b}" r="13" fill="${c}"/><circle cx="${a}" cy="${b}" r="4" fill="#fffdf6" stroke="none"/>`).join('')}<path d="M-38 -38H38Q38 0 0 0Q-38 0 -38 -38Z" fill="${OLIV}"/><path d="M-44 -38H44" stroke-width="10"/></g>`)).join('')
   + grass(0, 1600, 742, '#3f7a2e', 46, 26), 'xMaxYMax');
-// Feldlager auf der Karte: Zelte, Sandsäcke, Wachen und Plakate zwischen den Blumen und Laternen
-export const mapDeko = M => M.worlds.slice(0, 3).map(({ x0, x1 }, w) => {
-  const [from, step] = [[380, 300], [255, 250], [215, 190]][w]; let s = '';
-  for (let x = x0 + from, i = w; x < x1 - 60; x += step, i++) s += [
-    () => zelt(x, 384, .5) + zwerg(x + 78, 386, .42),
-    () => sandbags(x, 386, .42, 4, 3) + zwerg(x + 6, 354, .42, { tool: 'spaten' }),
-    () => wachhaus(x, 386, .42) + zwerg(x + 40, 387, .42, { gruss: true }),
-    () => plakat(x, 336, .28, `<g transform="translate(0 6)">${cabbage(0, 0, 1.55)}</g>`, 'DEIN SALAT', 'BRAUCHT DICH') + zwerg(x + 44, 387, .42, { tool: 'kelle' }),
-  ][i % 4]();
-  return s;
-}).join('');

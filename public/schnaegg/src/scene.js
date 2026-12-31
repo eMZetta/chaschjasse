@@ -1,4 +1,4 @@
-// Illustrationen für die Menüs als SVG: Titelkulisse, Hauptfiguren und Weltkarte.
+// Illustrationen für die Menüs als SVG: Titelkulisse und Hauptfiguren. Die Weltkarte steht in land.js.
 import { ICONS } from './ui.js';
 const INK = '#2b1a12';
 const num = v => +v.toFixed(1);
@@ -94,82 +94,22 @@ const recolor = (s, map) => Object.entries(map).reduce((a, [x, y]) => a.split(x)
 export const GENERAL = recolor(SNAIL, { 'fig-snail': 'fig-snail fig-general', fSh: 'fShG', '#f39a3d': '#a9b05e', '#d9772a': '#7c8440', '#ffc380': '#dfe4a6', '#e0703a': '#7b8a4a', '#8f3518': '#3f4a28', '#ffe2ad': '#ffc233' })
   .replace(/<\/g><\/svg>$/, () => `<g stroke="${INK}" stroke-linejoin="round" stroke-linecap="round"><path d="M72 196Q60 128 150 120Q244 126 230 196Q150 168 72 196Z" fill="#5d6b3a" stroke-width="10"/><path d="M78 238L74 194Q150 164 228 194L222 238Q150 212 78 238Z" fill="#e8402a" stroke-width="9"/><path d="M92 214Q150 190 208 214" fill="none" stroke="#ffc233" stroke-width="7"/><path d="M42 262Q50 226 152 226Q136 252 42 262Z" fill="${INK}" stroke-width="6"/><path d="M150 140L157 156L174 158L161 169L165 186L150 177L135 186L139 169L126 158L143 156Z" fill="#ffc233" stroke-width="5"/><path d="M88 316Q106 298 124 312Q142 298 162 314" fill="none" stroke-width="13"/>${['#e8402a', '#1f4fa8', '#ffc233'].map((c, i) => `<path d="M${124 + i * 32} 374V390" stroke="${c}" stroke-width="15" stroke-linecap="butt"/><circle cx="${124 + i * 32}" cy="402" r="10" fill="#ffc233" stroke-width="5"/>`).join('')}</g></g></svg>`);
 
-// Der Gartenzwerg mit Schaufel, schaut nach rechts
+// Der Gartenzwerg mit Schaufel, schaut nach rechts. Die Teile mit data-g bewegt map.js auf der Karte
 export const GNOME = `<svg class="fig fig-gnome" viewBox="0 0 330 450" aria-hidden="true"><defs><linearGradient id="gH" x2="1" y2="0"><stop stop-color="#f2503a"/><stop offset="1" stop-color="#c92c19"/></linearGradient><linearGradient id="gC" x2="1" y2="0"><stop stop-color="#3f7fe0"/><stop offset="1" stop-color="#2458ad"/></linearGradient></defs>
 <ellipse cx="158" cy="432" rx="122" ry="14" opacity=".22"/>
 <g class="breathe" stroke="${INK}" stroke-width="10" stroke-linejoin="round" stroke-linecap="round">
-<path d="M92 388H150V424H74Q70 396 92 388ZM166 388H222Q246 396 242 424H166Z" fill="#6b3f22"/>
-<path d="M276 120V352" stroke-width="24"/><path d="M276 120V352" stroke="#c98b4b" stroke-width="9"/><path d="M254 112H298" stroke-width="26"/><path d="M254 112H298" stroke="#c98b4b" stroke-width="10"/><path d="M246 338H306V384Q300 418 276 430Q252 418 246 384Z" fill="#b9c4cc"/><path d="M262 352V384" stroke="#eef3f6" stroke-width="8"/>
+<path data-g="f1" d="M92 388H150V424H74Q70 396 92 388Z" fill="#6b3f22"/><path data-g="f2" d="M166 388H222Q246 396 242 424H166Z" fill="#6b3f22"/>
+<g data-g="tool"><path d="M276 120V352" stroke-width="24"/><path d="M276 120V352" stroke="#c98b4b" stroke-width="9"/><path d="M254 112H298" stroke-width="26"/><path d="M254 112H298" stroke="#c98b4b" stroke-width="10"/><path d="M246 338H306V384Q300 418 276 430Q252 418 246 384Z" fill="#b9c4cc"/><path d="M262 352V384" stroke="#eef3f6" stroke-width="8"/></g>
 <path d="M84 250Q52 330 66 396Q156 418 250 396Q262 330 232 250Z" fill="url(#gC)"/>
 <path d="M62 348Q156 372 256 348L257 374Q156 398 62 374Z" fill="#4a2a18"/><rect x="138" y="350" width="42" height="36" rx="6" fill="#ffc233"/>
-<path d="M94 262Q44 276 34 322Q30 346 54 350Q76 350 82 326L98 300Z" fill="url(#gC)"/><circle cx="52" cy="352" r="19" fill="#f6c79a"/>
-<path d="M222 262Q258 262 284 248" stroke-width="54" fill="none"/><path d="M222 262Q258 262 280 250" stroke="#2c66c4" stroke-width="34" fill="none"/><circle cx="280" cy="246" r="23" fill="#f6c79a"/><path d="M268 240Q280 234 292 240" stroke-width="6" fill="none"/>
-<path d="M86 170Q84 252 160 252Q236 252 234 170Z" fill="#f6c79a"/>
+<g data-g="a1"><path d="M94 262Q44 276 34 322Q30 346 54 350Q76 350 82 326L98 300Z" fill="url(#gC)"/><circle cx="52" cy="352" r="19" fill="#f6c79a"/></g>
+<g data-g="a2"><path d="M222 262Q258 262 284 248" stroke-width="54" fill="none"/><path d="M222 262Q258 262 280 250" stroke="#2c66c4" stroke-width="34" fill="none"/><circle cx="280" cy="246" r="23" fill="#f6c79a"/><path d="M268 240Q280 234 292 240" stroke-width="6" fill="none"/></g>
+<g data-g="head"><path d="M86 170Q84 252 160 252Q236 252 234 170Z" fill="#f6c79a"/>
 <path d="M80 196Q70 260 104 292Q122 336 162 350Q202 334 218 292Q250 258 238 196Q220 222 196 220Q176 212 162 220Q146 212 128 220Q100 222 80 196Z" fill="#fffdf6"/><path d="M122 262Q132 290 150 304M198 258Q192 284 178 298" stroke="#dcd3c3" stroke-width="7" fill="none"/>
-<path d="M164 232Q146 248 118 238Q130 222 150 220ZM164 232Q182 248 210 238Q198 222 178 220Z" fill="#fffdf6" stroke-width="8"/>
+<path d="M164 232Q146 248 118 238Q130 222 150 220ZM164 232Q182 248 210 238Q198 222 178 220Z" fill="#fffdf6" stroke-width="8"/><ellipse data-g="mouth" cx="164" cy="254" rx="15" ry="17" fill="#7a1f1a" stroke-width="7" opacity="0"/>
 <ellipse cx="168" cy="206" rx="22" ry="18" fill="#f09a76"/><ellipse cx="161" cy="199" rx="7" ry="5" fill="#ffd0b5" stroke="none"/>
-<g stroke="none"><ellipse cx="134" cy="186" rx="9" ry="12" fill="${INK}"/><ellipse cx="200" cy="186" rx="9" ry="12" fill="${INK}"/><circle cx="137" cy="181" r="3.6" fill="#fff"/><circle cx="203" cy="181" r="3.6" fill="#fff"/><ellipse cx="106" cy="206" rx="11" ry="7" fill="#f09a76" opacity=".7"/><ellipse cx="222" cy="206" rx="9" ry="7" fill="#f09a76" opacity=".7"/></g>
+<g stroke="none"><g data-g="eyes"><ellipse cx="134" cy="186" rx="9" ry="12" fill="${INK}"/><ellipse cx="200" cy="186" rx="9" ry="12" fill="${INK}"/><circle cx="137" cy="181" r="3.6" fill="#fff"/><circle cx="203" cy="181" r="3.6" fill="#fff"/></g><ellipse cx="106" cy="206" rx="11" ry="7" fill="#f09a76" opacity=".7"/><ellipse cx="222" cy="206" rx="9" ry="7" fill="#f09a76" opacity=".7"/></g>
 <path d="M66 172Q92 60 178 14Q196 8 198 26Q206 96 254 168Q160 138 66 172Z" fill="url(#gH)"/><path d="M110 124Q130 78 164 50" stroke="#ff9480" stroke-width="10" fill="none"/>
 <path d="M62 176Q160 136 258 172" stroke-width="36" fill="none"/><path d="M62 176Q160 136 258 172" stroke="#ffc233" stroke-width="17" fill="none"/>
-<path d="M118 170Q134 160 148 168M188 168Q204 160 216 170" stroke="#fffdf6" stroke-width="10" fill="none"/>
+<path d="M118 170Q134 160 148 168M188 168Q204 160 216 170" stroke="#fffdf6" stroke-width="10" fill="none"/></g>
 </g></svg>`;
-
-/* ---------- Weltkarte ---------- */
-// Höhe 400 Einheiten, Breite je nach Anzahl Levels. Die Knoten liegen als Buttons darüber.
-const STEP = 112, LEAD = 222, TAIL = 70, H = 400;
-export function mapLayout(levels) {
-  const nodes = [], worlds = []; let x = 0;
-  for (const w of [1, 2, 3, 4]) {
-    const list = levels.map((L, i) => [L, i]).filter(([L]) => L.world === w), x0 = x;
-    list.forEach(([, i], k) => nodes[i] = { x: x0 + LEAD + k * STEP, y: 238 + Math.sin(k * 1.05 + w) * 54 + (k % 2 ? 8 : -8) });
-    x += LEAD + (list.length - 1) * STEP + TAIL + 40;
-    worlds.push({ w, x0, x1: x, idx: list.map(([, i]) => i) });
-  }
-  return { W: x, H, nodes, worlds };
-}
-function curve(p) {
-  let d = `M${num(p[0].x)} ${num(p[0].y)}`;
-  for (let i = 0; i < p.length - 1; i++) {
-    const a = p[i - 1] || p[i], b = p[i], c = p[i + 1], e = p[i + 2] || c;
-    d += `C${num(b.x + (c.x - a.x) / 6)} ${num(b.y + (c.y - a.y) / 6)} ${num(c.x - (e.x - b.x) / 6)} ${num(c.y - (e.y - b.y) / 6)} ${num(c.x)} ${num(c.y)}`;
-  }
-  return d;
-}
-const hills = (x0, x1, y, amp, step, col) => {
-  let d = `M${x0} ${H}V${y}`; for (let x = x0, i = 0; x < x1; x += step, i++) d += `Q${x + step / 2} ${y - (i % 2 ? amp : amp * .35)} ${Math.min(x1, x + step)} ${y}`;
-  return `<path d="${d}V${H}Z" fill="${col}"/>`;
-};
-// deko: Feldlager aus scenes.js, liegt vor dem Weg am unteren Rand
-export function mapSvg(M, reached, deko = '') {
-  const [A, B, C, E] = M.worlds, W = M.W, pc = x => num(x / W * 100) + '%';
-  const blend = (a, b, c, e) => `<stop offset="${pc(A.x1 - 70)}" stop-color="${a}"/><stop offset="${pc(B.x0 + 60)}" stop-color="${b}"/><stop offset="${pc(B.x1 - 70)}" stop-color="${b}"/><stop offset="${pc(C.x0 + 60)}" stop-color="${c}"/><stop offset="${pc(C.x1 - 60)}" stop-color="${c}"/><stop offset="${pc(E.x0 + 70)}" stop-color="${e}"/>`;
-  const each = (x0, x1, step, f) => { let s = ''; for (let x = x0, i = 0; x < x1; x += step, i++) s += f(x + (i * 37 % 23) - 11, i); return s; };
-  const lead = [{ x: -40, y: 290 }, ...M.nodes], full = curve(lead), done = curve(lead.slice(0, reached + 2));
-  const nightTree = ['#1d4a4a', '#2a6058', '#143a3f'];
-  return `<svg viewBox="0 0 ${W} ${H}" aria-hidden="true"><defs>
-<linearGradient id="mS">${blend('#6cc4ea', '#1c2560', '#58b4e8', '#9fb2ba')}</linearGradient><linearGradient id="mG">${blend('#7fc04b', '#24524c', '#86c652', '#8f9a7c')}</linearGradient><linearGradient id="mB">${blend('#61a744', '#183f42', '#69b046', '#6b7a5c')}</linearGradient><linearGradient id="mF">${blend('#438a36', '#0f2c33', '#4a9140', '#4c5843')}</linearGradient>
-<linearGradient id="mL" x2="0" y2="1"><stop stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#fff" stop-opacity=".45"/></linearGradient></defs>
-<rect width="${W}" height="${H}" fill="url(#mS)"/><rect width="${W}" height="150" fill="url(#mL)"/>
-${each(120, A.x1 - 120, 380, (x, i) => cloud(x, 62 + i % 2 * 24, .55, .85))}
-${each(B.x0 + 70, B.x1 - 60, 31, (x, i) => `<circle cx="${x}" cy="${14 + i * 47 % 92}" r="${1.2 + i % 3 * .6}" fill="#fff6cf"/>`)}
-<path transform="translate(${B.x0 + 520} 62)" d="M8 -29A30 30 0 1 0 29 8A24 24 0 0 1 8 -29Z" fill="#fff3c4"/>
-${peaks([[A.x0 + 260, 60, 110], [A.x0 + 420, 76, 130], [A.x0 + 1010, 70, 120], [A.x0 + 1180, 58, 110]], 160, '#9cc9dd', '#f4fbff', '#8cbcd3')}
-${peaks([[C.x0 + 130, 96, 110], [C.x0 + 270, 132, 130], [C.x0 + 430, 108, 120], [C.x0 + 590, 138, 135], [C.x0 + 760, 112, 120]], 172, '#7f9fba', '#fff', '#6c8dab')}
-${peaks([[E.x0 + 60, 120, 120], [E.x0 + 230, 150, 150], [E.x0 + 420, 128, 130], [E.x0 + 610, 156, 150], [E.x0 + 800, 132, 130]], 176, '#77837f', '#eef3f2', '#667270')}
-${hills(0, W, 152, 26, 210, 'url(#mB)')}
-${each(40, A.x1 - 60, 92, (x, i) => i % 3 === 1 ? hut(x, 172, .42, ['#c4532f', '#3f78a8', '#d8a13c'][(i / 3 | 0) % 3]) : tree(x, 168 + i % 2 * 5, .48 + i % 2 * .1))}
-${each(B.x0 + 40, B.x1 - 40, 96, (x, i) => i % 3 === 1 ? hut(x, 172, .42, '#54406b', true) : tree(x, 169, .52, nightTree))}
-${each(C.x0 + 40, C.x1 - 40, 78, (x, i) => i % 4 === 2 ? hut(x, 172, .44, '#8a5a35') : fir(x, 170 + i % 2 * 5, .5 + i % 3 * .08))}
-${each(E.x0 + 60, E.x1 - 30, 118, (x, i) => i % 2 ? fir(x, 172, .5, ['#3d5646', '#4d6a57']) : bunker(x, 178, .62))}
-${fence(0, A.x1 - 46, 180, 19)}${fence(A.x1 - 46, B.x1 - 40, 180, 19, '#6a7f9a', '#4b5f7c')}
-<path d="M0 178H${W}V${H}H0Z" fill="url(#mG)"/>
-${each(300, A.x1 - 120, 336, (x, i) => bed(x, 206 + i % 2 * 6, 104, [cabbage, carrotTop, pumpkin][i % 3], 4, .4))}
-<g stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="${full}" stroke="#000" opacity=".16" stroke-width="34" transform="translate(0 5)"/><path d="${full}" stroke="#a98a5f" stroke-width="30"/><path d="${full}" stroke="#c9ab7c" stroke-width="22"/><path d="${done}" stroke="#f7dfae" stroke-width="22"/></g>
-${each(230, A.x1 - 80, 300, (x, i) => i % 2 ? pumpkin(x, 372, .75) : sunflower(x, 388, .6))}
-${each(B.x0 + 130, B.x1 - 60, 250, x => `<g transform="translate(${x} 372)"><circle cy="-46" r="56" fill="#ffd56e" opacity=".16"/><circle cy="-46" r="30" fill="#ffd56e" opacity=".22"/><path d="M0 0V-32" stroke="#10202c" stroke-width="6"/><rect x="-12" y="-62" width="24" height="31" rx="4" fill="#ffd56e" stroke="#10202c" stroke-width="5"/><path d="M-15 -64H15" stroke="#10202c" stroke-width="7" stroke-linecap="round"/></g>`)}
-${each(E.x0 + 110, E.x1 - 40, 170, (x, i) => i % 2 ? bunker(x, 384, .8) : `<g transform="translate(${x} 380)" stroke="#2b1a12" stroke-width="4" stroke-linejoin="round">${[-26, 0, 26].map(a => `<path d="M${a - 11} 0L${a} -30L${a + 11} 0Z" fill="#b7bcb2"/>`).join('')}</g>`)}
-${each(C.x0 + 120, C.x1 - 60, 190, (x, i) => i % 2 ? `<g transform="translate(${x} 374)"><path d="M-30 0Q-32 -24 -10 -28Q16 -34 28 0Z" fill="#8d979f"/><path d="M-20 -14Q-12 -25 2 -24" stroke="#c5ced4" stroke-width="5" fill="none" stroke-linecap="round"/></g>` : fir(x, 386, .85))}
-${deko}
-<path d="M0 384Q${W / 4} 370 ${W / 2} 384T${W} 382V${H}H0Z" fill="url(#mF)"/>
-${grass(0, W, 386, 'url(#mF)', 40, 16)}</svg>`;
-}

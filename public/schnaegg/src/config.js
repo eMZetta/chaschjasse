@@ -82,11 +82,16 @@ export const GATE = { x: 6, every: 8, warn: 1.8 };
 // Alarm: einmal pro Runde. Wirft alle Schnecken zurück und betäubt sie
 export const ALARM = { push: 1.6, stun: 2.2 };
 
-export const WEATHER = { dry: 22, rain: 14, rainSpeed: 1.35, snowSpeed: 0.8 };
+// Regen und Schneefall: Wasser vom Himmel, dafür kriechen die Schnecken schneller. Trocken gibt es nur Wasser von besiegten Schnecken
+export const WEATHER = { dry: 20, rain: 12, speed: 1.35 };
 
-// Wasser fällt als Tropfen, Schneeflocken oder Tau aufs Feld und muss angetippt werden.
-// every: Sekunden zwischen zwei Tropfen, value: Wasser pro Tropfen, life: Sekunden bis er versickert
-export const PICKUP = { value: 20, every: { dry: 10, wet: 5 }, life: 9, fall: 2.2, radius: 0.6 };
+// Sekunden bis zur ersten Schnecke (lead) und von der letzten Schnecke bis zur nächsten Welle (rest).
+// Levels ohne Bauen brauchen keine Zeit zum Aufstellen (levels.js). speed: Tempo aller Schnecken in den Levels
+export const TEMPO = { lead: 4, rest: 4.5, speed: 1.25, wischen: { lead: 1.5, rest: 4 } };
+
+// Wasser liegt als Tropfen auf dem Feld und muss angetippt werden: von besiegten Schnecken (rew), bei Regen und Schnee auch vom Himmel.
+// every: Sekunden zwischen zwei Tropfen vom Himmel, value: ihr Wasser, life: Sekunden bis ein Tropfen versickert
+export const PICKUP = { value: 20, every: 3, life: 9, fall: 2.2, radius: 0.6 };
 
 // Wurfgeschosse der Zwerge je nach Untergrund und Wetter
 export const AMMO = {

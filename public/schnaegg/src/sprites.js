@@ -572,7 +572,7 @@ export function hand(X, x, y, s, press) {
   X.restore();
 }
 
-// Einsammelbares Wasser: Tropfen, Schneeflocke oder Tau
+// Einsammelbares Wasser: Tropfen oder Schneeflocke
 const FLOCKE = 'M0 -14V14M-12.1 -7L12.1 7M-12.1 7L12.1 -7M-4 -12L0 -8L4 -12M-4 12L0 8L4 12M-12.4 -2.5L-7 -4L-8.4 -9.5M12.4 2.5L7 4L8.4 9.5M-12.4 2.5L-7 4L-8.4 9.5M12.4 -2.5L7 -4L8.4 -9.5';
 export function droplet(X, x, y, s) {
   X.save(); X.translate(x, y); X.scale(s / 60, s / 60);
@@ -585,7 +585,7 @@ export function pickup(X, kind, x, y, s, t, blink) {
   X.fillStyle = 'rgba(255,255,255,.34)'; circ(X, 0, 1, 21);
   if (kind === 'flocke') { X.rotate(t * 0.6); line(X, FLOCKE, '#1f4fa8', 7); line(X, FLOCKE, '#fff', 3.2); }
   else {
-    ink(X, 'M0 -17Q-13 0 -12 6A12 12 0 0 0 12 6Q13 0 0 -17Z', kind === 'tau' ? '#8fe9d6' : '#4db4f5');
+    ink(X, 'M0 -17Q-13 0 -12 6A12 12 0 0 0 12 6Q13 0 0 -17Z', '#4db4f5');
     line(X, 'M-6 6Q-6 11 -1.5 12.5', '#fff', 2.8); X.fillStyle = 'rgba(255,255,255,.7)'; ell(X, -3.5, -2, 1.8, 3);
   }
   X.restore(); X.globalAlpha = 1;

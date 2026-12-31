@@ -1,6 +1,6 @@
 // Meta-Fortschritt: Gemüse verdienen und Helfer im Garten ausbauen.
 export const UPGRADES = [
-  { key: 'zwerg',    needs: 'zwerg',  name: 'Kräftigere Würfe', desc: 'Zwerge machen +25 % Schaden pro Stufe.' },
+  { key: 'zwerg',    needs: 'zwerg',  name: 'Kräftigere Würfe', desc: 'Zwerge machen +8 % Schaden pro Stufe.' },
   { key: 'nessel',   needs: 'nessel', name: 'Dornige Nesseln',   desc: 'Nesseln halten 20 % mehr aus und stechen stärker.' },
   { key: 'igel',     needs: 'igel',   name: 'Wacher Igel',       desc: 'Der Igel schläft 1,5 s kürzer.' },
   { key: 'salz',     needs: 'salz',   name: 'Grobes Salz',       desc: 'Salz macht +4 Schaden.' },
@@ -8,17 +8,20 @@ export const UPGRADES = [
   { key: 'amsel',    needs: 'amsel',  name: 'Flinke Amsel',      desc: 'Die Amsel ist 6 s früher wieder bereit.' },
   { key: 'laterne',  needs: 'laterne', name: 'Helle Laternen',  desc: 'Laternen leuchten ein Stück weiter.' },
   { key: 'murmeli',  needs: 'murmeli', name: 'Lauter Pfiff',    desc: 'Das Murmeli betäubt 0,7 s länger.' },
-  { key: 'wasser',   needs: null,     name: 'Regentonne',        desc: '+20 Startwasser in jedem Level.' },
+  { key: 'wasser',   needs: null,     name: 'Regentonne',        desc: '+20 Startwasser, sobald du selber baust.' },
   { key: 'schieben', needs: null,     name: 'Gute Handschuhe',   desc: '+1 Schiebe-Ladung pro Stufe.' },
 ];
-export const UP_COST = [20, 40, 70];
+// Teuer genug, dass man auswählen muss: Bis Level 14 reicht es etwa für die Handschuhe und eine weitere Verbesserung.
+// Schon wenig mehr Schaden macht die Wisch-Levels leicht, darum gibt es dort nur die Handschuhe zu kaufen (upgradeOpen)
+export const UP_COST = [40, 80, 140];
+export const upgradeOpen = (key, building) => building || key === 'schieben';
 export const UP_MAX = 3;
 
 // Abgeleitete Werte für eine Runde
 export function mods(up = {}) {
   const u = k => up[k] || 0;
   return {
-    dmgMul: 1 + 0.25 * u('zwerg'),
+    dmgMul: 1 + 0.08 * u('zwerg'),
     nesselMul: 1 + 0.2 * u('nessel'),
     igelSleep: 7 - 1.5 * u('igel'),
     saltDmg: 12 + 4 * u('salz'),

@@ -10,7 +10,7 @@ export function mulberry32(a) {
 
 const HELPERS = ['zwerg', 'nessel', 'igel', 'bier', 'salz', 'amsel'];
 const MODS = [
-  { name: 'Dauerregen',    desc: 'Es regnet die ganze Zeit: viel Wasser, schnelle Schnecken.', apply: L => { L.rain = true; L.weather = false; } },
+  { name: 'Dauerregen',    desc: 'Es regnet die ganze Zeit: Wasser vom Himmel, schnelle Schnecken.', apply: L => { L.rain = true; L.weather = false; } },
   { name: 'Steinfeld',     desc: 'Vier Steine sperren Spalten.',                                apply: (L, r) => { L.stones = randomCells(r, 4); } },
   { name: 'Nur Zwerge und Salz', desc: 'Keine anderen Helfer erlaubt.',                         apply: L => { L.plants = ['zwerg', 'salz']; } },
   { name: 'Knappes Wasser', desc: 'Du bekommst nur halb so viel Wasser.',                       apply: L => { L.income = 0.5; L.drops += 60; } },

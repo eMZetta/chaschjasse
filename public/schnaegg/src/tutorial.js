@@ -16,29 +16,38 @@ function comboSwipe(G) {
   return null;
 }
 
-export function tutorialHint(G, idx) {
-  if (!G.level || G.over) return null;
-  if (idx === 0) { // der einzige Zwerg: in die Reihe der vordersten Schnecke schieben
-    const col = G.grid[0].findIndex((_, c) => G.grid.some(row => isZwerg(row[c])));
-    if (col < 0 || shiftBlock(G, col)) return null;
-    const from = G.grid.findIndex(row => isZwerg(row[col])), near = G.snails.filter(s => !s.dead && s.x < COLS - 0.3).sort((x, y) => x.x - y.x);
-    if (!near.length || near.some(s => s.r === from)) return null; // zuerst fertig werfen lassen
+// Zwerg in einer eigenen Spalte in die Reihe der vordersten Schnecke bringen, um die sich noch niemand kümmert
+function guard(G) {
+  const near = G.snails.filter(s => !s.dead && s.x < COLS - 0.3).sort((a, b) => a.x - b.x), busy = r => near.some(s => s.r === r), held = r => G.grid[r].some(isZwerg);
+  const s = near.find(s => !held(s.r)); if (!s) return null;
+  let best = null;
+  for (let c = 0; c < COLS; c++) {
+    const from = G.grid.findIndex(row => isZwerg(row[c])); if (from < 0 || shiftBlock(G, c)) continue;
+    if (busy(from) && !G.together) continue; // der wirft schon
+    const down = (s.r - from + ROWS) % ROWS, way = Math.min(down, ROWS - down);
+    if (!best || way < best.way) best = { way, c, r: from, dir: down <= ROWS / 2 ? 1 : -1 };
+  }
+  return best && { swipe: { c: best.c, r: best.r, dir: best.dir } };
+}
+
+// L.lesson (levels.js) sagt, was das Level lehrt
+export function tutorialHint(G) {
+  const L = G.level?.lesson; if (!L || G.over) return null;
+  if (L === 'wischen') { // der einzige Zwerg: in die Reihe der vordersten Schnecke schieben
+    const near = G.snails.filter(s => !s.dead && s.x < COLS - 0.3).sort((a, b) => a.x - b.x);
+    if (!near.length || near.some(s => G.grid[s.r].some(isZwerg))) return null; // zuerst fertig werfen lassen
     if (G.shifts >= 3 && near[0].x > 4.5) return null; // selber probieren lassen, helfen erst wenn es eng wird
-    const down = (near[0].r - from + ROWS) % ROWS;
-    return { swipe: { c: col, r: from, dir: down <= ROWS / 2 ? 1 : -1 } };
+    return guard(G);
   }
-  if (idx === 1) {
-    const drop = G.collected === 0 && G.pickups.find(k => k.y >= k.ty);
+  if (L === 'spalten') return G.shifts < 2 ? guard(G) : null;
+  if (L === 'kombo') return G.combos ? null : comboSwipe(G);
+  if (L === 'bauen') {
+    const drop = G.collected < 2 && G.pickups.find(k => k.y >= k.ty);
     if (drop) return { tap: [drop.y - 0.55, drop.x - 0.55] };
-    if (G.grid.some(row => row.some(isZwerg))) return null;
-    if (G.drops < PLANTS.zwerg.cost) return null; // zuerst fehlt noch ein Tropfen
+    if (G.placedN || G.drops < PLANTS.zwerg.cost) return null;
     if (G.sel !== 'zwerg') return { shop: 'zwerg' };
-    const s = G.snails[0] || G.queue[0];
-    return { tap: [s ? (s.r ?? s.row) : 2, 1] };
-  }
-  if (idx === 2) {
-    if (G.combos >= 1) return null;
-    return comboSwipe(G);
+    const s = G.snails.find(s => !G.grid[s.r].some(isZwerg)) || G.queue[0], r = s ? s.r ?? s.row : 2, c = G.grid[r].findIndex(p => !p);
+    return c < 0 ? null : { tap: [r, c] };
   }
   return null;
 }

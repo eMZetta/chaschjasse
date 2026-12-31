@@ -268,6 +268,7 @@ export function draw(X, G, V, ui) {
     for (let r = 0; r < ROWS; r++) {
       const p = G.grid[r][c]; if (!p) continue;
       const x = (c + HOUSE + 0.5) * SX, y = (r + 0.5) * S + off;
+      if (p.fall > 0 && !ui.calm) { schirm(X, p, x, y, S, G.t, ammo); continue; }
       plant(X, p, x, y, S, G.t, ammo);
       if (off > 1) plant(X, p, x, y - H, S, G.t, ammo); else if (off < -1) plant(X, p, x, y + H, S, G.t, ammo);
     }
@@ -461,6 +462,16 @@ export function draw(X, G, V, ui) {
   X.restore();
 }
 
+// Nachschub segelt an einem Schirm ein
+function schirm(X, p, x, y, S, t, ammo) {
+  const k = Math.min(1, p.fall / 0.7), py = y - S * 1.9 * p.fall, sx = Math.sin(t * 7 + x) * S * 0.05, top = py - S * 0.95;
+  X.fillStyle = `rgba(0,0,0,${0.24 * (1 - k * 0.7)})`; SP.ell(X, x, y + S * 0.38, S * 0.3 * (1 - k * 0.5), S * 0.08);
+  X.strokeStyle = SP.INK; X.lineWidth = Math.max(1.5, S * 0.03); X.beginPath(); for (const d of [-0.42, 0, 0.42]) { X.moveTo(x + sx + d * S, top + S * 0.3); X.lineTo(x + d * S * 0.35, py - S * 0.2); } X.stroke();
+  plant(X, p, x, py, S, t, ammo);
+  X.beginPath(); X.moveTo(x + sx - S * 0.5, top + S * 0.32); X.quadraticCurveTo(x + sx - S * 0.46, top - S * 0.14, x + sx, top - S * 0.14); X.quadraticCurveTo(x + sx + S * 0.46, top - S * 0.14, x + sx + S * 0.5, top + S * 0.32);
+  for (const d of [0.33, 0, -0.33]) X.quadraticCurveTo(x + sx + (d + 0.0835) * S, top + S * 0.2, x + sx + (d - 0.0835) * S - (d < 0 ? S * 0.0835 : 0), top + S * 0.32);
+  X.closePath(); X.fillStyle = '#e8402a'; X.fill(); X.lineWidth = Math.max(2, S * 0.05); X.stroke();
+}
 function plant(X, p, x, y, S, t, ammo) {
   if (p.type === 'stein') { SP.stein(X, x, y, S, t, QU.pose(p)); return; }
   y += Math.sin(t * 2.2 + x * 0.05) * S * 0.015; // leichtes Wippen

@@ -1,5 +1,5 @@
 // Spiellogik ohne DOM. Alles in Feld-Einheiten (1 = ein Beet).
-import { ROWS, COLS, HOUSE, PLANTS, SPECIALS, RECIPES, PREPS, PREP_FIRST, FORKS, SNAILS, BOSSES, SHIFT, WEATHER, PICKUP, AMMO, GATE, ALARM } from './config.js';
+import { ROWS, COLS, HOUSE, PLANTS, SPECIALS, RECIPES, PREPS, PREP_FIRST, FORKS, SNAILS, BOSSES, SHIFT, WEATHER, PICKUP, AMMO, GATE, ALARM, TEMPO } from './config.js';
 import { mods } from './meta.js';
 import { CARDS, CARD_EVERY, drawCards } from './cards.js';
 
@@ -18,7 +18,7 @@ export function createGame({ freeShift = false, level = null, up = {}, rng = nul
     snails: [], projs: [], parts: [], texts: [], fx: [], ev: [],
     drops: 120, lives: 3, maxLives: 3, wave: 0, queue: [], waveT: 0, between: 0,
     weather: level?.rain ? 'rain' : 'dry', wT: WEATHER.dry, incomeMul: level?.income || 1,
-    pickups: [], pickT: 3, autoCollect, collected: 0,
+    pickups: [], pickT: 0, autoCollect, collected: 0,
     cds: Object.fromEntries(Object.keys(PLANTS).map(k => [k, 0])),
     sel: null, t: 0, over: false, shake: 0, kills: 0,
     anim: Array(COLS).fill(0),
@@ -28,6 +28,7 @@ export function createGame({ freeShift = false, level = null, up = {}, rng = nul
     banner: null, level, won: false, stars: 0,
     night: !!level?.night, flies: [], alp: !!level?.alp,
     bunker: !!level?.bunker, together: !!level?.together, rails: level?.together ? [[...Array(COLS).keys()]] : level?.rails || [], gate: level?.gates ? { x: GATE.x, sets: level.gates, i: 0, t: GATE.every } : null, march: 0, alarm: alarm ?? (level?.alarm ? 1 : 0), alarms: 0,
+    swipe: !!level && !level.plants.length, speed: level?.speed || 1, // swipe: nur wischen, ohne Wasser und Auswahl
     wind: !!level?.wind, windT: 10, windWarn: 0, windDir: 1, gust: 0,
     weatherOn: level ? level.weather : true, hpMul: level ? (level.hp || 1) * (1 + 0.06 * (level.step || 0)) : 1,
     totalWaves: level ? level.waves.length : Infinity,
@@ -68,7 +69,7 @@ const ev = (G, k, o) => G.ev.push({ k, ...o }); // Ereignisse mit Ort für die T
 function startWave(G, n) {
   G.wave = n; G.queue = []; G.waveT = 0;
   const L = G.level;
-  let t = n === 1 ? 5 : 2.5;
+  let t = n === 1 ? L?.lead ?? TEMPO.lead : 1;
   if (L) {
     const w = L.waves[n - 1], rows = w.rows || [0, 1, 2, 3, 4];
     const list = shuffle(w.s.flatMap(([type, k]) => Array(k).fill(type)));
@@ -103,7 +104,7 @@ export function spawn(G, type, row, x) {
   const hp = G.level ? d.hp * G.hpMul
     : d.hp * (type === 'koenigin' ? 1.3 : 1) * Math.pow(1.11, Math.max(0, G.wave - 3));
   G.snails.push({
-    type, r: row, ry: row, x: x ?? COLS + 0.1, lured: false, hp, max: hp, sp: d.sp, bite: d.bite, rew: d.rew,
+    type, r: row, ry: row, x: x ?? COLS + 0.1, lured: false, hp, max: hp, sp: d.sp * G.speed, bite: d.bite, rew: d.rew,
     shell: type === 'weinberg' ? 0 : -1, shellT: 0, board: type === 'turbo', egg: 6, dig: 3, dug: null, cast: 7,
     hit: 0, wob: Math.random() * 6, eat: false,
   });
@@ -133,9 +134,10 @@ function hurt(G, s, d, proj, quiet) {
       for (let c = Math.max(0, m - 1); c <= Math.min(COLS - 1, m + 1); c++) G.slime[s.r][c] = Math.max(G.slime[s.r][c], SNAILS[s.type].burst);
       float(G, 'Platsch!', s.x + 0.4, s.r - 0.3, '#c5fff0'); splat(G, s.x + 0.45, s.r, '#8ff0d8', 14); fx(G, 'splash');
     }
-    const rew = Math.round(s.rew * G.M.rewMul);
-    s.dead = true; G.drops += rew; G.kills++; G.killsBy[s.type] = (G.killsBy[s.type] || 0) + 1;
-    float(G, '+' + rew, s.x + 0.4, s.r, '#bfe8ff'); fx(G, s.type === 'koenigin' ? 'queenDown' : 'kill');
+    // Wasser gibt es nicht von selbst: Die Schnecke lässt einen Tropfen fallen
+    if (!G.swipe) G.pickups.push({ x: Math.max(0.3, Math.min(COLS - 0.3, s.x + 0.45)), y: s.r + 0.25, ty: s.r + 0.55, t: PICKUP.life, kind: 'tropfen', val: Math.max(1, Math.round(s.rew * G.M.rewMul * G.incomeMul)) });
+    s.dead = true; G.kills++; G.killsBy[s.type] = (G.killsBy[s.type] || 0) + 1;
+    fx(G, s.type === 'koenigin' ? 'queenDown' : 'kill');
   }
 }
 
@@ -154,16 +156,25 @@ function collectPickup(G, k) {
   k.got = true; G.drops += k.val; G.collected++;
   float(G, '+' + k.val, k.x, k.y - 0.4, '#bfe8ff'); fx(G, 'pickup'); ev(G, 'pickup', { x: k.x, y: k.y });
 }
-// x, y in Feld-Einheiten (Mitte eines Feldes = c + 0.5)
+// x, y in Feld-Einheiten (Mitte eines Feldes = c + 0.5). Ein Tipp nimmt alle Tropfen, die dort liegen
 export function collect(G, x, y) {
-  let best = null, bd = PICKUP.radius;
-  for (const k of G.pickups) {
-    if (k.got) continue;
-    const d = Math.hypot(k.x - x, k.y - y);
-    if (d < bd) { bd = d; best = k; }
+  const near = G.pickups.filter(k => !k.got && Math.hypot(k.x - x, k.y - y) < PICKUP.radius);
+  for (const k of near) collectPickup(G, k);
+  return near.length > 0;
+}
+
+/* ---------- Nachschub ---------- */
+// Vor einer Welle rücken vorgegebene Helfer ein (levels.js, add). Ist das Feld besetzt, nehmen sie das nächste freie der Spalte, sonst irgendeines
+function supply(G, list) {
+  let n = 0;
+  for (const [r, c, k] of list) {
+    const free = [...Array(ROWS * COLS).keys()].map(i => [Math.floor(i / COLS), i % COLS]).filter(([a, b]) => !G.grid[a][b] && !G.grid.some(row => row[b]?.type === 'stein' && b !== c))
+      .sort((a, b) => (Math.abs(a[1] - c) * 9 + Math.abs(a[0] - r)) - (Math.abs(b[1] - c) * 9 + Math.abs(b[0] - r)))[0];
+    if (!free) continue;
+    G.grid[free[0]][free[1]] = Object.assign(newPlant(G, k), { fall: 0.7 + n * 0.18 }); n++;
   }
-  if (best) collectPickup(G, best);
-  return !!best;
+  if (n) { fx(G, 'supply'); checkMerge(G); }
+  return n;
 }
 
 /* ---------- Platzieren ---------- */
@@ -272,9 +283,10 @@ function checkMerge(G) {
       b.lvl = lvl; b.max = plantHp(G, type, lvl); b.hp = b.max; b.pop = 0.4; G.bestLvl = Math.max(G.bestLvl, lvl);
       if (lvl === 2 && FORKS[type]) G.forks.push(b); // wartet auf die Wahl der Variante
       G.chain = G.t - G.lastCombo < 2.5 ? G.chain + 1 : 1; G.lastCombo = G.t; G.bestChain = Math.max(G.bestChain, G.chain);
-      const bonus = 15 * G.chain * G.M.comboMul;
-      if (G.M.comboCharge) G.charges = Math.min(G.maxCharges, G.charges + G.M.comboCharge);
-      G.combos++; G.drops += bonus; float(G, '+' + bonus, c + 1.5, r + 0.35, '#bfe8ff'); G.rings.push({ x: c + 1.5, r, t: 0.6 });
+      // Ohne Bauen ist nicht das Wasser knapp, sondern das Schieben: Dann gibt die Kombo eine Ladung zurück
+      const bonus = G.swipe ? 0 : 15 * G.chain * G.M.comboMul, back = G.M.comboCharge + (G.swipe ? 1 : 0);
+      if (back) G.charges = Math.min(G.maxCharges, G.charges + back);
+      G.combos++; G.drops += bonus; if (bonus) float(G, '+' + bonus, c + 1.5, r + 0.35, '#bfe8ff'); else if (!G.freeShift) float(G, '+1 Schub', c + 1.5, r + 0.35, '#ffe9a8'); G.rings.push({ x: c + 1.5, r, t: 0.6 });
       ev(G, 'combo', { type: from, lvl: old, r, c, chain: G.chain, makes: recipe ? type : null });
       fx(G, G.chain > 1 ? 'chain' : 'combo');
     }
@@ -490,18 +502,16 @@ export function update(G, dt) {
   if (G.weatherOn) G.wT -= dt;
   if (G.wT <= 0) {
     if (G.weather === 'dry') {
-      G.weather = 'rain'; G.wT = WEATHER.rain; fx(G, 'rain');
-      banner(G, G.alp ? 'Schneefall! Viele Flocken, langsame Schnecken' : 'Regen! Mehr Tropfen, schnellere Schnecken');
+      G.weather = 'rain'; G.wT = WEATHER.rain; G.pickT = 0.6; fx(G, 'rain');
+      banner(G, G.alp ? 'Schnee! Wasser vom Himmel, rutschige Schnecken' : 'Regen! Wasser vom Himmel, schnelle Schnecken');
     }
-    else { G.weather = 'dry'; G.wT = WEATHER.dry; banner(G, 'Trocken. Die Schnecken werden träge'); }
+    else { G.weather = 'dry'; G.wT = WEATHER.dry; banner(G, 'Trocken. Wasser nur noch von Schnecken'); }
   }
   const rain = G.weather === 'rain';
-  // Tropfen, Flocken oder Tau fallen aufs Feld
-  // ohne Helfer zum Setzen braucht es kein Wasser. water begrenzt die Tropfen, verpasste kommen wieder
-  const dryUp = !G.plants.length || G.collected + G.pickups.length >= (G.level?.water ?? Infinity);
-  if (!dryUp && (G.pickT -= dt) <= 0) {
-    G.pickT = PICKUP.every[rain ? 'wet' : 'dry'] * (0.75 + rand() * 0.5);
-    const kind = G.alp && rain ? 'flocke' : G.night && !rain ? 'tau' : 'tropfen';
+  // Nur bei Regen und Schnee fällt Wasser vom Himmel
+  if (rain && !G.swipe && (G.pickT -= dt) <= 0) {
+    G.pickT = PICKUP.every * (0.75 + rand() * 0.5);
+    const kind = G.alp ? 'flocke' : 'tropfen';
     const ty = 0.3 + rand() * (ROWS - 0.6);
     G.pickups.push({ x: 0.5 + rand() * (COLS - 1), y: -0.4, ty, t: PICKUP.life, kind, val: Math.round(PICKUP.value * G.incomeMul * G.M.pickMul) });
   }
@@ -539,7 +549,9 @@ export function update(G, dt) {
         G.won = true; G.over = true; G.stars = G.short ? 1 : G.lives >= G.maxLives ? 3 : G.lives === G.maxLives - 1 ? 2 : 1;
         fx(G, 'win'); ev(G, 'win'); return;
       }
-      G.between = 4; const b = 20 + G.wave * 5; G.drops += b; banner(G, 'Welle ' + G.wave + ' geschafft! +' + b); fx(G, 'wave');
+      G.between = Math.max(0.1, (G.level?.rest ?? TEMPO.rest) - 1); fx(G, 'wave');
+      const b = G.swipe ? 0 : 20 + G.wave * 5, n = supply(G, G.level?.waves[G.wave]?.add || []); G.drops += b;
+      banner(G, n ? 'Nachschub rückt ein!' : 'Welle ' + G.wave + ' geschafft!' + (b ? ' +' + b : ''));
       if (!G.level && G.wave % CARD_EVERY === 0) G.choice = drawCards(G, rand);
     }
   }
@@ -575,6 +587,7 @@ export function update(G, dt) {
   for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
     const p = G.grid[r][c]; if (!isPlant(p)) continue;
     if (p.pop > 0) p.pop -= dt;
+    if (p.fall > 0 && (p.fall -= dt) <= 0) { p.fall = 0; p.pop = 0.3; splat(G, c + 0.5, r, '#8b5a35', 8); fx(G, 'place'); }
     if (p.throwT > 0) p.throwT -= dt;
     if (p.boost > 0) p.boost -= dt;
     if (p.fed > 0) { p.fed -= dt; p.hp = Math.min(p.max, p.hp + PLANTS.kanone.heal * dt); }
@@ -636,7 +649,7 @@ export function update(G, dt) {
     const c = Math.floor(s.x + 0.25);
     const p = c >= 0 && c < COLS ? G.grid[s.r][c] : null;
     if (isPlant(p)) {
-      if (s.board) { s.board = false; ev(G, 'board', { x: s.x + 0.5, y: s.r + 0.6 }); s.sp = SNAILS.nackt.sp; float(G, 'Brett weg!', s.x + 0.4, s.r, '#ffd166'); }
+      if (s.board) { s.board = false; ev(G, 'board', { x: s.x + 0.5, y: s.r + 0.6 }); s.sp = SNAILS.nackt.sp * G.speed; float(G, 'Brett weg!', s.x + 0.4, s.r, '#ffd166'); }
       if (p.type === 'bier') {
         if (s.type === 'koenigin') { hurt(G, s, 10); p.uses = 0; }
         else { s.hp = 0; s.how = 'bier'; hurt(G, s, 0); G.bierKills++; p.uses--; float(G, 'Blubb!', c + 0.5, s.r, '#ffd166'); }
@@ -655,7 +668,7 @@ export function update(G, dt) {
       const sting = stat(p, 'sting'); if (sting) hurt(G, s, sting * G.M.nesselMul * dt);
       if (p.hp <= 0) losePlant(G, s.r, c);
     } else {
-      const wet = rain ? (G.alp ? WEATHER.snowSpeed : WEATHER.rainSpeed) : 1;
+      const wet = rain ? WEATHER.speed : 1;
       const x0 = s.x;
       s.x -= s.sp * wet * (G.march > 0 && s.type !== 'koenigin' ? 1.7 : 1) * (s.slow ? PLANTS.laterne.slow : 1) * (s.slowT > 0 ? s.slowF : 1) * dt;
       if (x0 >= G.gate?.x && s.x < G.gate.x && shut(G, s.r)) s.x = G.gate.x; // wartet vor dem Tor

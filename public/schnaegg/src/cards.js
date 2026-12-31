@@ -11,7 +11,7 @@ export const CARDS = {
   ladung:  { name: 'Starker Rücken',   desc: '+1 Schiebe-Ladung, und sie laden 25 % schneller nach.',         icon: 'schieben', max: 3, apply: G => { G.maxCharges++; G.charges++; G.M.rechargeMul *= 0.75; } },
   rausch:  { name: 'Kombo-Rausch',     desc: 'Jede Kombo gibt eine Ladung zurück und doppelt so viel Wasser.', icon: 'schieben', max: 1, apply: G => { G.M.comboMul = 2; G.M.comboCharge = 1; } },
   koch:    { name: 'Meisterkoch',      desc: 'Helfer aus Rezepten machen +50 % Schaden.',                     icon: 'braumeister', max: 2, ok: G => RECIPES.some(r => r.of.every(k => G.plants.includes(k))), apply: G => { G.M.specialMul += 0.5; } },
-  regen:   { name: 'Grosse Tropfen',   desc: 'Jeder Tropfen bringt 50 % mehr Wasser.',                        icon: 'wasser',   max: 2, apply: G => { G.M.pickMul += 0.5; } },
+  regen:   { name: 'Grosse Tropfen',   desc: 'Regen und Schnee bringen 50 % mehr Wasser.',                        icon: 'wasser',   max: 2, apply: G => { G.M.pickMul += 0.5; } },
   ernte:   { name: 'Reiche Ernte',     desc: 'Besiegte Schnecken geben 40 % mehr Wasser.',                    icon: 'wasser',   max: 2, apply: G => { G.M.rewMul += 0.4; } },
   vorrat:  { name: 'Voller Brunnen',   desc: 'Sofort 250 Wasser.',                                            icon: 'wasser',   max: 9, apply: G => { G.drops += 250; } },
   dornen:  { name: 'Wilde Dornen',     desc: 'Nesseln halten 40 % mehr aus und stechen stärker.',             icon: 'nessel',   max: 3, need: 'nessel', apply: G => { G.M.nesselMul += 0.4; } },

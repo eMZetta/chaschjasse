@@ -50,7 +50,6 @@ export function event(e, calm) {
   if (e.k === 'queen') { queen = { t: 0, name: e.name, skin: e.skin }; if (!calm) slow = 1.1; return; }
   if (e.k === 'kill') {
     const c = SN.SNAIL_COLORS[e.skin || e.type], boss = e.type === 'koenigin';
-    water(e.x, e.y, boss ? 8 : 1);
     if (e.how === 'bier') return;
     puff(e.x, e.y + 0.15, [c.c, c.d, c.l], boss ? 40 : 11, boss ? 2 : 1);
     bursts.push({ x: e.x, y: e.y, t: 0, life: boss ? 0.5 : 0.22, n: boss ? 14 : 8, r: boss ? 1.5 : 0.42, a: rand(0, 1) });
