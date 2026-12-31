@@ -42,6 +42,6 @@ export function install(win = globalThis.window) {
 export function text(version, native = []) {
   const own = entries().map(e => `\n[${e.at}] ${e.kind}${e.n ? ` (${e.n}×)` : ''}\n${e.text}\nZuletzt: ${(e.trail || []).join(' > ') || '–'}`).join('\n');
   const w = globalThis.window, screen = w ? `\nBildschirm ${w.innerWidth}×${w.innerHeight}, Pixeldichte ${w.devicePixelRatio}` : '';
-  return `Grüezi Schnägg ${version}\n${globalThis.navigator?.userAgent || ''}${screen}\n` + (own || '\nKeine Fehler aufgezeichnet.')
+  return `Snailvetica ${version}\n${globalThis.navigator?.userAgent || ''}${screen}\n` + (own || '\nKeine Fehler aufgezeichnet.')
     + native.map(n => `\n\n--- Absturzprotokoll von iOS ---\n${n}`).join('');
 }

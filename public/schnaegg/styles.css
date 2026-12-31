@@ -376,7 +376,7 @@ button.coin{border:0}#rankBtn .i{height:30px;width:28px}
 @media(prefers-color-scheme:dark){#cover{background:#10291a}}
 .boot #bg,.boot .home>*{visibility:hidden}
 .logo [data-i]{transform-box:fill-box;transform-origin:50% 90%}
-.logo .subtitle{transform-box:fill-box;transform-origin:50% 50%}
+.logo .logosign,.logo .subtitle{transform-box:fill-box;transform-origin:50% 50%}
 .logo .stalk,.logo .eyeball{transform-box:fill-box;transform-origin:50% 100%}
 .fig{transform-origin:50% 100%}
 

@@ -478,7 +478,7 @@ $('overShare').addEventListener('click', async () => {
   sharing = true; let c = null;
   try {
     c = await postcard({ ...rapport, rank });
-    const text = `Mein Tagesrapport aus «Grüezi Schnägg»: ${rapport.title}`;
+    const text = `Mein Tagesrapport aus «Snailvetica»: ${rapport.title}`;
     if (N.isNative()) { if (!await N.share(text, c.toDataURL('image/png').split(',')[1])) throw new Error('Teilen abgelehnt'); return; }
     const blob = await new Promise(r => c.toBlob(r, 'image/png')), file = new File([blob], 'Tagesrapport.png', { type: 'image/png' });
     if (navigator.canShare?.({ files: [file] })) { await navigator.share({ files: [file], text }); return; }

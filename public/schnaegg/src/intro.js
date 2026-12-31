@@ -52,11 +52,12 @@ export function play() {
     { transform: 'none' },
   ], 1000, 520, 'linear');
   go(el.firstElementChild, [{ transform: 'none', easing: 'ease-out' }, { transform: 'translate(3%,-13%) rotate(5deg)', easing: 'ease-in' }, { transform: 'none' }], 1310, 300, 'linear');
-  // 3. Das Logo ploppt Buchstabe für Buchstabe auf, zuletzt fahren die Augen des ä aus
+  // 3. Das Logo ploppt Buchstabe für Buchstabe auf, zuletzt fahren die Schneckenaugen aus
   for (const p of $$('.lead .logo [data-i]')) go(p, [{ transform: 'scale(0) rotate(-25deg)' }, { transform: 'none' }], 1050 + p.dataset.i * 45, 360, POP);
   for (const p of $$('.lead .stalk')) go(p, [{ transform: 'scale(1,0)', visibility: 'hidden' }, { transform: 'scale(1,.01)', visibility: 'visible', offset: 0.01 }, { transform: 'none', visibility: 'visible' }], 1780, 300, POP);
   $$('.lead .eyeball').forEach((e, i) => go(e, [{ transform: 'translateY(60px) scale(0)' }, { transform: 'none' }], 1800 + i * 70, 320, POP));
-  go($('.lead .subtitle'), [{ transform: 'scale(0)' }, { transform: 'none' }], 1650, 380, POP);
+  go($('.lead .logosign'), [{ transform: 'scale(0)' }, { transform: 'none' }], 1600, 380, POP);
+  go($('.lead .subtitle'), [{ transform: 'scale(0)' }, { transform: 'none' }], 1750, 380, POP);
   // 4. Bedienung
   go($('#play'), [{ transform: 'scale(0)' }, { transform: 'none' }], 1700, 380, POP);
   $$('.dock button').forEach((b, i) => go(b, [{ transform: 'translateY(180%)' }, { transform: 'none' }], 1600 + i * 50, 420, 'cubic-bezier(.2,1.35,.4,1)'));
