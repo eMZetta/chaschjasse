@@ -1,0 +1,1 @@
+import{X as e}from"./index-BeK7DvsW.js";import{Dt as t}from"./abenteuerNeustart-DRWlXC7Q.js";function n(){let n=t();n.setInAdventure(!0),e(()=>n.setInAdventure(!1))}export{n as t};
