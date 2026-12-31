@@ -1,0 +1,1 @@
+import{$ as e,Dt as t,X as n}from"./index-CtKdu7_M.js";function r(r){let i=typeof window<`u`?window.matchMedia?.(r):null,a=t(i?.matches??!1),o=e=>a.value=e.matches;return e(()=>{i?.addEventListener?i.addEventListener(`change`,o):i?.addListener?.(o)}),n(()=>{i?.removeEventListener?i.removeEventListener(`change`,o):i?.removeListener?.(o)}),a}export{r as t};

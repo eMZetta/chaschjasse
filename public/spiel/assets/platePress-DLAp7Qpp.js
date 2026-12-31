@@ -1,0 +1,1 @@
+import{Dt as e,X as t}from"./index-CtKdu7_M.js";import{c as n}from"./uiSounds-C9cRLSlH.js";function r(){let r=e(!1),i=0;function a(){n(),r.value=!1,clearTimeout(i),requestAnimationFrame(()=>{r.value=!0,i=setTimeout(()=>r.value=!1,260)})}return t(()=>clearTimeout(i)),{released:r,release:a}}export{r as t};
